@@ -112,20 +112,14 @@ static HRESULT segments(struct path_buffer *out, PCWSTR path, size_t length, BOO
 static HRESULT compose(struct path_buffer *out, struct fragment first,
                        struct fragment more, BOOL long_paths)
 {
-    if (more.kind == ROOT_DRIVE || more.kind == ROOT_UNC || more.kind == ROOT_EXTENDED) {
+    /* A drive-qualified second path replaces the base even on the same drive. */
+    if (more.kind == ROOT_DRIVE || more.kind == ROOT_UNC ||
+        more.kind == ROOT_EXTENDED || more.kind == ROOT_DRIVE_RELATIVE) {
         first = more;
         more = (struct fragment){L"", 0, 0, ROOT_NONE};
-    } else if (more.kind == ROOT_DRIVE_RELATIVE) {
-        if ((first.kind == ROOT_DRIVE || first.kind == ROOT_DRIVE_RELATIVE) &&
-            lower_letter(first.text[0]) == lower_letter(more.text[0])) {
-            more.text += 2;
-            more.length -= 2;
-            more.root = 0;
-        } else {
-            first = more;
-            more = (struct fragment){L"", 0, 0, ROOT_NONE};
-        }
     }
+    if (more.kind == ROOT_SINGLE && first.kind == ROOT_NONE && first.length)
+        return E_INVALIDARG;
 
     out->kind = first.kind;
     if (more.kind == ROOT_SINGLE && (first.kind == ROOT_NONE || first.kind == ROOT_SINGLE)) {
@@ -136,6 +130,13 @@ static HRESULT compose(struct path_buffer *out, struct fragment first,
     if (!append(out, first.text, first.root))
         return TOO_LONG;
     out->root = out->length;
+    if (first.kind == ROOT_DRIVE_RELATIVE && first.length == first.root &&
+        more.kind == ROOT_NONE && more.length) {
+        if (!separator(out))
+            return TOO_LONG;
+        out->root = out->length;
+        out->kind = ROOT_DRIVE;
+    }
 
     HRESULT hr;
     if (more.kind == ROOT_SINGLE) {
@@ -169,8 +170,24 @@ static HRESULT compose(struct path_buffer *out, struct fragment first,
     return S_OK;
 }
 
-static HRESULT finish(struct path_buffer *out, size_t capacity, BOOL long_paths)
+static HRESULT finish(struct path_buffer *out, size_t capacity, BOOL long_paths, ULONG flags)
 {
+    /* Observed flag-zero short DOS and UNC paths lose the extended prefix.
+       Volume GUID roots retain it. Keep long paths in their extended form. */
+    if (flags == 0 && out->kind == ROOT_EXTENDED && out->length < MAX_PATH) {
+        if (drive_prefix(out->text + 4, out->length - 4)) {
+            out->text += 4;
+            out->length -= 4;
+        } else if (out->length >= 8 &&
+                   lower_letter(out->text[4]) == L'u' &&
+                   lower_letter(out->text[5]) == L'n' &&
+                   lower_letter(out->text[6]) == L'c' && out->text[7] == L'\\') {
+            out->text += 6;
+            out->length -= 6;
+            out->text[0] = L'\\';
+            out->text[1] = L'\\';
+        }
+    }
     if (out->length >= MAX_PATH) {
         if (!long_paths)
             return TOO_LONG;
@@ -203,7 +220,7 @@ HRESULT WINAPI W76PathCchCombineEx(PWSTR destination, size_t capacity,
         return E_INVALIDARG;
 
     HRESULT hr = E_INVALIDARG;
-    if (!(flags & ~PATHCCH_ALLOW_LONG_PATHS)) {
+    if ((first || more) && !(flags & ~PATHCCH_ALLOW_LONG_PATHS)) {
         struct fragment left, right;
         hr = parse(first, &left);
         if (SUCCEEDED(hr))
@@ -218,7 +235,7 @@ HRESULT WINAPI W76PathCchCombineEx(PWSTR destination, size_t capacity,
                 struct path_buffer out = {scratch + 6, 0, 0, ROOT_NONE};
                 hr = compose(&out, left, right, long_paths);
                 if (SUCCEEDED(hr))
-                    hr = finish(&out, capacity, long_paths);
+                    hr = finish(&out, capacity, long_paths, flags);
                 if (SUCCEEDED(hr)) {
                     for (size_t i = 0; i < out.length; ++i)
                         destination[i] = out.text[i];

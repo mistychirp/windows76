@@ -64,17 +64,14 @@ static PCWSTR drive_end(PCWSTR path, PCWSTR end)
 
 static PCWSTR unc_end(PCWSTR path, PCWSTR end)
 {
-    PCWSTR server = path;
+    /* A partial UNC root is still a lexical root in the reference API. */
     while (path < end && *path != L'\\')
         ++path;
-    if (path == server || path == end)
-        return NULL;
-
-    PCWSTR share = ++path;
+    if (path == end)
+        return end;
+    ++path;
     while (path < end && *path != L'\\')
         ++path;
-    if (path == share)
-        return NULL;
     return path < end ? path + 1 : end;
 }
 
@@ -99,14 +96,13 @@ static PCWSTR volume_end(PCWSTR guid, PCWSTR end)
 
 HRESULT WINAPI W76PathCchSkipRoot(PCWSTR path, PCWSTR *root_end)
 {
-    if (!root_end)
+    /* The reference leaves the output untouched for NULL/empty input. */
+    if (!root_end || !path || !*path)
         return E_INVALIDARG;
     *root_end = NULL;
-    if (!path)
-        return E_INVALIDARG;
 
     PCWSTR end = path_end(path, PATHCCH_MAX_CCH);
-    if (!end || end == path)
+    if (!end)
         return E_INVALIDARG;
 
     PCWSTR root;

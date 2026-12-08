@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if [[ $# -lt 1 || $# -gt 2 || ( "$1" != lab && "$1" != staging ) ]]; then
-    echo "Usage: $0 lab|staging [--multi|--pathcch|--pathcch-combine|--ucrt-stock|--ucrt]" >&2
+    echo "Usage: $0 lab|staging [--multi|--pathcch|--pathcch-combine|--ucrt-stock|--ucrt|--pathcch-parity|--pathcch-contract|--pathcch-redirect|--cpython38]" >&2
     exit 2
 fi
 role=$1
@@ -14,6 +14,10 @@ case "${2-}" in
     --multi) experiment=multi-import ;;
     --pathcch) experiment=pathcch; suite=W76PATH ;;
     --pathcch-combine) experiment=pathcch-combine; suite=W76PATH ;;
+    --pathcch-parity) experiment=pathcch-parity; suite=W76PATH ;;
+    --pathcch-contract) experiment=pathcch-contract; suite=W76CONTRACT ;;
+    --pathcch-redirect) experiment=pathcch-redirect; suite=W76CONTRACT ;;
+    --cpython38) experiment=cpython38; suite=W76PY38 ;;
     --ucrt-stock) experiment=ucrt-stock; suite=W76UCRT ;;
     --ucrt) experiment=ucrt; suite=W76UCRT; duration=1800s ;;
     '') experiment=import-redirection ;;
@@ -37,6 +41,18 @@ if [[ -e "$disk" || -e "$run" ]]; then
     echo "Run or overlay already exists. Preserve it; do not overwrite." >&2
     exit 1
 fi
+for directory in lab/local "$artifacts"; do
+    available=$(df -Pk -- "$directory" | awk 'END {print $4}')
+    if [[ ! "$available" =~ ^[0-9]+$ ]] || (( available < 4 * 1024 * 1024 )); then
+        echo "VM execution requires 4 GiB available on $directory" >&2
+        exit 1
+    fi
+done
+parent=$base
+if [[ "$experiment" == cpython38 ]]; then
+    parent="lab/local/win7-m2-ucrt-$role.qcow2"
+    sha256sum --check "$artifacts/parents.sha256"
+fi
 test -r /dev/kvm && test -w /dev/kvm
 printf '%s  %s\n' "$base_sha" "$base" | sha256sum --check
 printf '%s  %s\n' "$bios_sha" "$bios" | sha256sum --check
@@ -45,8 +61,12 @@ test -f "$iso"
 mkdir "$run"
 
 # Relative backing filename is resolved relative to the overlay's directory.
-"$qemu_img" create -f qcow2 -F qcow2 -b win7-baseline.qcow2 "$disk"
+"$qemu_img" create -f qcow2 -F qcow2 -b "${parent##*/}" "$disk"
 "$qemu_img" info --output=json --backing-chain "$disk" > "$run/backing-chain.json"
+if [[ "$experiment" == cpython38 ]]; then
+    test "$(jq -er 'select(length == 3 and all(.[]; .format == "qcow2")) | .[1].filename' "$run/backing-chain.json")" = "$parent"
+    test "$(jq -er '.[2].filename' "$run/backing-chain.json")" = "$base"
+fi
 git rev-parse HEAD > "$run/commit.txt"
 "$qemu" --version > "$run/qemu-version.txt"
 echo "Run D:\run.cmd via $run/qmp.sock using QMP keyboard input, then send QMP system_powerdown."
@@ -63,6 +83,9 @@ timeout --kill-after=10s "$duration" "$qemu" -no-user-config -nodefaults \
     -boot order=c || rc=$?
 printf '%s\n' "$rc" > "$run/qemu-exit.txt"
 printf '%s  %s\n' "$base_sha" "$base" | sha256sum --check
+if [[ "$experiment" == cpython38 ]]; then
+    sha256sum --check "$artifacts/parents.sha256" > "$run/post-run-parents.txt"
+fi
 "$qemu_img" check "$disk" > "$run/image-check.txt"
 sha256sum --check "$artifacts/SHA256SUMS" > "$run/post-run-sha256.txt"
 if [[ -f "$run/serial.log" ]]; then

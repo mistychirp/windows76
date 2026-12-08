@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 out=build/m2/pathcch-combine
+if [[ "${1-}" == --parity ]]; then out=build/m2/pathcch-parity; fi
 mkdir -p build/m2
 mkdir "$out"
 mkdir -p "$out"/{media,rebuild}/{x86,x64}
