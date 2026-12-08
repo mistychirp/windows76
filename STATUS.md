@@ -40,7 +40,7 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-Review the M2.7 results and stop before CPython 3.11.9 work. The exact-name provider succeeded for owned executables, and CPython 3.8.10 passed with unchanged application media on serviced children. Any CPython 3.11.9 execution or modification requires separate authorization. [Integration report](reports/2026-12-08-m2-cpython-integration.md)
+M2.7 report reviewed and accepted for the documented scope. Prepare M2.8 on a dedicated topic branch after explicit maintainer authorization: unmodified CPython 3.11.9 negative control and exact-name app-local provider positive control on independent offline serviced children. No PE rewriting or global changes. [Runtime plan](research/compatibility/cpython311-runtime-plan.md). Execution remains NOT RUN; the exact cause of the two combined host session exit-143 events remains unknown.
 
 In parallel, review the per-file rights, provenance and build-prerequisite manifest for the exact i486 pin. External source-build evaluation and any VxKex installation remain gated on rights, provenance and lawful pinned build prerequisites. The owned probe has no dependency on VxKex. [Source inventory](research/compatibility/README.md) · [Test plan](research/compatibility/test-plan.md)
 
