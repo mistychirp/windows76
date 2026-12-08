@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Run only a new disposable stock M1 guest. Invoke inside the pinned default shell.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+if [[ $# != 1 || ( "$1" != lab && "$1" != staging ) ]]; then
+    echo "Usage: nix develop --offline .#default --command bash tools/run-m1-stock.sh lab|staging" >&2
+    exit 2
+fi
+role=$1
+base=lab/local/win7-baseline.qcow2
+disk="lab/local/win7-m1-api-$role.qcow2"
+artifacts=build/m1/api
+run="$artifacts/$role"
+iso="$artifacts/probes.iso"
+base_sha=180e6901b8e1026b93afa1dab616d85d6c22c0126745f332649d5ce29ad743ae
+bios_sha=ae6f6aa973aaccc143f57aa960fb035fd9de4daee4ad0cd713322f8c259e7650
+qemu="$(command -v qemu-system-x86_64)"
+qemu_img="$(command -v qemu-img)"
+bios="$(dirname "$(dirname "$qemu")")/share/qemu/bios-256k.bin"
+
+if [[ ! -f "$base" || -w "$base" ]]; then
+    echo "Missing or writable M0 base. Stop and inspect; do not boot it." >&2
+    exit 1
+fi
+if [[ -e "$disk" || -e "$run" ]]; then
+    echo "Run or overlay already exists. Preserve it; do not overwrite." >&2
+    exit 1
+fi
+test -r /dev/kvm && test -w /dev/kvm
+printf '%s  %s\n' "$base_sha" "$base" | sha256sum --check
+printf '%s  %s\n' "$bios_sha" "$bios" | sha256sum --check
+sha256sum --check "$artifacts/SHA256SUMS"
+test -f "$iso"
+mkdir "$run"
+
+# Relative backing filename is resolved relative to the overlay's directory.
+"$qemu_img" create -f qcow2 -F qcow2 -b win7-baseline.qcow2 "$disk"
+"$qemu_img" info --output=json --backing-chain "$disk" > "$run/backing-chain.json"
+git rev-parse HEAD > "$run/commit.txt"
+"$qemu" --version > "$run/qemu-version.txt"
+echo "In Windows, open Command Prompt, run D:\run.cmd (adjust drive if necessary),"
+echo "then shut down normally from Start. Serial output: $run/serial.log"
+echo "No NIC; base is read-only. Do not boot the base itself."
+
+rc=0
+"$qemu" -no-user-config -nodefaults \
+    -machine pc-i440fx-11.1 -accel kvm -cpu host -smp 4 -m 8192 \
+    -bios "$bios" -nic none -vga std -display gtk \
+    -serial "file:$run/serial.log" -monitor none \
+    -drive "file=$disk,format=qcow2,if=ide,index=0" \
+    -drive "file=$iso,format=raw,if=ide,index=2,media=cdrom,readonly=on" \
+    -boot order=c || rc=$?
+printf '%s\n' "$rc" > "$run/qemu-exit.txt"
+printf '%s  %s\n' "$base_sha" "$base" | sha256sum --check
+"$qemu_img" check "$disk" > "$run/image-check.txt"
+if [[ -f "$run/serial.log" ]]; then
+    cat "$run/serial.log"
+    sha256sum "$run/serial.log"
+else
+    echo "No serial log captured." >&2
+fi
+exit "$rc"
