@@ -34,7 +34,7 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-Use the provider-neutral runner on a lawful supported Windows reference system to compare the actual HRESULTs, UTF-16 results and pointer offsets for the three APIs. Review any flag, length, root, or failure output differences before expanding the prototype. The separate UCRT prerequisite still requires maintainer approval. [Combine scope](research/compatibility/pathcch-combine.md) · [UCRT plan](research/compatibility/ucrt-prerequisite-plan.md)
+Remote source/report review accepts the bounded M2.5 result. CPython v3.11.9 source confirms use of PATHCCH_ALLOW_LONG_PATHS; full native parity remains unverified. Pause API expansion and prioritize the separate UCRT prerequisite experiment, gated on explicit maintainer approval and required package verification. Use an authorized supported Windows reference for differential testing when available. CPython runtime and contract integration require separate approval. [Review and next checkpoint](research/compatibility/pathcch-combine-review.md). [Combine scope](research/compatibility/pathcch-combine.md) · [UCRT plan](research/compatibility/ucrt-prerequisite-plan.md)
 
 In parallel, review the per-file rights, provenance and build-prerequisite manifest for the exact i486 pin. External source-build evaluation and any VxKex installation remain gated on rights, provenance and lawful pinned build prerequisites. The owned probe has no dependency on VxKex. [Source inventory](research/compatibility/README.md) · [Test plan](research/compatibility/test-plan.md)
 
