@@ -1,18 +1,20 @@
 #!/usr/bin/env bash
-# Run only a new disposable M2 import-redirection guest. Invoke inside the pinned default shell.
+# Run only a new disposable M2 fixture guest. Invoke inside the pinned default shell.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if [[ $# -lt 1 || $# -gt 2 || ( "$1" != lab && "$1" != staging ) ||
-      ( -n "${2-}" && "${2-}" != --multi ) ]]; then
-    echo "Usage: nix develop --offline .#default --command bash tools/run-import-redirection.sh lab|staging [--multi]" >&2
+      ( -n "${2-}" && "${2-}" != --multi && "${2-}" != --pathcch ) ]]; then
+    echo "Usage: nix develop --offline .#default --command bash tools/run-import-redirection.sh lab|staging [--multi|--pathcch]" >&2
     exit 2
 fi
 role=$1
 base=lab/local/win7-baseline.qcow2
-experiment=import-redirection
-if [[ "${2-}" == --multi ]]; then
-    experiment=multi-import
-fi
+suite=W76IMPORT
+case "${2-}" in
+    --multi) experiment=multi-import ;;
+    --pathcch) experiment=pathcch; suite=W76PATH ;;
+    *) experiment=import-redirection ;;
+esac
 disk="lab/local/win7-m2-$experiment-$role.qcow2"
 artifacts="build/m2/$experiment"
 run="$artifacts/$role"
@@ -62,7 +64,7 @@ sha256sum --check "$artifacts/SHA256SUMS" > "$run/post-run-sha256.txt"
 if [[ -f "$run/serial.log" ]]; then
     cat "$run/serial.log"
     sha256sum "$run/serial.log"
-    tr -d '\r' < "$run/serial.log" | grep -Fx "W76IMPORT-SUITE-END aggregate=0" || exit 1
+    tr -d '\r' < "$run/serial.log" | grep -Fx "$suite-SUITE-END aggregate=0" || exit 1
 else
     echo "No serial log captured." >&2
     exit 1

@@ -1,0 +1,4 @@
+LIBRARY w76path.dll
+EXPORTS
+    PathCchFindExtension=W76PathCchFindExtension@12
+    PathCchSkipRoot=W76PathCchSkipRoot@8
