@@ -4,7 +4,7 @@ Last updated: 2026-12-08
 
 ## Current checkpoint
 
-M2.5-D / native PathCch differential — original corpus executed on REFERENCE, 76/95 exact observations per architecture, 18 differing observations and one native access violation. Twelve differences addressed in candidate source and fixture expectations; revised builds and runtime tests NOT RUN. See [differential report](reports/2026-12-08-pathcch-native-differential.md). This branch is separate from ongoing UCRT servicing; inherited UCRT status below is historical.
+M2.5-D / native PathCch differential — original corpus executed on REFERENCE, 76/95 exact observations per architecture, 18 differing observations and one native access violation. Parity v1 repeat builds and REFERENCE assertion runs passed (190/190); 88/95 exact observations per architecture, all twelve intended corrections confirmed. Revised Windows 7 LAB/STAGING and expanded corpus NOT RUN. [Parity v1 evidence](reports/2026-12-08-pathcch-parity-v1.md). See [differential report](reports/2026-12-08-pathcch-native-differential.md). This branch is separate from ongoing UCRT servicing; inherited UCRT status below is historical.
 
 M2.5 / PathCchCombineEx — the app-local w76path prototype exports all three observed CPython PathCch names. CombineEx passed 52 cases and the original queries passed all 43 regression cases per architecture on both offline LAB and STAGING. Repeat binaries and guest transcripts matched. Native comparison remains blocked pending an authorized reference. [M2.5 report](reports/2026-12-08-m2-pathcch-combine.md)
 
@@ -36,7 +36,7 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-Build the PathCch candidate in a fresh workspace using the pinned toolchain, verify deterministic artifacts, repeat both REFERENCE architecture suites and record provider hashes. Then repeat offline Windows 7 LAB/STAGING controls before integration. Keep UCRT servicing independent.
+Preserve parity v1 as a tested REFERENCE checkpoint. Repeat offline Windows 7 LAB/STAGING controls, expand CPython-relevant flag-1 path coverage, and verify an owned static-import PathCch contract fixture before application integration. Keep UCRT servicing independent.
 
 In parallel, review the per-file rights, provenance and build-prerequisite manifest for the exact i486 pin. External source-build evaluation and any VxKex installation remain gated on rights, provenance and lawful pinned build prerequisites. The owned probe has no dependency on VxKex. [Source inventory](research/compatibility/README.md) · [Test plan](research/compatibility/test-plan.md)
 
