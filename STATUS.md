@@ -4,6 +4,8 @@ Last updated: 2026-12-08
 
 ## Current checkpoint
 
+M2.2 / Multi-import fixtures — T0 and Windows 7 SP1 execution PASS. Only the Kernel32 import name was redirected in the CRT-linked x86 and x64 fixtures. The 13 required forwarders resolved on separate LAB and STAGING overlays. The original images returned loader status `0xc0000139`, the redirected images returned the expected machine pairs, and the untouched legacy controls passed before and after each run. [M2.2 report](reports/2026-12-08-m2-multi-import.md)
+
 M2 / Win32 extensions — fixture-only static import redirection PASS on Windows 7 SP1 x64 in independent LAB and STAGING overlays. Both original fixtures returned loader status `0xc0000139`. Both app-local redirected fixtures checked the expected IsWow64Process2 values and exited 0 on each overlay. Repeated binaries matched byte-for-byte, and post-run baseline and original fixture hashes passed. [M2 report](reports/2026-12-08-m2-import-redirection.md)
 
 Owned w76base IsWow64Process2 prototype: T1 LAB selected behavior PASS (18/18, native x64 and WOW64 x86). Independent staging repeat PASS (18/18); serial logs identical and post-run base hash matches M0. [Runtime report](reports/2026-12-08-w76base-runtime.md)
@@ -26,7 +28,7 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-Remote source and report review accepted the fixture-only M2 result; raw local evidence was not independently rerun. Next proposed M2.2 checkpoint: a separate allowlisted CRT-linked fixture with multiple import descriptors, complete proxy coverage of the targeted descriptor, preserved non-target descriptors, pinned Python and tracked negative tests. Repeat paired stock/redirected/legacy controls in LAB and STAGING. Keep the first fixture and its hashes unchanged. [Review and next checkpoint](research/compatibility/import-redirection-review.md) · [Experiment scope](research/compatibility/import-redirection-poc.md)
+Review the M2.2 report and retained PE/QMP/serial evidence. Reproduce the pinned build and negative tests with `bash tools/build-multi-import.sh` from a checkout with no prior `build/m2/multi-import` directory. Use fresh LAB and STAGING overlays for execution. The review decision is the next step before considering a separate fixture or API. [Experiment scope](research/compatibility/multi-import-poc.md)
 
 In parallel, review the per-file rights, provenance and build-prerequisite manifest for the exact i486 pin. External source-build evaluation and any VxKex installation remain gated on rights, provenance and lawful pinned build prerequisites. The owned probe has no dependency on VxKex. [Source inventory](research/compatibility/README.md) · [Test plan](research/compatibility/test-plan.md)
 
@@ -41,6 +43,8 @@ The Modern Hardware and Installation Compatibility track is recorded for future 
 
 ## Test status
 
+M2.2 deterministic build, complete proxy coverage, unrelated descriptor preservation, and tracked negative tests PASS. T1 stock loader rejection, redirected API results, untouched legacy controls, original hashes and base integrity PASS on LAB and STAGING for native x64 and WOW64 x86. General application integration, ISO repeat identity, cross-host repeat identity, and hardware testing NOT RUN.
+
 M2 T0 deterministic binaries, PE import/export validation and malformed/unsupported input rejection PASS. T1 LAB and STAGING native x64 and WOW64 x86 stock loader control and redirected execution PASS. Initial QMP stdio launch FAIL before boot, recovered with Unix QMP. Baseline, original fixture and transfer ISO integrity PASS. General application integration, broader regression coverage and hardware NOT RUN.
 
 M0 T0 static/build PASS for both probes. M0 T1 stock component PASS for native x64 and WOW64, including a staging repeat.
@@ -48,6 +52,8 @@ M0 T0 static/build PASS for both probes. M0 T1 stock component PASS for native x
 M1 source inventory complete. Owned probe source, stock runner, build helper and guarded VM launch helper committed; T0 build and repeat comparison PASS, static PE report review PASS. T1 stock dynamic lookup PASS (8/8 per overlay, including expected absence); staging repeat and base hash verification PASS. Stock modern API invocation NOT RUN (exports absent). Owned w76base prototype explicit invocation T1 LAB and STAGING PASS for selected cases (18/18 per overlay). Candidate T0 build, T1 candidate execution, T2 application integration, T3 compatibility-layer regression and T4 bare metal NOT RUN. The frozen M0 baseline SHA-256 matched the M0 report. No VxKex install or upstream binary execution occurred.
 
 ## Handoff
+
+M2.2 topic branch `m2/multi-import-poc` starts at `3ee1897b2e9a7282cddb6acc8cc5e4fc624284de`. The two accepted VM runs used implementation `2fbc8a8`. Artifacts and evidence are local under `build/m2/multi-import/`. The initial pin-candidate build is retained under `build/m2/multi-import-initial/`. The M2.1 fixture sources and hashes remain in place. No technical blocker remains for this fixture. An experimental merge requires maintainer approval.
 
 M2 topic branch `m2/import-redirection-poc` starts at `4914e342d37ef83789dc07b13439d12bff2c06cd`. The payload implementation is `359e5a4` and both accepted VM runs used the Unix QMP runner at `075bcd9`. Local artifacts and accepted run logs are in `build/m2/import-redirection/`. The discarded launch attempts are preserved with the suffix `-stdio-attempt`. The branch needs maintainer review before any experimental merge.
 
