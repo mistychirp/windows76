@@ -20,12 +20,37 @@ fi
 base_sha=180e6901b8e1026b93afa1dab616d85d6c22c0126745f332649d5ce29ad743ae
 test -f "$base" && test ! -w "$base"
 mkdir -p "$(dirname "$out")"
+# Conservative headroom for two sparse images plus extracted PE files.
+# This is a minimum, not a guarantee of peak allocation.
+available_kib=$(df -Pk -- "$(dirname "$out")" | awk 'END {print $4}')
+if [[ ! "$available_kib" =~ ^[0-9]+$ ]] || (( available_kib < 20 * 1024 * 1024 )); then
+    echo "Cold collection requires at least 20 GiB available; inspect lab artifacts first." >&2
+    exit 1
+fi
 mkdir "$out"
+printf '%s\n' "$available_kib" > "$out/free-before-kib.txt"
 check_base() {
     printf '%s  %s\n' "$base_sha" "$base" | sha256sum --check
 }
 check_base | tee "$out/base-before.txt"
-trap 'rc=$?; check_base > "$out/base-after.txt" || rc=1; exit "$rc"' EXIT
+finish_collection() {
+    local rc=$?
+    trap - EXIT
+    check_base > "$out/base-after.txt" || rc=1
+    if (( rc == 0 )) && [[ "${W76_KEEP_RAW:-0}" != 1 ]]; then
+        # These exact files were created in the new output directory by
+        # this invocation. Never remove the source overlay or PE evidence.
+        du -h -- "$out/disk.raw" "$out/windows.ntfs" > "$out/scratch-sizes.txt" || rc=1
+        if (( rc == 0 )); then
+            rm -- "$out/disk.raw" "$out/windows.ntfs" || rc=1
+        fi
+        if (( rc == 0 )); then
+            printf '%s\n' 'Temporary RAW and NTFS images removed after successful extraction.' > "$out/scratch-cleanup.txt" || rc=1
+        fi
+    fi
+    exit "$rc"
+}
+trap finish_collection EXIT
 qemu-img --version > "$out/qemu-img-version.txt"
 if [[ -z "$overlay" ]]; then
     overlay="$out/offline.qcow2"
