@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if [[ $# -lt 1 || $# -gt 2 || ( "$1" != lab && "$1" != staging ) ]]; then
-    echo "Usage: $0 lab|staging [--multi|--pathcch|--pathcch-combine|--ucrt-stock|--ucrt|--pathcch-parity|--pathcch-contract|--pathcch-redirect|--cpython38]" >&2
+    echo "Usage: $0 lab|staging [--multi|--pathcch|--pathcch-combine|--ucrt-stock|--ucrt|--pathcch-parity|--pathcch-contract|--pathcch-redirect|--cpython38|--cpython311]" >&2
     exit 2
 fi
 role=$1
@@ -18,6 +18,7 @@ case "${2-}" in
     --pathcch-contract) experiment=pathcch-contract; suite=W76CONTRACT ;;
     --pathcch-redirect) experiment=pathcch-redirect; suite=W76CONTRACT ;;
     --cpython38) experiment=cpython38; suite=W76PY38 ;;
+    --cpython311) experiment=cpython311; suite=W76PY311 ;;
     --ucrt-stock) experiment=ucrt-stock; suite=W76UCRT ;;
     --ucrt) experiment=ucrt; suite=W76UCRT; duration=1800s ;;
     '') experiment=import-redirection ;;
@@ -49,7 +50,7 @@ for directory in lab/local "$artifacts"; do
     fi
 done
 parent=$base
-if [[ "$experiment" == cpython38 ]]; then
+if [[ "$experiment" == cpython38 || "$experiment" == cpython311 ]]; then
     parent="lab/local/win7-m2-ucrt-$role.qcow2"
     sha256sum --check "$artifacts/parents.sha256"
 fi
@@ -63,7 +64,7 @@ mkdir "$run"
 # Relative backing filename is resolved relative to the overlay's directory.
 "$qemu_img" create -f qcow2 -F qcow2 -b "${parent##*/}" "$disk"
 "$qemu_img" info --output=json --backing-chain "$disk" > "$run/backing-chain.json"
-if [[ "$experiment" == cpython38 ]]; then
+if [[ "$experiment" == cpython38 || "$experiment" == cpython311 ]]; then
     test "$(jq -er 'select(length == 3 and all(.[]; .format == "qcow2")) | .[1].filename' "$run/backing-chain.json")" = "$parent"
     test "$(jq -er '.[2].filename' "$run/backing-chain.json")" = "$base"
 fi
@@ -83,7 +84,7 @@ timeout --kill-after=10s "$duration" "$qemu" -no-user-config -nodefaults \
     -boot order=c || rc=$?
 printf '%s\n' "$rc" > "$run/qemu-exit.txt"
 printf '%s  %s\n' "$base_sha" "$base" | sha256sum --check
-if [[ "$experiment" == cpython38 ]]; then
+if [[ "$experiment" == cpython38 || "$experiment" == cpython311 ]]; then
     sha256sum --check "$artifacts/parents.sha256" > "$run/post-run-parents.txt"
 fi
 "$qemu_img" check "$disk" > "$run/image-check.txt"
