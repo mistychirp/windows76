@@ -32,7 +32,7 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-Review the owned PathCch results and run the same cases against the platform exports when a lawful supported Windows reference system is available. Compare the ambiguous HRESULT, pointer and length behaviors before extending the API slice. Review the official UCRT package verification plan before approving any separate prerequisite overlay. [PathCch scope](research/compatibility/pathcch-prototype.md) · [UCRT plan](research/compatibility/ucrt-prerequisite-plan.md)
+Remote source/report review accepts the scoped M2.4 results. Next proposed slice: provider-neutral differential fixture and bounded PathCchCombineEx prototype with regression tests for all three exports; native ambiguous behavior remains unverified until an authorized reference is available. The UCRT plan is reviewed but servicing remains gated on explicit maintainer approval and package verification. Include owned dynamic probes for ambiguous API-set forwarders in the prerequisite experiment. [Review and next scope](research/compatibility/pathcch-review.md). [PathCch scope](research/compatibility/pathcch-prototype.md) · [UCRT plan](research/compatibility/ucrt-prerequisite-plan.md)
 
 In parallel, review the per-file rights, provenance and build-prerequisite manifest for the exact i486 pin. External source-build evaluation and any VxKex installation remain gated on rights, provenance and lawful pinned build prerequisites. The owned probe has no dependency on VxKex. [Source inventory](research/compatibility/README.md) · [Test plan](research/compatibility/test-plan.md)
 
