@@ -4,6 +4,8 @@ Last updated: 2026-12-08
 
 ## Current checkpoint
 
+M2.5-D / native PathCch differential — original corpus executed on REFERENCE, 76/95 exact observations per architecture, 18 differing observations and one native access violation. Twelve differences addressed in candidate source and fixture expectations; revised builds and runtime tests NOT RUN. See [differential report](reports/2026-12-08-pathcch-native-differential.md). This branch is separate from ongoing UCRT servicing; inherited UCRT status below is historical.
+
 M2.5 / PathCchCombineEx — the app-local w76path prototype exports all three observed CPython PathCch names. CombineEx passed 52 cases and the original queries passed all 43 regression cases per architecture on both offline LAB and STAGING. Repeat binaries and guest transcripts matched. Native comparison remains blocked pending an authorized reference. [M2.5 report](reports/2026-12-08-m2-pathcch-combine.md)
 
 M2.4 / PathCch query prototype — both x64 and WOW64 x86 owned fixtures passed 43/43 cases on separate offline LAB and STAGING overlays. The two DLL exports are available through explicit app-local loading. Builds and serial logs matched their repeats. Native parity on ambiguous inputs remains unverified. The read-only scanner now distinguishes physical API-set DLLs from schema candidates. [M2.4 report](reports/2026-12-08-m2-pathcch.md)
@@ -34,7 +36,7 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-Remote source/report review accepts the bounded M2.5 result. CPython v3.11.9 source confirms use of PATHCCH_ALLOW_LONG_PATHS; full native parity remains unverified. Pause API expansion and prioritize the separate UCRT prerequisite experiment, approved by the maintainer on 2026-12-08 for KB2999226 AMD64 only on disposable LAB/STAGING overlays, conditional on required package verification. The maintainer may prepare a separate supported Windows reference on another host for differential tests and package verification in parallel; coordinate exact package hashes with Codex. Reference results are pending. CPython runtime and contract integration require separate approval. [Review and next checkpoint](research/compatibility/pathcch-combine-review.md). [Combine scope](research/compatibility/pathcch-combine.md) · [UCRT plan](research/compatibility/ucrt-prerequisite-plan.md)
+Build the PathCch candidate in a fresh workspace using the pinned toolchain, verify deterministic artifacts, repeat both REFERENCE architecture suites and record provider hashes. Then repeat offline Windows 7 LAB/STAGING controls before integration. Keep UCRT servicing independent.
 
 In parallel, review the per-file rights, provenance and build-prerequisite manifest for the exact i486 pin. External source-build evaluation and any VxKex installation remain gated on rights, provenance and lawful pinned build prerequisites. The owned probe has no dependency on VxKex. [Source inventory](research/compatibility/README.md) · [Test plan](research/compatibility/test-plan.md)
 
