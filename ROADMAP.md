@@ -12,6 +12,12 @@ Milestones are provisional research checkpoints, not scheduled releases or commi
 | M5 / v0.5.0 | Integration | Repeatable install/uninstall of validated modules; staging tests from pristine baseline; maintainer-approved hardware test. |
 | M6 / v1.0.0 | Research preview | Documented capabilities and limitations, reproducible deployment and recovery, validated target workloads. Not a security-certified daily-driver OS. |
 
+## Strategic track — Modern Hardware and Installation Compatibility
+
+The long-term objective is a reproducible Windows76 image builder that adapts original, locally supplied Windows 7 media for selected modern hardware profiles. Research covers CSM-free UEFI boot and UefiSeven, USB xHCI and NVMe integration, storage controllers and ACPI, modern WinPE, WIM servicing with wimlib and DISM, and versioned QEMU profiles. The builder should pin inputs and tools, verify hashes, and produce a modification manifest for each output. Proprietary media and generated images stay local. [Research scope and verification criteria](research/installation/README.md)
+
+Track installer and installed-OS compatibility independently. The installer must reach Setup or apply the image with working input and storage. The installed OS must independently cold-boot from the target disk, load its own drivers and pass the stock smoke tests with installer media detached. M0 remains the pristine, offline control. Schedule modified-media experiments after the stock baseline and use separate disposable guests.
+
 ## Non-goals for the initial milestones
 
 - Replacing NT 6.1 with a different kernel or shipping a repackaged Windows ISO.

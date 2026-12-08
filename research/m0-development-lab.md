@@ -1,6 +1,6 @@
 # M0 development environment and Windows 7 lab
 
-Date (UTC) 2026-12-08. The locked development environment, x86 and x64 probe builds, PE inspection and diskless KVM preflight passed. Windows 7 SP1 x64 installation and runtime tests are pending. [Host inventory](../reports/2026-12-08-m0-host-inventory.md) · [Build and preflight evidence](../reports/2026-12-08-m0-toolchain-preflight.md) · [Laboratory workflow](../docs/lab-workflow.md)
+Date (UTC) 2026-12-08. The locked development environment, x86 and x64 probe builds, PE inspection and KVM preflight passed. The stock Windows 7 Ultimate SP1 x64 baseline and both probe runs also passed on the documented BIOS/IDE profile. The execution report records the exact media, package set, disk hashes, QMP configuration and staging repeat. [Host inventory](../reports/2026-12-08-m0-host-inventory.md) · [Build and preflight evidence](../reports/2026-12-08-m0-toolchain-preflight.md) · [Offline baseline](../reports/2026-12-08-m0-offline-baseline.md)
 
 ## Nix development shells
 
@@ -28,9 +28,9 @@ nix develop .#win32 --command i686-w64-mingw32-gcc -v
 
 Direct QEMU from the pinned shell passed the diskless preflight using KVM, `pc-i440fx-11.1`, host CPU passthrough, four vCPUs, 8192 MiB RAM and the bundled `bios-256k.bin`. QMP confirmed KVM enabled, CPUs paused, no block devices and no networking. Run this command from the regular host login or use scoped escalation for `/dev/kvm`. The host's system libvirt units are absent. Libvirt remains optional and any future system service or group changes require maintainer approval. [Recorded preflight command and firmware hash](../reports/2026-12-08-m0-toolchain-preflight.md#diskless-qemukvm)
 
-For the future approved guest install, keep the same machine, KVM and SeaBIOS settings and add IDE disk and optical drives, standard VGA and a local GTK display. Set `WIN76_MACHINE=pc-i440fx-11.1` and point `WIN76_BIOS` at the recorded firmware file in the pinned QEMU package. Record effective CPU, storage and display details for the installation. CPU passthrough ties this baseline to the recorded host CPU. Record the actual Windows display adapter, driver and composition state before making claims about Aero. `-nic none` disables QEMU's default networking. Use read-only optical media for the installer, approved updates and the probe transfer. [QEMU invocation reference](https://www.qemu.org/docs/master/system/invocation.html)
+The installed baseline kept the same machine, KVM and SeaBIOS settings and added IDE disk and optical drives and standard VGA. The run used QMP for console access. The example below uses local GTK. Set `WIN76_MACHINE=pc-i440fx-11.1` and point `WIN76_BIOS` at the recorded firmware file in the pinned QEMU package. CPU passthrough ties this baseline to the recorded host CPU. `-nic none` disables QEMU's default networking. Use read-only optical media for installer and probe transfer. [QEMU invocation reference](https://www.qemu.org/docs/master/system/invocation.html)
 
-Once the maintainer supplies licensed SP1 x64 media and selects the edition and offline update baseline, hash the ISO and record the edition, source provenance and update hashes. In `lab/local/`, provision a fresh 80 GiB qcow2 disk. For example, with the ISO at `windows7-sp1-x64.iso` and the selected shipped SeaBIOS path in `WIN76_BIOS`, run the installation from that directory.
+For a fresh reproduction in a separate local directory, hash the licensed SP1 x64 ISO and record the edition, provenance and any approved offline update hashes. Provision a fresh 80 GiB qcow2 disk. For example, with the ISO at `windows7-sp1-x64.iso` and the pinned SeaBIOS path in `WIN76_BIOS`, run the installation from that directory.
 
 ```sh
 set -e

@@ -4,9 +4,9 @@ Last updated: 2026-12-08
 
 ## Current checkpoint
 
-M0 / Project Foundation — IN PROGRESS.
+M0 / Project Foundation — COMPLETE for the recorded offline QEMU/KVM baseline.
 
-The pinned Nix shells realized successfully. GCC 16.2.0 with mingw-w64 14.0.0 and MSVCRT produced byte-identical repeat builds of the x86 and x64 Win32 probe. Both PE images have OS and console subsystem versions 6.1 and direct imports from GDI32, Kernel32, User32 and MSVCRT. QEMU 11.1.2 passed the diskless, network-free KVM preflight on `pc-i440fx-11.1`. Windows 7 runtime compatibility is pending. [Build and preflight report](reports/2026-12-08-m0-toolchain-preflight.md)
+The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. The maintainer-supplied Windows 7 Ultimate SP1 x64 media installed offline on QEMU 11.1.2 with SeaBIOS, i440FX and IDE. The clean baseline is frozen. The x64 and x86 probes both exited 0 from independent lab and staging overlays and reported the expected native AMD64 and WOW64 status. Both runs measured 96 × 96 desktop logical DPI. [Build and preflight](reports/2026-12-08-m0-toolchain-preflight.md) · [Baseline and runtime evidence](reports/2026-12-08-m0-offline-baseline.md)
 
 ## Agreed direction
 
@@ -18,25 +18,21 @@ The pinned Nix shells realized successfully. GCC 16.2.0 with mingw-w64 14.0.0 an
 
 ## Next action
 
-With maintainer approval for guest provisioning, install the offline Windows 7 SP1 x64 baseline on the validated QEMU/KVM configuration. Pass when the guest edition, exact build and update set are recorded, both probes exit successfully with the expected architecture and WOW64 status, and a fresh staging overlay reproduces the results with the base hash intact. [Baseline and smoke-test procedure](research/m0-development-lab.md)
+Start the M1 source and license inventory for VxKex variants. Record each upstream source, revision, license and build prerequisites. Propose a pinned candidate and a versioned stock-versus-extended test matrix before installing a compatibility layer on a fresh lab overlay. [Roadmap](ROADMAP.md)
 
-1. Have the maintainer supply legally obtained Windows 7 SP1 x64 media locally and select the edition and offline update baseline.
-2. Record the hashes, guest inventory and VM settings. Shut down and freeze the clean baseline, then create independent lab and staging overlays.
-3. Use a read-only probe ISO to run both executables from the stock desktop. Capture output and exit codes, repeat from staging and verify the base hash.
-
-Once M0 passes, inventory VxKex variants, source revisions, licensing and build requirements before selecting an M1 candidate.
+The Modern Hardware and Installation Compatibility track is recorded for future work. Use separate media copies and guest disks, and record independent results for the installation environment and installed OS. [Installation research track](research/installation/README.md)
 
 ## Blockers / open decisions
 
-- Windows media, edition and update baseline are pending. Guest loader, CRT and graphics behavior require Windows 7 execution.
-- The workspace sandbox blocks the host Nix daemon and `/dev/kvm`. Scoped host-context execution passed for package realization and the KVM preflight.
+- The test evidence applies to Ultimate SP1 x64 build `6.1.7601` with the media package set (KB2534111 and KB976902 reported). DWM composition was off on the standard VGA control. Aero and modern hardware profiles remain unverified.
+- The workspace sandbox blocks the host Nix daemon and `/dev/kvm`. Scoped host-context execution passed for package realization and VM runs.
 - Original project license and third-party dependency licenses need maintainer review.
 - Physical test hardware has not been validated.
 
 ## Test status
 
-T0 static/build PASS for both probes. T1 component, T2 integration, T3 regression and T4 bare metal NOT RUN.
+T0 static/build PASS for both probes. T1 stock component PASS for native x64 and WOW64, including a staging repeat. T2 application integration, T3 compatibility-layer regression and T4 bare metal NOT RUN.
 
 ## Handoff
 
-The lock, probe source and evidence are on the local `m0/pinned-toolchain-preflight` branch, based on `3c63572`. Generated executables and raw output are ignored under `build/m0/`. Guest provisioning and merging the experimental branch are pending maintainer approval. [Original host inventory](reports/2026-12-08-m0-host-inventory.md)
+The lock, probe, inventory script and execution evidence are on the local `m0/pinned-toolchain-preflight` branch. The base, overlays and ISOs are ignored under `lab/local/`. Raw logs and binaries are ignored under `build/m0/`. Merging the experimental branch and any later hardware or bootloader/kernel experiments remain subject to maintainer approval. [Host inventory](reports/2026-12-08-m0-host-inventory.md) · [Offline baseline](reports/2026-12-08-m0-offline-baseline.md)
