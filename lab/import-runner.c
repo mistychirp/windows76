@@ -41,7 +41,20 @@ int main(void)
         return 1;
     }
     puts("stock_export_absent PASS");
+#ifdef MULTI_IMPORT
+    puts("legacy_before");
+    fflush(stdout);
+    int legacy_before = run(".\\legacy.exe", 0);
+#endif
     int stock = run(".\\original.exe", 0xc0000139u);
+    fflush(stdout);
     int redirected = run(".\\redirected.exe", 0);
+#ifdef MULTI_IMPORT
+    puts("legacy_after");
+    fflush(stdout);
+    int legacy_after = run(".\\legacy.exe", 0);
+    return legacy_before || stock || redirected || legacy_after;
+#else
     return stock || redirected;
+#endif
 }

@@ -52,7 +52,7 @@ for arch in x86 x64; do
 done
 for arch in x86 x64; do
     for directory in media rebuild; do
-        python3 -B tools/import-redirection.py "$arch" "$out/$directory/$arch"
+        nix develop --offline .#default --command python3 -B tools/import-redirection.py "$arch" "$out/$directory/$arch"
     done
     cmp "$out/media/$arch/redirected.exe" "$out/rebuild/$arch/redirected.exe"
     nix develop --offline .#default --command objdump -f -p "$out/media/$arch/redirected.exe" > "$out/pe-$arch-redirected.exe.txt"

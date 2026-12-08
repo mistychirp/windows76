@@ -9,7 +9,7 @@
     in {
       devShells.x86_64-linux = {
         default = pkgs.mkShellNoCC {
-          packages = [ pkgs.qemu pkgs.xorriso pkgs.binutils pkgs.jq ];
+          packages = [ pkgs.qemu pkgs.xorriso pkgs.binutils pkgs.jq pkgs.python3 ];
         };
         win32 = pkgs.pkgsCross.mingw-msvcrt-i686.mkShell { };
         win64 = pkgs.pkgsCross.mingw-msvcrt-x86_64.mkShell { };

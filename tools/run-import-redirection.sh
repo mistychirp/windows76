@@ -2,14 +2,19 @@
 # Run only a new disposable M2 import-redirection guest. Invoke inside the pinned default shell.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-if [[ $# != 1 || ( "$1" != lab && "$1" != staging ) ]]; then
-    echo "Usage: nix develop --offline .#default --command bash tools/run-import-redirection.sh lab|staging" >&2
+if [[ $# -lt 1 || $# -gt 2 || ( "$1" != lab && "$1" != staging ) ||
+      ( -n "${2-}" && "${2-}" != --multi ) ]]; then
+    echo "Usage: nix develop --offline .#default --command bash tools/run-import-redirection.sh lab|staging [--multi]" >&2
     exit 2
 fi
 role=$1
 base=lab/local/win7-baseline.qcow2
-disk="lab/local/win7-m2-import-redirection-$role.qcow2"
-artifacts=build/m2/import-redirection
+experiment=import-redirection
+if [[ "${2-}" == --multi ]]; then
+    experiment=multi-import
+fi
+disk="lab/local/win7-m2-$experiment-$role.qcow2"
+artifacts="build/m2/$experiment"
 run="$artifacts/$role"
 iso="$artifacts/probes.iso"
 base_sha=180e6901b8e1026b93afa1dab616d85d6c22c0126745f332649d5ce29ad743ae

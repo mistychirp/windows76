@@ -1,7 +1,8 @@
-"""Inspect and redirect the two pinned Windows76 static-import fixtures."""
+"""Inspect and redirect pinned Windows76 static-import fixtures."""
 import argparse
 import hashlib
 from pathlib import Path
+import re
 import struct
 
 MACHINES = {"x86": 0x014C, "x64": 0x8664}
@@ -126,28 +127,55 @@ class PE:
         return self.string(dll_name), exports
 
 
-def redirect(directory, arch):
-    original = directory / "original.exe"
-    data = original.read_bytes()
-    digest = hashlib.sha256(data).hexdigest()
-    pin = Path(__file__).with_name("import-fixtures.sha256").read_text().splitlines()
-    require(f"{digest}  {arch}/original.exe" in pin, "input is not a pinned owned fixture")
-    pe = PE(data, arch)
+def fixture_imports(pe, multi):
     require(not pe.flags & 0x2000 and not any(pe.dirs[n] != (0, 0)
             for n in (0, 4, 11, 13, 14)), "unsupported fixture directories")
-    (name_rva, dll, names), = pe.imports()
-    require(dll.encode() == STOCK and len(names) == len(FORWARDERS)
-            and set(names) == FORWARDERS.keys(), "unexpected fixture imports")
+    imports = tuple(pe.imports())
+    (target,) = (index for index, (_, dll, _) in enumerate(imports) if dll.encode() == STOCK)
+    rva, _, names = imports[target]
+    require(sum(name_rva == rva for name_rva, _, _ in imports) == 1, "shared DLL name RVA")
+    require(len(names) == len(set(names)), "duplicate target import")
+    if multi:
+        unrelated = sorted(dll.lower() for index, (_, dll, _) in enumerate(imports) if index != target)
+        require(unrelated == ["msvcrt.dll", "user32.dll"], "unexpected non-target descriptors")
+        require("IsWow64Process2" in names and len(names) > 1, "unexpected Kernel32 import set")
+        require(all(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name) for name in names),
+                "unsupported export name")
+        forwarders = {name: FORWARDERS.get(name, f"KERNEL32.{name}") for name in sorted(names)}
+    else:
+        require(len(imports) == 1 and set(names) == FORWARDERS.keys(), "unexpected fixture imports")
+        forwarders = FORWARDERS
+    return imports, target, forwarders
+
+
+def validate_proxy(directory, arch, forwarders):
     proxy = PE((directory / "w76proxy.dll").read_bytes(), arch)
     require(not tuple(proxy.imports()) and proxy.dirs[13] == (0, 0)
-            and proxy.exports() == (PROXY.decode(), FORWARDERS), "unexpected proxy exports or dependencies")
+            and proxy.exports() == (PROXY.decode(), forwarders), "unexpected proxy exports or dependencies")
     base = PE((directory / "w76base.dll").read_bytes(), arch)
     require(base.exports() == ("w76base.dll", {"IsWow64Process2": None}), "unexpected w76base export")
+
+
+def redirect(directory, arch, multi=False, emit_def=False):
+    data = (directory / "original.exe").read_bytes()
+    digest = hashlib.sha256(data).hexdigest()
+    pin_file = "multi-import-fixtures.sha256" if multi else "import-fixtures.sha256"
+    pin = Path(__file__).with_name(pin_file).read_text().splitlines()
+    require(f"{digest}  {arch}/original.exe" in pin, "input is not a pinned owned fixture")
+    pe = PE(data, arch)
+    imports, target, forwarders = fixture_imports(pe, multi)
+    if emit_def:
+        print("LIBRARY w76proxy.dll\nEXPORTS")
+        for name, forwarder in forwarders.items():
+            print(f"    {name}={forwarder}")
+        return
+    validate_proxy(directory, arch, forwarders)
     require(len(STOCK) == len(PROXY), "replacement length")
+    name_rva, _, names = imports[target]
     offset, _ = pe.locate(name_rva, len(STOCK) + 1)
     output = data[:offset] + PROXY + data[offset + len(STOCK):]
-    require(tuple(PE(output, arch).imports()) == ((name_rva, PROXY.decode(), names),),
-            "redirected import table mismatch")
+    expected = imports[:target] + ((name_rva, PROXY.decode(), names),) + imports[target + 1:]
+    require(tuple(PE(output, arch).imports()) == expected, "redirected import table mismatch")
     with (directory / "redirected.exe").open("xb") as dest:
         dest.write(output)
     print(f"{arch} PASS imports={','.join(names)} name_offset={offset:#x} sha256={digest}")
@@ -155,10 +183,12 @@ def redirect(directory, arch):
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--multi", action="store_true", help="select the CRT-linked fixture pins")
+    cli.add_argument("--emit-def", action="store_true", help="print the selected fixture's proxy definition")
     cli.add_argument("arch", choices=MACHINES)
     cli.add_argument("directory", type=Path)
     args = cli.parse_args()
     try:
-        redirect(args.directory, args.arch)
+        redirect(args.directory, args.arch, args.multi, args.emit_def)
     except (OSError, ValueError) as error:
         cli.exit(1, f"FAIL {error}\n")
