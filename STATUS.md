@@ -22,7 +22,9 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-The stock API probe slice passed. Preserve its artifacts and reports. Next independent experiment: implement a narrowly scoped, explicitly loaded `w76base.dll` for `IsWow64Process2`, then verify its ABI and behavioral contract on AMD64/WOW64. This is parallel prototype work; M1 external layer evaluation remains incomplete. [First lab report](reports/2026-12-08-m1-stock-api-probe.md)
+The parallel `m1/w76base-prototype` branch now contains an independent AMD64/WOW64-only IsWow64Process2 implementation, x86/x64 export definitions, an explicit-load test and guarded build/VM helpers. Build with `bash tools/build-w76base.sh`, review all four PE reports, then run `nix develop --offline .#default --command bash tools/run-w76base.sh lab` on a fresh offline overlay after T0 review. [Prototype scope and validation](research/compatibility/w76base-prototype.md). T0/T1 prototype NOT RUN. No changes were made to the frozen image or system DLLs.
+
+The stock API probe slice passed. Preserve its artifacts and reports. The first narrowly scoped, explicitly loaded `w76base.dll` for `IsWow64Process2` is authored; verify its ABI and behavioral contract on AMD64/WOW64 next. This is parallel prototype work; M1 external layer evaluation remains incomplete. [First lab report](reports/2026-12-08-m1-stock-api-probe.md)
 
 In parallel, review the per-file rights, provenance and build-prerequisite manifest for the exact i486 pin. External source-build evaluation and any VxKex installation remain gated on rights, provenance and lawful pinned build prerequisites. The owned probe has no dependency on VxKex. [Source inventory](research/compatibility/README.md) · [Test plan](research/compatibility/test-plan.md)
 
@@ -42,5 +44,7 @@ M0 T0 static/build PASS for both probes. M0 T1 stock component PASS for native x
 M1 source inventory complete. Owned probe source, stock runner, build helper and guarded VM launch helper committed; T0 build and repeat comparison PASS, static PE report review PASS. T1 stock dynamic lookup PASS (8/8 per overlay, including expected absence); staging repeat and base hash verification PASS. Modern API invocation NOT RUN. Candidate T0 build, T1 candidate execution, T2 application integration, T3 compatibility-layer regression and T4 bare metal NOT RUN. The frozen M0 baseline SHA-256 matched the M0 report. No VxKex install or upstream binary execution occurred.
 
 ## Handoff
+
+Prototype branch `m1/w76base-prototype` descends from the verified stock probe checkpoint `2403a33d63b5e31759e036239f7645ed2f0cb969`. Authored remotely; build and Windows execution pending. The stock and prototype overlays and output directories are separate. No merge to main was performed.
 
 M1 started at `fe7f42b`; source inventory checkpoint `817173203c1dee12c836586f4ad271a2fb41d8df` is published on `m1/vxkex-inventory`. Follow-up branch `m1/api-probe` contains the first independent probe and helpers, published via GitHub. The maintainer can execute local VM steps manually while Codex is unavailable. The maintainer built and executed the new probe manually and supplied the lab transcript. The remote agent reviewed the supplied PE reports and lab/staging transcripts, not the actual VM or binary files. The M0 lock, probe, inventory script and execution evidence remain in its history. The base, overlays and ISOs are ignored under `lab/local/`. Raw logs and binaries are ignored under `build/m0/`. Merging the experimental branch and any later hardware or bootloader/kernel experiments remain subject to maintainer approval. [Host inventory](reports/2026-12-08-m0-host-inventory.md) · [Offline baseline](reports/2026-12-08-m0-offline-baseline.md)
