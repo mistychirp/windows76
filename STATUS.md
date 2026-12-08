@@ -4,7 +4,7 @@ Last updated: 2026-12-08
 
 ## Current checkpoint
 
-M2.6 / UCRT prerequisite — stopped at the authenticity checkpoint. The official AMD64 MSU and eight extracted catalog/manifest pairs are staged locally. Repeat probe builds and stock x64/WOW64 controls passed; the frozen disk hash matched. The maintainer has deployed Windows 11 Pro 26H2 build 26300.9974 with TPM ready and Secure Boot disabled. The maintainer's reference console output reports AUTHENTICITY_PASS with 16/16 SignTool operations, zero warnings/errors; remote review accepts the recorded verification scope. Original log and JSON receipt transfer is pending. [Authenticity review](reports/2026-12-08-ucrt-authenticity-review.md). [Reference inventory](reports/2026-12-08-reference-inventory.md) No update was installed. [Verification handoff](reports/2026-12-08-m2-ucrt-prerequisite.md)
+M2.6 / UCRT prerequisite — KB2999226 authenticity evidence and pins validated. The update installed on independent offline LAB and STAGING overlays, reached Installed state after reboot, and passed both probe architectures and stock regression controls. Updated export catalogs and all four CPython static reports matched across overlays. The recorded UCRT gaps transitioned to physical export candidates. Three PathCch imports remain unresolved in CPython 3.11.9 on both architectures. [Phase C report](reports/2026-12-08-m2-ucrt-servicing.md)
 
 M2.5 / PathCchCombineEx — the app-local w76path prototype exports all three observed CPython PathCch names. CombineEx passed 52 cases and the original queries passed all 43 regression cases per architecture on both offline LAB and STAGING. Repeat binaries and guest transcripts matched. Native comparison remains blocked pending an authorized reference. [M2.5 report](reports/2026-12-08-m2-pathcch-combine.md)
 
@@ -36,7 +36,7 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-Transfer the original verification.log and verification.json from the successful REFERENCE run to the local Codex workspace. Review the actual receipt and verify pinned inputs before Phase C media creation; the maintainer's conditional approval is limited to this verified KB2999226 AMD64 package. Follow the servicing, reboot and rescan procedure. [M2.6 report](reports/2026-12-08-m2-ucrt-prerequisite.md)
+Review the verified UCRT catalogs and three remaining CPython 3.11.9 PathCch imports. Keep the updated prerequisite overlays separate from the frozen baseline. Any application runtime or PathCch binding experiment requires separate maintainer authorization. [Phase C results](reports/2026-12-08-m2-ucrt-servicing.md)
 
 In parallel, review the per-file rights, provenance and build-prerequisite manifest for the exact i486 pin. External source-build evaluation and any VxKex installation remain gated on rights, provenance and lawful pinned build prerequisites. The owned probe has no dependency on VxKex. [Source inventory](research/compatibility/README.md) · [Test plan](research/compatibility/test-plan.md)
 
@@ -51,7 +51,7 @@ The Modern Hardware and Installation Compatibility track is recorded for future 
 
 ## Test status
 
-M2.6 acquisition, data-only extraction, repeat probe binaries, stock resolution and missing-authenticity-evidence gate PASS. Official confirmation URL FAIL (404); recovered via the publisher product page. Trusted signature and CAT/MUM verification PASS in maintainer-supplied console output; original receipt files pending transfer. Servicing, reboot, post-update probes/rescans and CPython execution NOT RUN.
+M2.6 original receipt and package validation PASS. Independent LAB and STAGING servicing, reboot, exact Installed state, native and WOW64 resolution and legacy probes, frozen base and artifact integrity, and cold export comparison PASS. All four CPython static dependency scans repeated identically on both overlays. CPython execution, modification, and PathCch binding NOT RUN.
 
 M2.5 deterministic x86/x64 builds and exact PE imports/exports PASS. T1 LAB and STAGING native x64 and WOW64 x86 PASS, 95/95 per architecture per overlay, with identical logs and post-run baseline integrity PASS. Native comparison BLOCKED by reference availability. UCRT servicing, CPython execution, hardware, and cross-host and ISO repeat builds NOT RUN.
 
@@ -69,7 +69,7 @@ M1 source inventory complete. Owned probe source, stock runner, build helper and
 
 ## Handoff
 
-M2.6 branch `m2/ucrt-prerequisite` starts at `b6b26fd97acfe6aebfd98f35c2c9dc6e77d92f4e`. Transfer the exact MSU from `build/m2/ucrt-prerequisite/package/` and the tracked verifier. Stock run evidence is in `build/m2/ucrt-stock/lab/`. No servicing ISO or update overlay exists. PathCch and the allowlisted PE rewriter were preserved.
+M2.6 branch `m2/ucrt-prerequisite` continues from `8939e68` for Phase C. The original verification files remain local in `build/m2/ucrt-prerequisite/verification/`. The servicing script changes are in `487b15e`; raw serial, QMP, cold extracts and dependency outputs are in `build/m2/ucrt/{lab,staging}/`. Both approved offline overlays remain available for evidence. The frozen base, PathCch implementation and allowlisted PE rewriter were preserved.
 
 M2.5 topic branch `m2/pathcch-combine` starts at `89e7da1e994fa55d7c3605e8c4c7a9bad5f5b522`. Both accepted guest runs used `80a73f5`. Local outputs are under `build/m2/pathcch-combine/` and the initial failed compile directory is `build/m2/pathcch-combine-initial/`. The M2.4 artifacts, existing query source and allowlisted PE rewriter were preserved.
 
