@@ -1,0 +1,60 @@
+{
+  "profile": "win7-sp1-amd64-2020-01-candidate",
+  "provenance": "Maintainer-reported local SHA-256, 2026-12-08; authenticity pending except previously reviewed KB2999226",
+  "packages": [
+    {
+      "kb": "KB2670838",
+      "filename": "windows6.1-kb2670838-x64_9f667ff60e80b64cbed2774681302baeaf0fc6a6.msu",
+      "sha256": "9fe71e7dcd2280ce323880b075ade6e56c49b68fc702a9b4c0a635f0f1fb9db8",
+      "catalog_url": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB2670838"
+    },
+    {
+      "kb": "KB2999226",
+      "filename": "Windows6.1-KB2999226-x64.msu",
+      "sha256": "43234d2986ca9b0de75d5183977964d161a8395c3396279ddfc9b20698e5bc34",
+      "catalog_url": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB2999226"
+    },
+    {
+      "kb": "KB3020369",
+      "filename": "windows6.1-kb3020369-x64_5393066469758e619f21731fc31ff2d109595445.msu",
+      "sha256": "e9fbb6b43c6fb9c1dcc8864bb7a35f29e4002830f3acbb93e0e717ae653fe76a",
+      "catalog_url": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB3020369"
+    },
+    {
+      "kb": "KB3125574",
+      "filename": "windows6.1-kb3125574-v4-x64_2dafb1d203c8964239af3048b5dd4b1264cd93b9.msu",
+      "sha256": "7bb1796827448df30356b57ac5731bccbc1336789dc884630e8d356df2e1685b",
+      "catalog_url": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB3125574"
+    },
+    {
+      "kb": "KB4474419",
+      "filename": "windows6.1-kb4474419-v3-x64_b5614c6cea5cb4e198717789633dca16308ef79c.msu",
+      "sha256": "99312df792b376f02e25607d2eb3355725c47d124d8da253193195515fe90213",
+      "catalog_url": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB4474419"
+    },
+    {
+      "kb": "KB4490628",
+      "filename": "windows6.1-kb4490628-x64_d3de52d6987f7c8bdc2c015dca69eac96047c76e.msu",
+      "sha256": "8075f6d889bcb27be6f52ed47081675e5bb8a5390f2f5bfe4ec27a2bb70cbf5e",
+      "catalog_url": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB4490628"
+    },
+    {
+      "kb": "KB4534310",
+      "filename": "windows6.1-kb4534310-x64_4dc78a6eeb14e2eac1ede7381f4a93658c8e2cdc.msu",
+      "sha256": "6f6b4712fc2c58d4accdb5125574944121e85914630c6e0a043a3d34123c13b1",
+      "catalog_url": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB4534310"
+    },
+    {
+      "kb": "KB4536952",
+      "filename": "windows6.1-kb4536952-x64_87f81056110003107fa0e0ec35a3b600ef300a14.msu",
+      "sha256": "ce902e3ca99d912e6ceb2f20f6051094b9ebe555440959a52ffd201607ed8084",
+      "catalog_url": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB4536952"
+    },
+    {
+      "kb": "KB4539601",
+      "filename": "windows6.1-kb4539601-x64_fb3f59fb0b1d3a4abf4a35230aa88a06996c4a4a.msu",
+      "sha256": "0d5dd1fba19d25eab73850643d6f2aef0cb35d858185c655a71491c31b5ef1f7",
+      "catalog_url": "https://www.catalog.update.microsoft.com/Search.aspx?q=KB4539601"
+    }
+  ]
+}
