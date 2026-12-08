@@ -4,6 +4,8 @@ Last updated: 2026-12-08
 
 ## Current checkpoint
 
+M2.7 / integration preparation — topic branch from verified UCRT checkpoint 8865f55; independent PathCch parity v1 at 26be689 passed REFERENCE (190/190 owned assertions, 88/95 matches per architecture). Six obsolete scratch images were removed by the maintainer after completed scans; no source overlays were targeted. Collector cleanup/headroom candidate committed, tests NOT RUN. Experimental branch merge and application execution/binding pending explicit authorization. [Integration plan](research/compatibility/cpython-integration-plan.md)
+
 M2.6 / UCRT prerequisite — KB2999226 authenticity evidence and pins validated. The update installed on independent offline LAB and STAGING overlays, reached Installed state after reboot, and passed both probe architectures and stock regression controls. Updated export catalogs and all four CPython static reports matched across overlays. The recorded UCRT gaps transitioned to physical export candidates. Three PathCch imports remain unresolved in CPython 3.11.9 on both architectures. [Phase C report](reports/2026-12-08-m2-ucrt-servicing.md)
 
 M2.5 / PathCchCombineEx — the app-local w76path prototype exports all three observed CPython PathCch names. CombineEx passed 52 cases and the original queries passed all 43 regression cases per architecture on both offline LAB and STAGING. Repeat binaries and guest transcripts matched. Native comparison remains blocked pending an authorized reference. [M2.5 report](reports/2026-12-08-m2-pathcch-combine.md)
@@ -36,7 +38,7 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-Review the verified UCRT catalogs and three remaining CPython 3.11.9 PathCch imports. Keep the updated prerequisite overlays separate from the frozen baseline. Any application runtime or PathCch binding experiment requires separate maintainer authorization. [Phase C results](reports/2026-12-08-m2-ucrt-servicing.md)
+Review and test collector scratch lifecycle changes. On explicit maintainer authorization, integrate the pinned parity branch on this topic branch only and execute the owned regressions, static contract fixture and unchanged CPython 3.8.10 control under the phased plan. Stop before CPython 3.11.9 integration. [M2.7 plan](research/compatibility/cpython-integration-plan.md)
 
 In parallel, review the per-file rights, provenance and build-prerequisite manifest for the exact i486 pin. External source-build evaluation and any VxKex installation remain gated on rights, provenance and lawful pinned build prerequisites. The owned probe has no dependency on VxKex. [Source inventory](research/compatibility/README.md) · [Test plan](research/compatibility/test-plan.md)
 
