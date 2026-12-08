@@ -4,7 +4,7 @@ Last updated: 2026-12-08
 
 ## Current checkpoint
 
-M1 / Compatibility Baseline — source inventory complete.
+M1 / Compatibility Baseline — source inventory complete; first owned API probe authored, awaiting local T0 build.
 
 The first external reference candidate is `i486/VxKex` `Version1.2.3.2383` at `c8cc15d1ca1c4bbe64b67395a56f383ddda59b5d`. Adoption and redistribution remain blocked on rights and build provenance. NEXT is the main comparator. [Source inventory](research/compatibility/README.md) · [Application matrix and API capability probe plan](research/compatibility/test-plan.md)
 
@@ -22,7 +22,9 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-Review a per-file rights, provenance and build-prerequisite manifest for the exact i486 pin. Determine whether external source-build evaluation can proceed with lawfully sourced, versioned MSVC and SDK inputs in an isolated Windows builder. Specify the owned, dual-architecture probe from the test plan. Any approved build should record T0 bitness, imports and hashes before a guest install on a fresh overlay. [Source inventory](research/compatibility/README.md) · [Test plan](research/compatibility/test-plan.md)
+Build the first independent x86/x64 dynamic API probe from `m1/api-probe` using `bash tools/build-m1-probes.sh`. Review PE imports, machine, subsystem/OS versions and hashes before booting a guest. After T0 review, run `nix develop --offline .#default --command bash tools/run-m1-stock.sh lab` on the maintainer host, run the supplied command file in the offline guest, and capture the serial log. Repeat with `staging` after reviewing the lab result. Preserve the frozen M0 base. [Probe scope and instructions](research/compatibility/probe-v0.1.md)
+
+In parallel, review the per-file rights, provenance and build-prerequisite manifest for the exact i486 pin. External source-build evaluation and any VxKex installation remain gated on rights, provenance and lawful pinned build prerequisites. The owned probe has no dependency on VxKex. [Source inventory](research/compatibility/README.md) · [Test plan](research/compatibility/test-plan.md)
 
 The Modern Hardware and Installation Compatibility track is recorded for future work. Use separate media copies and guest disks, and record independent results for the installation environment and installed OS. [Installation research track](research/installation/README.md)
 
@@ -37,8 +39,8 @@ The Modern Hardware and Installation Compatibility track is recorded for future 
 
 M0 T0 static/build PASS for both probes. M0 T1 stock component PASS for native x64 and WOW64, including a staging repeat.
 
-M1 source inventory complete. Candidate T0 build, T1 capability probe execution, T2 application integration, T3 compatibility-layer regression and T4 bare metal NOT RUN. The frozen M0 baseline SHA-256 matched the M0 report. No VxKex install or upstream binary execution occurred.
+M1 source inventory complete. Owned probe source, stock runner, build helper and guarded VM launch helper committed; their T0 build/inspection and T1 stock execution are NOT RUN. Candidate T0 build, T1 candidate execution, T2 application integration, T3 compatibility-layer regression and T4 bare metal NOT RUN. The frozen M0 baseline SHA-256 matched the M0 report. No VxKex install or upstream binary execution occurred.
 
 ## Handoff
 
-M1 started at `fe7f42b` on local branch `m1/vxkex-inventory`. The M0 lock, probe, inventory script and execution evidence remain in its history. The base, overlays and ISOs are ignored under `lab/local/`. Raw logs and binaries are ignored under `build/m0/`. Merging the experimental branch and any later hardware or bootloader/kernel experiments remain subject to maintainer approval. [Host inventory](reports/2026-12-08-m0-host-inventory.md) · [Offline baseline](reports/2026-12-08-m0-offline-baseline.md)
+M1 started at `fe7f42b`; source inventory checkpoint `817173203c1dee12c836586f4ad271a2fb41d8df` is published on `m1/vxkex-inventory`. Follow-up branch `m1/api-probe` contains the first independent probe and helpers, published via GitHub. The maintainer can execute local VM steps manually while Codex is unavailable. No agent has run the new code on the host or guest yet. The M0 lock, probe, inventory script and execution evidence remain in its history. The base, overlays and ISOs are ignored under `lab/local/`. Raw logs and binaries are ignored under `build/m0/`. Merging the experimental branch and any later hardware or bootloader/kernel experiments remain subject to maintainer approval. [Host inventory](reports/2026-12-08-m0-host-inventory.md) · [Offline baseline](reports/2026-12-08-m0-offline-baseline.md)
