@@ -54,6 +54,8 @@ if /i not "%hash%"=="%pin%" (
     goto failed
 )
 echo msu_sha256=%hash%
+call :probes stock
+if errorlevel 1 goto failed
 >"%root%\attempted.txt" echo(%boot%
 if errorlevel 1 goto failed
 echo W76UCRT-WUSA-START
@@ -87,11 +89,20 @@ findstr /r /c:"^State *: Installed *$" "%root%\after-kb2999226.txt" > nul
 if errorlevel 1 goto failed
 copy /y "%SystemRoot%\Logs\CBS\CBS.log" "%root%\after-CBS.log" > nul
 if errorlevel 1 echo Live CBS copy unavailable; collect the file from the cold overlay.
-"%~dp0x64\probe.exe" installed
-if errorlevel 1 goto failed
-"%~dp0x86\probe.exe" installed
+call :probes installed
 if errorlevel 1 goto failed
 echo W76UCRT-END aggregate=0
+echo W76UCRT-SUITE-END aggregate=0
+exit /b 0
+
+:probes
+for %%A in (x64 x86) do (
+    "%~dp0%%A\probe.exe" %~1
+    if errorlevel 1 exit /b 1
+    "%~dp0%%A\legacy.exe"
+    if errorlevel 1 exit /b 1
+    echo W76UCRT-LEGACY phase=%~1 arch=%%A PASS
+)
 exit /b 0
 
 :inventory
