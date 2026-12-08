@@ -42,7 +42,7 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-Review the M2.8 LAB `_ctypes` load failure before any further guest runs. Separate the already-loaded PathCch module check from the Python workload with an owned external probe, and isolate the extension import on a fresh authorized disposable child. Preserve the failed LAB child and its logs. [M2.8 report](reports/2026-12-08-m2-cpython311-runtime.md)
+M2.8 LAB evidence reviewed. Leading unverified hypothesis: missing secure LoadLibraryExW search-flag support (KB2533623 or superseding update). Both pinned CPython versions use 0x1100; M2.7 did not explicitly exercise a .pyd import. On maintainer authorization, run diagnostic-only native loader/extension controls and external module enumeration on a fresh offline child, preserving failed LAB and all parents. No additional servicing authorized. [Loader review](research/compatibility/cpython311-loader-review.md). [M2.8 report](reports/2026-12-08-m2-cpython311-runtime.md)
 
 In parallel, review the per-file rights, provenance and build-prerequisite manifest for the exact i486 pin. External source-build evaluation and any VxKex installation remain gated on rights, provenance and lawful pinned build prerequisites. The owned probe has no dependency on VxKex. [Source inventory](research/compatibility/README.md) · [Test plan](research/compatibility/test-plan.md)
 
