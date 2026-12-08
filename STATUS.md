@@ -30,7 +30,7 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-Review the static dependency evidence. The next independent API slice is `PathCchFindExtension` and `PathCchSkipRoot` on owned x86 and x64 fixtures, followed by `PathCchCombineEx`. Evaluate the documented UCRT prerequisite separately on a maintainer-approved overlay before any CPython runtime experiment. [Inventory model](research/compatibility/dependency-inventory.md)
+Remote source/report review accepts the static inventory for the M0 scope; no independent raw evidence review. Before UCRT comparison, extend the read-only scanner to recognize physical API-set forwarder DLL candidates separately from schema mappings. The next independent API slice is `PathCchFindExtension` and `PathCchSkipRoot` on owned x86 and x64 fixtures, followed by `PathCchCombineEx`. Evaluate the documented UCRT prerequisite separately on a maintainer-approved overlay before any CPython runtime experiment. [Inventory model](research/compatibility/dependency-inventory.md) · [Review and next scope](research/compatibility/dependency-inventory-review.md)
 
 In parallel, review the per-file rights, provenance and build-prerequisite manifest for the exact i486 pin. External source-build evaluation and any VxKex installation remain gated on rights, provenance and lawful pinned build prerequisites. The owned probe has no dependency on VxKex. [Source inventory](research/compatibility/README.md) · [Test plan](research/compatibility/test-plan.md)
 
