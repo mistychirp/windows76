@@ -22,13 +22,20 @@ class DependencyTests(unittest.TestCase):
             image("kernel32.dll", [("GetCurrentProcess", 1, None)]),
             image("wrong.dll", [("Fn", 1, None)], arch="x86"),
             image("unreadable.dll") | {"error": "parse error"},
+            image("API-MS-PHYSICAL.DLL", [("Fn", 1, "target.#42")]),
+            image("api-ms-wrong.dll", [("Fn", 1, None)], arch="x86"),
+            image("api-ms-both.dll", [("Fn", 1, "target.#42")]),
+            image("api-ms-duplicate.dll", [("Fn", 1, None)]),
         ], "api_set": {"contracts": {
             "api-ms-example.dll": {"hosts": [
                 {"importer": "", "host": "kernel32.dll"},
                 {"importer": "some.exe", "host": "missing.dll"},
             ]},
+            "api-ms-both.dll": {"hosts": [{"importer": "", "host": "kernel32.dll"}]},
         }}}
         local = [
+            image("api-ms-duplicate.dll", [("Fn", 1, None)]),
+            image("ext-ms-missing-target.dll", [("Fn", 1, "absent.Fn")]),
             image("cycle-a.dll", [("Fn", 1, "cycle-b.Fn")]),
             image("cycle-b.dll", [("Fn", 1, "cycle-a.Fn")]),
             image("target.dll", [(None, 42, None)]),
@@ -36,7 +43,8 @@ class DependencyTests(unittest.TestCase):
                                 ("Missing", 2, "absent.Fn"),
                                 ("Contract", 3, "api-ms-absent.Fn"),
                                 ("Broken", 4, "bad"),
-                                ("MissingExport", 5, "target.#43")]),
+                                ("MissingExport", 5, "target.#43"),
+                                ("Physical", 6, "api-ms-physical.Fn")]),
         ]
         self.resolver = scanner.Resolver(stock, local, "x64")
 
@@ -76,6 +84,21 @@ class DependencyTests(unittest.TestCase):
         self.check("api-ms-example", "GetCurrentProcess", "unresolved_api_set", "missing_dll",
                    importer="some.exe")
         self.check("api-ms-absent", "Fn", "unresolved_api_set", "unresolved_api_set")
+
+    def test_physical_api_set_forwarders(self):
+        result = self.check("api-ms-physical", "Fn", "physical_api_set_candidate", "found")
+        self.assertEqual(result["chain"][0]["api_set_source"], "physical")
+        self.assertEqual(result["chain"][0]["origin"], "stock")
+        self.assertEqual(result["chain"][-1]["symbol"], 42)
+        indirect = self.check("proxy", "Physical", "physical_api_set_candidate", "found")
+        self.assertEqual(indirect["chain"][1]["api_set_source"], "physical")
+        self.check("api-ms-physical", "NoSuchExport", "unresolved_api_set", "missing_function")
+        self.check("api-ms-wrong", "Fn", "unresolved_api_set", "architecture_mismatch")
+        self.check("api-ms-duplicate", "Fn", "unresolved_api_set", "ambiguous_module")
+        self.check("ext-ms-missing-target", "Fn", "unresolved_api_set", "missing_dll")
+        result = self.check("api-ms-both", "Fn", "ambiguous_api_set", "found")
+        self.assertEqual(result["chain"][0]["schema_hosts"][0]["host"], "kernel32.dll")
+        self.assertEqual(result["chain"][0]["api_set_source"], "physical")
 
     def test_malformed_pe_and_schema(self):
         with tempfile.TemporaryDirectory() as work:

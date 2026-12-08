@@ -176,6 +176,8 @@ class Resolver:
         visited = set()
         forwarded = False
         via_contract = False
+        via_physical_contract = False
+        competing_sources = False
         module = requested
         for _ in range(64):
             module = module_key(module)
@@ -185,20 +187,26 @@ class Resolver:
                 leaf = "forwarder_cycle"
                 break
             visited.add((module, symbol))
+            candidates = self.providers.get(module, [])
             if module.startswith(("api-", "ext-")):
                 via_contract = True
-                contract = self.contracts.get(module, {})
-                entries = contract.get("hosts", [])
+                entries = self.contracts.get(module, {}).get("hosts", [])
                 node["schema_hosts"] = entries
                 aliases = [item["host"] for item in entries if item["importer"]
                            and module_key(item["importer"]) == module_key(importer)]
                 hosts = aliases or [item["host"] for item in entries if not item["importer"]]
-                if len(hosts) != 1 or not hosts[0]:
-                    leaf = "unresolved_api_set"
-                    break
-                module = hosts[0]
-                continue
-            candidates = self.providers.get(module, [])
+                if candidates:
+                    # Inspect the actual file's exports. Keep any competing schema
+                    # mapping visible without asserting either route wins at runtime.
+                    via_physical_contract = True
+                    node["api_set_source"] = "physical"
+                    competing_sources |= any(hosts)
+                else:
+                    if len(hosts) != 1 or not hosts[0]:
+                        leaf = "unresolved_api_set"
+                        break
+                    module = hosts[0]
+                    continue
             if not candidates:
                 leaf = "missing_dll"
                 break
@@ -248,8 +256,14 @@ class Resolver:
         coverage = None
         if leaf == "missing_function" and chain[-1].get("origin") == "stock":
             coverage = WINDOWS76.get((module, symbol))
-        if via_contract:
-            status = "api_set_candidate" if leaf == "found" else "unresolved_api_set"
+        if competing_sources:
+            status = "ambiguous_api_set"
+        elif via_contract and leaf != "found":
+            status = "unresolved_api_set"
+        elif via_physical_contract:
+            status = "physical_api_set_candidate"
+        elif via_contract:
+            status = "api_set_candidate"
         elif leaf == "found":
             status = "export_found"
         elif forwarded:
@@ -296,7 +310,7 @@ def scan(catalog_path, directory, output, label):
                                    "chain": json.dumps(row["chain"], sort_keys=True)})
     grouped = defaultdict(set)
     for row in rows:
-        if row["status"] not in {"export_found", "api_set_candidate"}:
+        if row["status"] not in {"export_found", "api_set_candidate", "physical_api_set_candidate"}:
             identity = (row["status"], row["kind"], row["requested"], symbol_text(row["symbol"]))
             grouped[identity].add(row["importer"])
     order = {"missing_function": 0, "missing_ordinal": 1, "missing_dll": 2,

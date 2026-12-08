@@ -4,6 +4,8 @@ Last updated: 2026-12-08
 
 ## Current checkpoint
 
+M2.4 / PathCch query prototype — both x64 and WOW64 x86 owned fixtures passed 43/43 cases on separate offline LAB and STAGING overlays. The two DLL exports are available through explicit app-local loading. Builds and serial logs matched their repeats. Native parity on ambiguous inputs remains unverified. The read-only scanner now distinguishes physical API-set DLLs from schema candidates. [M2.4 report](reports/2026-12-08-m2-pathcch.md)
+
 M2.3 / Dependency inventory — PASS for read-only stock export catalogs, official CPython archive verification at the recorded level, deterministic reports and owned controls. The frozen Windows 7 image lacks a usable UCRT contract mapping for both releases. CPython 3.11.9 adds three unresolved PathCch imports in `python311.dll` on x86 and AMD64. [M2.3 report](reports/2026-12-08-m2-dependency-inventory.md)
 
 M2.2 / Multi-import fixtures — T0 and Windows 7 SP1 execution PASS. Only the Kernel32 import name was redirected in the CRT-linked x86 and x64 fixtures. The 13 required forwarders resolved on separate LAB and STAGING overlays. The original images returned loader status `0xc0000139`, the redirected images returned the expected machine pairs, and the untouched legacy controls passed before and after each run. [M2.2 report](reports/2026-12-08-m2-multi-import.md)
@@ -30,7 +32,7 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-Remote source/report review accepts the static inventory for the M0 scope; no independent raw evidence review. Before UCRT comparison, extend the read-only scanner to recognize physical API-set forwarder DLL candidates separately from schema mappings. The next independent API slice is `PathCchFindExtension` and `PathCchSkipRoot` on owned x86 and x64 fixtures, followed by `PathCchCombineEx`. Evaluate the documented UCRT prerequisite separately on a maintainer-approved overlay before any CPython runtime experiment. [Inventory model](research/compatibility/dependency-inventory.md) · [Review and next scope](research/compatibility/dependency-inventory-review.md)
+Review the owned PathCch results and run the same cases against the platform exports when a lawful supported Windows reference system is available. Compare the ambiguous HRESULT, pointer and length behaviors before extending the API slice. Review the official UCRT package verification plan before approving any separate prerequisite overlay. [PathCch scope](research/compatibility/pathcch-prototype.md) · [UCRT plan](research/compatibility/ucrt-prerequisite-plan.md)
 
 In parallel, review the per-file rights, provenance and build-prerequisite manifest for the exact i486 pin. External source-build evaluation and any VxKex installation remain gated on rights, provenance and lawful pinned build prerequisites. The owned probe has no dependency on VxKex. [Source inventory](research/compatibility/README.md) · [Test plan](research/compatibility/test-plan.md)
 
@@ -45,6 +47,8 @@ The Modern Hardware and Installation Compatibility track is recorded for future 
 
 ## Test status
 
+M2.4 T0 deterministic binaries, PE validation and physical API-set scanner tests PASS. T1 PathCch LAB and STAGING x64 and WOW64 x86 PASS, 43/43 per architecture per overlay, with identical logs and post-run baseline hash PASS. Differential comparison BLOCKED by reference availability. UCRT installation BLOCKED pending approval. Package servicing, third-party execution and hardware NOT RUN.
+
 M2.3 T0 archive acquisition and integrity at the documented verification level, native and WOW64 stock export inventory, scanner controls and negative tests, deterministic JSON/CSV and summary, and frozen base integrity PASS. CPython execution, dynamic resolution and detached signature verification NOT RUN. The initial Nix package realization and incomplete extraction failed and were recovered before accepting results.
 
 M2.2 deterministic build, complete proxy coverage, unrelated descriptor preservation, and tracked negative tests PASS. T1 stock loader rejection, redirected API results, untouched legacy controls, original hashes and base integrity PASS on LAB and STAGING for native x64 and WOW64 x86. General application integration, ISO repeat identity, cross-host repeat identity, and hardware testing NOT RUN.
@@ -56,6 +60,8 @@ M0 T0 static/build PASS for both probes. M0 T1 stock component PASS for native x
 M1 source inventory complete. Owned probe source, stock runner, build helper and guarded VM launch helper committed; T0 build and repeat comparison PASS, static PE report review PASS. T1 stock dynamic lookup PASS (8/8 per overlay, including expected absence); staging repeat and base hash verification PASS. Stock modern API invocation NOT RUN (exports absent). Owned w76base prototype explicit invocation T1 LAB and STAGING PASS for selected cases (18/18 per overlay). Candidate T0 build, T1 candidate execution, T2 application integration, T3 compatibility-layer regression and T4 bare metal NOT RUN. The frozen M0 baseline SHA-256 matched the M0 report. No VxKex install or upstream binary execution occurred.
 
 ## Handoff
+
+M2.4 topic branch `m2/pathcch-prototype` starts at `7027e30bafa21df3ebd92f5195aaa92c7dfe1105`. Both accepted guest runs used `9de2b60`. PathCch artifacts and execution evidence remain local in `build/m2/pathcch/`. The rescans are under `build/m2/dependency-inventory/pathcch-review/`. The M2.3 catalogs and reports, frozen base and allowlisted PE rewriter were preserved.
 
 M2.3 topic branch `m2/dependency-inventory` starts at `a776a9c88893d4c3c146fe492eed9d8d678e6944`. The PE rewriter and its pins are unchanged. Raw catalogs, application reports, downloaded ZIPs and the cold disposable overlay are local under `build/m2/dependency-inventory/`. Build and acquisition commands are in the report. An experimental merge and a prerequisite update overlay require maintainer review.
 
