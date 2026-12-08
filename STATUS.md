@@ -4,7 +4,9 @@ Last updated: 2026-12-08
 
 ## Current checkpoint
 
-M2.7 / integration — parity v1 merged from `26be689` into `m2/cpython-integration`. Collector scratch mocks, repeat builds and REFERENCE hashes passed. Both stock-based LAB and STAGING overlays passed 95/95 assertions per architecture. The owned static fixture failed on stock and passed using an exact-name app-local provider. Unchanged CPython 3.8.10 passed the owned workload on x86 and AMD64 in independent serviced children. CPython 3.11.9 remains NOT RUN. [Integration report](reports/2026-12-08-m2-cpython-integration.md)
+M2.8 / CPython 3.11.9 app-local runtime — pinned archives, unchanged application files and architecture-matched parity DLLs verified. In offline UCRT LAB, both negative controls exited with loader status `0xc0000135`. The AMD64 positive printed `Python 3.11.9` and exited 0. The AMD64 workload failed during `_ctypes` import with “The parameter is incorrect.” The suite stopped at that failure. Provider path verification is BLOCKED. The x86 positive and independent STAGING run are NOT RUN. The baseline and both UCRT parent hashes passed post-run verification. [M2.8 report](reports/2026-12-08-m2-cpython311-runtime.md)
+
+M2.7 / integration — parity v1 merged from `26be689` into `m2/cpython-integration`. Collector scratch mocks, repeat builds and REFERENCE hashes passed. Both stock-based LAB and STAGING overlays passed 95/95 assertions per architecture. The owned static fixture failed on stock and passed using an exact-name app-local provider. Unchanged CPython 3.8.10 passed the owned workload on x86 and AMD64 in independent serviced children. CPython 3.11.9 execution was deferred to M2.8. [Integration report](reports/2026-12-08-m2-cpython-integration.md)
 
 M2.6 / UCRT prerequisite — KB2999226 authenticity evidence and pins validated. The update installed on independent offline LAB and STAGING overlays, reached Installed state after reboot, and passed both probe architectures and stock regression controls. Updated export catalogs and all four CPython static reports matched across overlays. The recorded UCRT gaps transitioned to physical export candidates. Three PathCch imports remain unresolved in CPython 3.11.9 on both architectures. [Phase C report](reports/2026-12-08-m2-ucrt-servicing.md)
 
@@ -40,7 +42,7 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-M2.7 report reviewed and accepted for the documented scope. Prepare M2.8 on a dedicated topic branch after explicit maintainer authorization: unmodified CPython 3.11.9 negative control and exact-name app-local provider positive control on independent offline serviced children. No PE rewriting or global changes. [Runtime plan](research/compatibility/cpython311-runtime-plan.md). Execution remains NOT RUN; the exact cause of the two combined host session exit-143 events remains unknown.
+Review the M2.8 LAB `_ctypes` load failure before any further guest runs. Separate the already-loaded PathCch module check from the Python workload with an owned external probe, and isolate the extension import on a fresh authorized disposable child. Preserve the failed LAB child and its logs. [M2.8 report](reports/2026-12-08-m2-cpython311-runtime.md)
 
 In parallel, review the per-file rights, provenance and build-prerequisite manifest for the exact i486 pin. External source-build evaluation and any VxKex installation remain gated on rights, provenance and lawful pinned build prerequisites. The owned probe has no dependency on VxKex. [Source inventory](research/compatibility/README.md) · [Test plan](research/compatibility/test-plan.md)
 
@@ -55,7 +57,9 @@ The Modern Hardware and Installation Compatibility track is recorded for future 
 
 ## Test status
 
-M2.7 mock collector lifecycle, parity binaries/REFERENCE comparison, Win7 parity runtime, owned static stock-negative and app-local controls, and CPython 3.8.10 runtime PASS for the authorized scope. Original baseline and UCRT parent hashes are preserved. No fallback rewriter needed. CPython 3.11.9 execution/modification NOT RUN.
+M2.8 archive and PE validation, exact package copies, both LAB negative controls, AMD64 positive version, both pre-run legacy controls, and post-run media and disk integrity PASS. AMD64 workload FAIL. Already-loaded provider path BLOCKED. Remaining workload assertions, x86 positive, post-run legacy controls and STAGING NOT RUN.
+
+M2.7 mock collector lifecycle, parity binaries/REFERENCE comparison, Win7 parity runtime, owned static stock-negative and app-local controls, and CPython 3.8.10 runtime PASS for the authorized scope. Original baseline and UCRT parent hashes are preserved. No fallback rewriter needed. CPython 3.11.9 execution/modification was outside M2.7.
 
 M2.6 original receipt and package validation PASS. Independent LAB and STAGING servicing, reboot, exact Installed state, native and WOW64 resolution and legacy probes, frozen base and artifact integrity, and cold export comparison PASS. All four CPython static dependency scans repeated identically on both overlays. CPython execution, modification, and PathCch binding NOT RUN.
 
@@ -74,6 +78,8 @@ M0 T0 static/build PASS for both probes. M0 T1 stock component PASS for native x
 M1 source inventory complete. Owned probe source, stock runner, build helper and guarded VM launch helper committed; T0 build and repeat comparison PASS, static PE report review PASS. T1 stock dynamic lookup PASS (8/8 per overlay, including expected absence); staging repeat and base hash verification PASS. Stock modern API invocation NOT RUN (exports absent). Owned w76base prototype explicit invocation T1 LAB and STAGING PASS for selected cases (18/18 per overlay). Candidate T0 build, T1 candidate execution, T2 application integration, T3 compatibility-layer regression and T4 bare metal NOT RUN. The frozen M0 baseline SHA-256 matched the M0 report. No VxKex install or upstream binary execution occurred.
 
 ## Handoff
+
+M2.8 branch `m2/cpython311-runtime` starts at `e05a9b7` and LAB used `a163faf`. Local evidence is under `build/m2/cpython311/`. The failed run's child is `lab/local/win7-m2-cpython311-lab.qcow2`. No new approval is pending for the documented work. Further VM execution is paused for maintainer review of the observed failure.
 
 M2.7 starts at `9705586`; merge `d76e113` incorporates the exact `26be689` parity input and `94e7274` records the fixture and media preparation. Local evidence is under `build/m2/{pathcch-parity,pathcch-contract,cpython38}/`, with no new RAW/NTFS scratch. Main was not merged.
 
