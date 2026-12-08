@@ -1,0 +1,3 @@
+LIBRARY w76base
+EXPORTS
+    IsWow64Process2=W76IsWow64Process2
