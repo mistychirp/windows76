@@ -4,6 +4,8 @@ Last updated: 2026-12-08
 
 ## Current checkpoint
 
+M2.9 / updated baseline preparation — nine maintainer-reported AMD64 MSU filenames and SHA-256 pins recorded, including optional KB4539601. Only KB2999226 has previous trusted authenticity evidence. New batch verification script authored, execution NOT RUN. No servicing approved or performed. [Updated baseline plan](research/installation/updated-baseline-plan.md)
+
 M2.8 / CPython 3.11.9 app-local runtime — pinned archives, unchanged application files and architecture-matched parity DLLs verified. In offline UCRT LAB, both negative controls exited with loader status `0xc0000135`. The AMD64 positive printed `Python 3.11.9` and exited 0. The AMD64 workload failed during `_ctypes` import with “The parameter is incorrect.” The suite stopped at that failure. Provider path verification is BLOCKED. The x86 positive and independent STAGING run are NOT RUN. The baseline and both UCRT parent hashes passed post-run verification. [M2.8 report](reports/2026-12-08-m2-cpython311-runtime.md)
 
 M2.7 / integration — parity v1 merged from `26be689` into `m2/cpython-integration`. Collector scratch mocks, repeat builds and REFERENCE hashes passed. Both stock-based LAB and STAGING overlays passed 95/95 assertions per architecture. The owned static fixture failed on stock and passed using an exact-name app-local provider. Unchanged CPython 3.8.10 passed the owned workload on x86 and AMD64 in independent serviced children. CPython 3.11.9 execution was deferred to M2.8. [Integration report](reports/2026-12-08-m2-cpython-integration.md)
@@ -41,6 +43,8 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 - English durable documentation. No distribution of proprietary Windows files.
 
 ## Next action
+
+First verify the nine local MSUs on Windows 11 REFERENCE using the pinned SignTool and review the receipt/transcript. Keep original M0 and UCRT parents untouched. Updated-baseline servicing remains gated on verified authenticity, applicability/order review and explicit maintainer approval. M2.8 diagnostic branch remains separate.
 
 M2.8 LAB evidence reviewed. Leading unverified hypothesis: missing secure LoadLibraryExW search-flag support (KB2533623 or superseding update). Both pinned CPython versions use 0x1100; M2.7 did not explicitly exercise a .pyd import. On maintainer authorization, run diagnostic-only native loader/extension controls and external module enumeration on a fresh offline child, preserving failed LAB and all parents. No additional servicing authorized. [Loader review](research/compatibility/cpython311-loader-review.md). [M2.8 report](reports/2026-12-08-m2-cpython311-runtime.md)
 
