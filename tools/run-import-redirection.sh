@@ -2,19 +2,22 @@
 # Run only a new disposable M2 fixture guest. Invoke inside the pinned default shell.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-if [[ $# -lt 1 || $# -gt 2 || ( "$1" != lab && "$1" != staging ) ||
-      ( -n "${2-}" && "${2-}" != --multi && "${2-}" != --pathcch && "${2-}" != --pathcch-combine ) ]]; then
-    echo "Usage: nix develop --offline .#default --command bash tools/run-import-redirection.sh lab|staging [--multi|--pathcch|--pathcch-combine]" >&2
+if [[ $# -lt 1 || $# -gt 2 || ( "$1" != lab && "$1" != staging ) ]]; then
+    echo "Usage: $0 lab|staging [--multi|--pathcch|--pathcch-combine|--ucrt-stock|--ucrt]" >&2
     exit 2
 fi
 role=$1
 base=lab/local/win7-baseline.qcow2
 suite=W76IMPORT
+duration=600s
 case "${2-}" in
     --multi) experiment=multi-import ;;
     --pathcch) experiment=pathcch; suite=W76PATH ;;
     --pathcch-combine) experiment=pathcch-combine; suite=W76PATH ;;
-    *) experiment=import-redirection ;;
+    --ucrt-stock) experiment=ucrt-stock; suite=W76UCRT ;;
+    --ucrt) experiment=ucrt; suite=W76UCRT; duration=1800s ;;
+    '') experiment=import-redirection ;;
+    *) echo "Unsupported experiment: $2" >&2; exit 2 ;;
 esac
 disk="lab/local/win7-m2-$experiment-$role.qcow2"
 artifacts="build/m2/$experiment"
@@ -51,7 +54,7 @@ echo "Serial output: $run/serial.log"
 echo "No NIC; base is read-only. Do not boot the base itself."
 
 rc=0
-timeout --kill-after=10s 600s "$qemu" -no-user-config -nodefaults \
+timeout --kill-after=10s "$duration" "$qemu" -no-user-config -nodefaults \
     -machine pc-i440fx-11.1 -accel kvm -cpu host -smp 4 -m 8192 \
     -bios "$bios" -nic none -vga std -display none \
     -serial "file:$run/serial.log" -monitor none -qmp "unix:$run/qmp.sock,server=on,wait=off" \

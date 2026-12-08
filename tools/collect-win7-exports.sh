@@ -1,9 +1,22 @@
 #!/usr/bin/env bash
-# Run in the pinned default shell. Read the cold stock guest via a disposable overlay.
+# Run in the pinned default shell. Read from a cold disposable overlay.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 base=lab/local/win7-baseline.qcow2
 out=build/m2/dependency-inventory/stock
+overlay=
+if [[ $# != 0 ]]; then
+    if [[ $# != 2 || "$1" != --ucrt || ( "$2" != lab && "$2" != staging ) ]]; then
+        echo "Usage: $0 [--ucrt lab|staging]" >&2
+        exit 2
+    fi
+    role=$2
+    run="build/m2/ucrt/$role"
+    test "$(cat "$run/qemu-exit.txt")" = 0
+    tr -d '\r' < "$run/serial.log" | grep -Fx 'W76UCRT-END aggregate=0'
+    overlay="lab/local/win7-m2-ucrt-$role.qcow2"
+    out="$run/stock"
+fi
 base_sha=180e6901b8e1026b93afa1dab616d85d6c22c0126745f332649d5ce29ad743ae
 test -f "$base" && test ! -w "$base"
 mkdir -p "$(dirname "$out")"
@@ -14,9 +27,16 @@ check_base() {
 check_base | tee "$out/base-before.txt"
 trap 'rc=$?; check_base > "$out/base-after.txt" || rc=1; exit "$rc"' EXIT
 qemu-img --version > "$out/qemu-img-version.txt"
-qemu-img create -f qcow2 -F qcow2 -b "$(realpath "$base")" "$out/offline.qcow2"
-qemu-img info --output=json --backing-chain "$out/offline.qcow2" > "$out/backing-chain.json"
-qemu-img convert -O raw "$out/offline.qcow2" "$out/disk.raw"
+if [[ -z "$overlay" ]]; then
+    overlay="$out/offline.qcow2"
+    qemu-img create -f qcow2 -F qcow2 -b "$(realpath "$base")" "$overlay"
+fi
+qemu-img info --output=json --backing-chain "$overlay" > "$out/backing-chain.json"
+backing=$(jq -er '
+    select(length == 2 and .[0]["backing-filename-format"] == "qcow2") | .[1].filename
+' "$out/backing-chain.json")
+test "$(realpath "$backing")" = "$(realpath "$base")"
+qemu-img convert -O raw "$overlay" "$out/disk.raw"
 # The M0 disk is MBR. List partitions with 7-Zip, then stream the largest
 # NTFS partition to a sparse file without mounting the guest filesystem.
 LC_ALL=C 7z l -tMBR -slt "$out/disk.raw" > "$out/partitions.txt"
@@ -47,4 +67,9 @@ for folder in System32 SysWOW64; do
     test -f "$out/files/Windows/$folder/apisetschema.dll"
     test -f "$out/files/Windows/$folder/IPHLPAPI.DLL"
 done
-qemu-img check "$out/offline.qcow2" > "$out/overlay-check.txt"
+if [[ -n "${role-}" ]]; then
+    LC_ALL=C 7z x -ssc- -tNTFS -o"$out/evidence" "$out/windows.ntfs" \
+        'Windows76-UCRT/*.txt' 'Windows76-UCRT/*.log' 'Windows/Logs/CBS/CBS.log' > "$out/extract-servicing.log"
+    test -f "$out/evidence/Windows76-UCRT/after-kb2999226.txt"
+fi
+qemu-img check "$overlay" > "$out/overlay-check.txt"
