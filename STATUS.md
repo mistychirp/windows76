@@ -4,6 +4,10 @@ Last updated: 2026-12-08
 
 ## Current checkpoint
 
+M1 / Compatibility Baseline — source inventory complete.
+
+The first external reference candidate is `i486/VxKex` `Version1.2.3.2383` at `c8cc15d1ca1c4bbe64b67395a56f383ddda59b5d`. Adoption and redistribution remain blocked on rights and build provenance. NEXT is the main comparator. [Source inventory](research/compatibility/README.md) · [Application matrix and API capability probe plan](research/compatibility/test-plan.md)
+
 M0 / Project Foundation — COMPLETE for the recorded offline QEMU/KVM baseline.
 
 The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. The maintainer-supplied Windows 7 Ultimate SP1 x64 media installed offline on QEMU 11.1.2 with SeaBIOS, i440FX and IDE. The clean baseline is frozen. The x64 and x86 probes both exited 0 from independent lab and staging overlays and reported the expected native AMD64 and WOW64 status. Both runs measured 96 × 96 desktop logical DPI. [Build and preflight](reports/2026-12-08-m0-toolchain-preflight.md) · [Baseline and runtime evidence](reports/2026-12-08-m0-offline-baseline.md)
@@ -18,7 +22,7 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-Start the M1 source and license inventory for VxKex variants. Record each upstream source, revision, license and build prerequisites. Propose a pinned candidate and a versioned stock-versus-extended test matrix before installing a compatibility layer on a fresh lab overlay. [Roadmap](ROADMAP.md)
+Review a per-file rights, provenance and build-prerequisite manifest for the exact i486 pin. Determine whether external source-build evaluation can proceed with lawfully sourced, versioned MSVC and SDK inputs in an isolated Windows builder. Specify the owned, dual-architecture probe from the test plan. Any approved build should record T0 bitness, imports and hashes before a guest install on a fresh overlay. [Source inventory](research/compatibility/README.md) · [Test plan](research/compatibility/test-plan.md)
 
 The Modern Hardware and Installation Compatibility track is recorded for future work. Use separate media copies and guest disks, and record independent results for the installation environment and installed OS. [Installation research track](research/installation/README.md)
 
@@ -26,13 +30,15 @@ The Modern Hardware and Installation Compatibility track is recorded for future 
 
 - The test evidence applies to Ultimate SP1 x64 build `6.1.7601` with the media package set (KB2534111 and KB976902 reported). DWM composition was off on the standard VGA control. Aero and modern hardware profiles remain unverified.
 - The workspace sandbox blocks the host Nix daemon and `/dev/kvm`. Scoped host-context execution passed for package realization and VM runs.
-- Original project license and third-party dependency licenses need maintainer review.
+- The Windows76 project license, the VxKex-family project-wide grants and per-component rights remain unresolved. Candidate release-to-build identity and the lawful pinned SDK/toolchain need independent verification. Full MinGW cross-build feasibility remains untested.
 - Physical test hardware has not been validated.
 
 ## Test status
 
-T0 static/build PASS for both probes. T1 stock component PASS for native x64 and WOW64, including a staging repeat. T2 application integration, T3 compatibility-layer regression and T4 bare metal NOT RUN.
+M0 T0 static/build PASS for both probes. M0 T1 stock component PASS for native x64 and WOW64, including a staging repeat.
+
+M1 source inventory complete. Candidate T0 build, T1 capability probe execution, T2 application integration, T3 compatibility-layer regression and T4 bare metal NOT RUN. The frozen M0 baseline SHA-256 matched the M0 report. No VxKex install or upstream binary execution occurred.
 
 ## Handoff
 
-The lock, probe, inventory script and execution evidence are on the local `m0/pinned-toolchain-preflight` branch. The base, overlays and ISOs are ignored under `lab/local/`. Raw logs and binaries are ignored under `build/m0/`. Merging the experimental branch and any later hardware or bootloader/kernel experiments remain subject to maintainer approval. [Host inventory](reports/2026-12-08-m0-host-inventory.md) · [Offline baseline](reports/2026-12-08-m0-offline-baseline.md)
+M1 started at `fe7f42b` on local branch `m1/vxkex-inventory`. The M0 lock, probe, inventory script and execution evidence remain in its history. The base, overlays and ISOs are ignored under `lab/local/`. Raw logs and binaries are ignored under `build/m0/`. Merging the experimental branch and any later hardware or bootloader/kernel experiments remain subject to maintainer approval. [Host inventory](reports/2026-12-08-m0-host-inventory.md) · [Offline baseline](reports/2026-12-08-m0-offline-baseline.md)
