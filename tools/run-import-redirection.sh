@@ -3,8 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if [[ $# -lt 1 || $# -gt 2 || ( "$1" != lab && "$1" != staging ) ||
-      ( -n "${2-}" && "${2-}" != --multi && "${2-}" != --pathcch ) ]]; then
-    echo "Usage: nix develop --offline .#default --command bash tools/run-import-redirection.sh lab|staging [--multi|--pathcch]" >&2
+      ( -n "${2-}" && "${2-}" != --multi && "${2-}" != --pathcch && "${2-}" != --pathcch-combine ) ]]; then
+    echo "Usage: nix develop --offline .#default --command bash tools/run-import-redirection.sh lab|staging [--multi|--pathcch|--pathcch-combine]" >&2
     exit 2
 fi
 role=$1
@@ -13,6 +13,7 @@ suite=W76IMPORT
 case "${2-}" in
     --multi) experiment=multi-import ;;
     --pathcch) experiment=pathcch; suite=W76PATH ;;
+    --pathcch-combine) experiment=pathcch-combine; suite=W76PATH ;;
     *) experiment=import-redirection ;;
 esac
 disk="lab/local/win7-m2-$experiment-$role.qcow2"

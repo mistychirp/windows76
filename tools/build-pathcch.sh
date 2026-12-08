@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-out=build/m2/pathcch
+out=build/m2/pathcch-combine
 mkdir -p build/m2
 mkdir "$out"
 mkdir -p "$out"/{media,rebuild}/{x86,x64}
@@ -20,9 +20,9 @@ for arch in x86 x64; do
                 -Wl,--major-os-version,6,--minor-os-version,1,--no-insert-timestamp,--dynamicbase,--nxcompat)
         for directory in media rebuild; do
             dest="$out/$directory/$arch"
-            "$cc" "${common[@]}" -nostdlib -shared \
+            "$cc" "${common[@]}" -nostdlib -ffreestanding -shared \
                 -Wl,--subsystem,windows:6.1,--entry,0,--image-base,"$base" \
-                src/w76path/pathcch.c "src/w76path/$arch.def" -o "$dest/w76path.dll"
+                src/w76path/{pathcch,combine}.c "src/w76path/$arch.def" -lkernel32 -o "$dest/w76path.dll"
             "$cc" "${common[@]}" -Wl,--subsystem,console:6.1 \
                 lab/pathcch-fixture.c -o "$dest/runner.exe"
         done

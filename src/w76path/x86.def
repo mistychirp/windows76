@@ -1,4 +1,5 @@
 LIBRARY w76path.dll
 EXPORTS
+    PathCchCombineEx=W76PathCchCombineEx@20
     PathCchFindExtension=W76PathCchFindExtension@12
     PathCchSkipRoot=W76PathCchSkipRoot@8
