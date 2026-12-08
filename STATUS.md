@@ -4,11 +4,11 @@ Last updated: 2026-12-08
 
 ## Current checkpoint
 
-M2.7 / integration preparation — topic branch from verified UCRT checkpoint 8865f55; independent PathCch parity v1 at 26be689 passed REFERENCE (190/190 owned assertions, 88/95 matches per architecture). Six obsolete scratch images were removed by the maintainer after completed scans; no source overlays were targeted. Collector cleanup/headroom candidate committed, tests NOT RUN. Experimental branch merge and application execution/binding pending explicit authorization. [Integration plan](research/compatibility/cpython-integration-plan.md)
+M2.7 / integration — parity v1 merged from `26be689` into `m2/cpython-integration`. Collector scratch mocks, repeat builds and REFERENCE hashes passed. Both stock-based LAB and STAGING overlays passed 95/95 assertions per architecture. The owned static fixture failed on stock and passed using an exact-name app-local provider. Unchanged CPython 3.8.10 passed the owned workload on x86 and AMD64 in independent serviced children. CPython 3.11.9 remains NOT RUN. [Integration report](reports/2026-12-08-m2-cpython-integration.md)
 
 M2.6 / UCRT prerequisite — KB2999226 authenticity evidence and pins validated. The update installed on independent offline LAB and STAGING overlays, reached Installed state after reboot, and passed both probe architectures and stock regression controls. Updated export catalogs and all four CPython static reports matched across overlays. The recorded UCRT gaps transitioned to physical export candidates. Three PathCch imports remain unresolved in CPython 3.11.9 on both architectures. [Phase C report](reports/2026-12-08-m2-ucrt-servicing.md)
 
-M2.5-D / native PathCch differential — original corpus executed on REFERENCE, 76/95 exact observations per architecture, 18 differing observations and one native access violation. Parity v1 repeat builds and REFERENCE assertion runs passed (190/190); 88/95 exact observations per architecture, all twelve intended corrections confirmed. Revised Windows 7 LAB/STAGING and expanded corpus NOT RUN. [Parity v1 evidence](reports/2026-12-08-pathcch-parity-v1.md). See [differential report](reports/2026-12-08-pathcch-native-differential.md).
+M2.5-D / native PathCch differential — original corpus executed on REFERENCE, 76/95 exact observations per architecture, 18 differing observations and one native access violation. Parity v1 repeat builds and REFERENCE assertion runs passed (190/190); 88/95 exact observations per architecture, all twelve intended corrections confirmed. The subsequent M2.7 run verified the revised Windows 7 corpus and an additional owned flag-1 fixture. [Parity v1 evidence](reports/2026-12-08-pathcch-parity-v1.md). See [differential report](reports/2026-12-08-pathcch-native-differential.md).
 
 M2.5 / PathCchCombineEx — the app-local w76path prototype exports all three observed CPython PathCch names. CombineEx passed 52 cases and the original queries passed all 43 regression cases per architecture on both offline LAB and STAGING. Repeat binaries and guest transcripts matched. Native comparison remains blocked pending an authorized reference. [M2.5 report](reports/2026-12-08-m2-pathcch-combine.md)
 
@@ -40,7 +40,7 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-Review and test collector scratch lifecycle changes. On explicit maintainer authorization, integrate the pinned parity branch on this topic branch only and execute the owned regressions, static contract fixture and unchanged CPython 3.8.10 control under the phased plan. Stop before CPython 3.11.9 integration. [M2.7 plan](research/compatibility/cpython-integration-plan.md)
+Review the M2.7 results and stop before CPython 3.11.9 work. The exact-name provider succeeded for owned executables, and CPython 3.8.10 passed with unchanged application media on serviced children. Any CPython 3.11.9 execution or modification requires separate authorization. [Integration report](reports/2026-12-08-m2-cpython-integration.md)
 
 In parallel, review the per-file rights, provenance and build-prerequisite manifest for the exact i486 pin. External source-build evaluation and any VxKex installation remain gated on rights, provenance and lawful pinned build prerequisites. The owned probe has no dependency on VxKex. [Source inventory](research/compatibility/README.md) · [Test plan](research/compatibility/test-plan.md)
 
@@ -54,6 +54,8 @@ The Modern Hardware and Installation Compatibility track is recorded for future 
 - Physical test hardware has not been validated.
 
 ## Test status
+
+M2.7 mock collector lifecycle, parity binaries/REFERENCE comparison, Win7 parity runtime, owned static stock-negative and app-local controls, and CPython 3.8.10 runtime PASS for the authorized scope. Original baseline and UCRT parent hashes are preserved. No fallback rewriter needed. CPython 3.11.9 execution/modification NOT RUN.
 
 M2.6 original receipt and package validation PASS. Independent LAB and STAGING servicing, reboot, exact Installed state, native and WOW64 resolution and legacy probes, frozen base and artifact integrity, and cold export comparison PASS. All four CPython static dependency scans repeated identically on both overlays. CPython execution, modification, and PathCch binding NOT RUN.
 
@@ -72,6 +74,8 @@ M0 T0 static/build PASS for both probes. M0 T1 stock component PASS for native x
 M1 source inventory complete. Owned probe source, stock runner, build helper and guarded VM launch helper committed; T0 build and repeat comparison PASS, static PE report review PASS. T1 stock dynamic lookup PASS (8/8 per overlay, including expected absence); staging repeat and base hash verification PASS. Stock modern API invocation NOT RUN (exports absent). Owned w76base prototype explicit invocation T1 LAB and STAGING PASS for selected cases (18/18 per overlay). Candidate T0 build, T1 candidate execution, T2 application integration, T3 compatibility-layer regression and T4 bare metal NOT RUN. The frozen M0 baseline SHA-256 matched the M0 report. No VxKex install or upstream binary execution occurred.
 
 ## Handoff
+
+M2.7 starts at `9705586`; merge `d76e113` incorporates the exact `26be689` parity input and `94e7274` records the fixture and media preparation. Local evidence is under `build/m2/{pathcch-parity,pathcch-contract,cpython38}/`, with no new RAW/NTFS scratch. Main was not merged.
 
 M2.6 branch `m2/ucrt-prerequisite` continues from `8939e68` for Phase C. The original verification files remain local in `build/m2/ucrt-prerequisite/verification/`. The servicing script changes are in `487b15e`; raw serial, QMP, cold extracts and dependency outputs are in `build/m2/ucrt/{lab,staging}/`. Both approved offline overlays remain available for evidence. The frozen base, PathCch implementation and allowlisted PE rewriter were preserved.
 
