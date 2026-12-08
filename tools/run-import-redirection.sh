@@ -38,7 +38,7 @@ mkdir "$run"
 "$qemu_img" info --output=json --backing-chain "$disk" > "$run/backing-chain.json"
 git rev-parse HEAD > "$run/commit.txt"
 "$qemu" --version > "$run/qemu-version.txt"
-echo "Run D:\run.cmd via QMP keyboard input, then send QMP system_powerdown."
+echo "Run D:\run.cmd via $run/qmp.sock using QMP keyboard input, then send QMP system_powerdown."
 echo "Serial output: $run/serial.log"
 echo "No NIC; base is read-only. Do not boot the base itself."
 
@@ -46,7 +46,7 @@ rc=0
 timeout --kill-after=10s 600s "$qemu" -no-user-config -nodefaults \
     -machine pc-i440fx-11.1 -accel kvm -cpu host -smp 4 -m 8192 \
     -bios "$bios" -nic none -vga std -display none \
-    -serial "file:$run/serial.log" -monitor none -qmp stdio \
+    -serial "file:$run/serial.log" -monitor none -qmp "unix:$run/qmp.sock,server=on,wait=off" \
     -drive "file=$disk,format=qcow2,if=ide,index=0" \
     -drive "file=$iso,format=raw,if=ide,index=2,media=cdrom,readonly=on" \
     -boot order=c || rc=$?
