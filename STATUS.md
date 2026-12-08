@@ -26,7 +26,7 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-Review the M2 fixture results and retained PE/QMP/serial evidence before widening the supported executable set. To reproduce, run the pinned build and the documented LAB and STAGING commands with fresh overlays. Keep the fixture hashes and original executable bytes as the control. [Experiment scope](research/compatibility/import-redirection-poc.md)
+Remote source and report review accepted the fixture-only M2 result; raw local evidence was not independently rerun. Next proposed M2.2 checkpoint: a separate allowlisted CRT-linked fixture with multiple import descriptors, complete proxy coverage of the targeted descriptor, preserved non-target descriptors, pinned Python and tracked negative tests. Repeat paired stock/redirected/legacy controls in LAB and STAGING. Keep the first fixture and its hashes unchanged. [Review and next checkpoint](research/compatibility/import-redirection-review.md) · [Experiment scope](research/compatibility/import-redirection-poc.md)
 
 In parallel, review the per-file rights, provenance and build-prerequisite manifest for the exact i486 pin. External source-build evaluation and any VxKex installation remain gated on rights, provenance and lawful pinned build prerequisites. The owned probe has no dependency on VxKex. [Source inventory](research/compatibility/README.md) · [Test plan](research/compatibility/test-plan.md)
 
