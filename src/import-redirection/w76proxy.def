@@ -1,0 +1,5 @@
+LIBRARY w76proxy.dll
+EXPORTS
+    ExitProcess=KERNEL32.ExitProcess
+    GetCurrentProcess=KERNEL32.GetCurrentProcess
+    IsWow64Process2=w76base.IsWow64Process2
