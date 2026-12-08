@@ -1,8 +1,7 @@
 # Windows 7 Universal CRT prerequisite plan
 
 **Status.** Planning only. Acquisition, signature verification, servicing,
-reboot, and post-update probes are NOT RUN. Installation is gated on
-maintainer approval.
+reboot, and post-update probes are NOT RUN. On 2026-12-08 the maintainer explicitly approved KB2999226 AMD64 installation on separate disposable LAB/STAGING overlays, conditional on successful package authenticity verification. No other prerequisite or host change was authorized. Verification and applicability gates remain; stop if blocked.
 
 ## Select and verify the official package
 
