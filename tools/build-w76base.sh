@@ -19,11 +19,18 @@ for arch in x86 x64; do
         cc="$target-gcc"
         test "$("$cc" -dumpmachine)" = "$target"
         "$cc" -v 2>"$out/compiler-$arch.log"
+        # Pin the preferred DLL base; ld may otherwise derive it from the output name.
+        # ASLR and relocations remain enabled.
+        case "$arch" in
+            x86) image_base=0x68000000 ;;
+            x64) image_base=0x180000000 ;;
+            *) exit 2 ;;
+        esac
         common=(-std=c17 -O2 -Wall -Wextra -Werror -static
                 -DWINVER=0x0601 -D_WIN32_WINNT=0x0601
                 -Wl,--major-os-version,6,--minor-os-version,1,--no-insert-timestamp)
         for directory in media rebuild; do
-            "$cc" "${common[@]}" -shared -Wl,--subsystem,windows:6.1 \
+            "$cc" "${common[@]}" -shared -Wl,--subsystem,windows:6.1,--image-base,"$image_base",--dynamicbase \
                 src/w76base/wow64.c "src/w76base/$arch.def" \
                 -o "$out/$directory/$arch/w76base.dll"
             "$cc" "${common[@]}" -mconsole -Wl,--subsystem,console:6.1 \
