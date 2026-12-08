@@ -4,6 +4,8 @@ Last updated: 2026-12-08
 
 ## Current checkpoint
 
+M2 / Win32 extensions — fixture-only static import redirection PASS on Windows 7 SP1 x64 in independent LAB and STAGING overlays. Both original fixtures returned loader status `0xc0000139`. Both app-local redirected fixtures checked the expected IsWow64Process2 values and exited 0 on each overlay. Repeated binaries matched byte-for-byte, and post-run baseline and original fixture hashes passed. [M2 report](reports/2026-12-08-m2-import-redirection.md)
+
 Owned w76base IsWow64Process2 prototype: T1 LAB selected behavior PASS (18/18, native x64 and WOW64 x86). Independent staging repeat PASS (18/18); serial logs identical and post-run base hash matches M0. [Runtime report](reports/2026-12-08-w76base-runtime.md)
 
 M1 / Compatibility Baseline — source inventory complete; first owned API probe built reproducibly; stock dynamic lookup cases PASS (8/8 per overlay). PE review, post-run base verification and independent staging repeat PASS. [First lab report](reports/2026-12-08-m1-stock-api-probe.md)
@@ -24,9 +26,7 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-The parallel `m1/w76base-prototype` branch now contains an independent AMD64/WOW64-only IsWow64Process2 implementation, x86/x64 export definitions, an explicit-load test and guarded build/VM helpers. The maintainer supplied a passing LAB runtime transcript and matching STAGING log hashes. Preserve the completed run directories, full PE reports and host/run metadata. Next integration experiment: an owned static-import fixture and reversible offline import-descriptor redirection to an app-local forwarding DLL. No system DLL replacement. [Prototype scope and validation](research/compatibility/w76base-prototype.md). T0 prototype build and repeat comparison PASS on ThinkPad after pinning DLL image bases. Initial x86 DLL bases differed (0x6a580000 vs 0x6b780000); the corrected four binaries matched their repeats. Filtered PE header, DLL dependency and named export checks PASS; full import-symbol and relocation review remains pending. T1 prototype LAB selected cases PASS (18/18); STAGING PASS (18/18), base hash verification PASS. [Build report](reports/2026-12-08-w76base-build.md). No changes were made to the frozen image or system DLLs.
-
-The stock API probe slice passed. Preserve its artifacts and reports. The first narrowly scoped, explicitly loaded `w76base.dll` for `IsWow64Process2` passed the first explicit-load behavior test on AMD64/WOW64; the independent staging repeat produced an identical transcript. This is parallel prototype work; M1 external layer evaluation remains incomplete. [First lab report](reports/2026-12-08-m1-stock-api-probe.md)
+Review the M2 fixture results and retained PE/QMP/serial evidence before widening the supported executable set. To reproduce, run the pinned build and the documented LAB and STAGING commands with fresh overlays. Keep the fixture hashes and original executable bytes as the control. [Experiment scope](research/compatibility/import-redirection-poc.md)
 
 In parallel, review the per-file rights, provenance and build-prerequisite manifest for the exact i486 pin. External source-build evaluation and any VxKex installation remain gated on rights, provenance and lawful pinned build prerequisites. The owned probe has no dependency on VxKex. [Source inventory](research/compatibility/README.md) · [Test plan](research/compatibility/test-plan.md)
 
@@ -41,11 +41,15 @@ The Modern Hardware and Installation Compatibility track is recorded for future 
 
 ## Test status
 
+M2 T0 deterministic binaries, PE import/export validation and malformed/unsupported input rejection PASS. T1 LAB and STAGING native x64 and WOW64 x86 stock loader control and redirected execution PASS. Initial QMP stdio launch FAIL before boot, recovered with Unix QMP. Baseline, original fixture and transfer ISO integrity PASS. General application integration, broader regression coverage and hardware NOT RUN.
+
 M0 T0 static/build PASS for both probes. M0 T1 stock component PASS for native x64 and WOW64, including a staging repeat.
 
 M1 source inventory complete. Owned probe source, stock runner, build helper and guarded VM launch helper committed; T0 build and repeat comparison PASS, static PE report review PASS. T1 stock dynamic lookup PASS (8/8 per overlay, including expected absence); staging repeat and base hash verification PASS. Stock modern API invocation NOT RUN (exports absent). Owned w76base prototype explicit invocation T1 LAB and STAGING PASS for selected cases (18/18 per overlay). Candidate T0 build, T1 candidate execution, T2 application integration, T3 compatibility-layer regression and T4 bare metal NOT RUN. The frozen M0 baseline SHA-256 matched the M0 report. No VxKex install or upstream binary execution occurred.
 
 ## Handoff
+
+M2 topic branch `m2/import-redirection-poc` starts at `4914e342d37ef83789dc07b13439d12bff2c06cd`. The payload implementation is `359e5a4` and both accepted VM runs used the Unix QMP runner at `075bcd9`. Local artifacts and accepted run logs are in `build/m2/import-redirection/`. The discarded launch attempts are preserved with the suffix `-stdio-attempt`. The branch needs maintainer review before any experimental merge.
 
 Prototype branch `m1/w76base-prototype` descends from the verified stock probe checkpoint `2403a33d63b5e31759e036239f7645ed2f0cb969`. Authored remotely; the first local build attempt on ThinkPad failed repeat comparison; the linker fix resolved the mismatch and all four repeat comparisons passed. Filtered PE review passed; full symbol/relocation review pending. First Windows execution and independent repeat PASS for selected cases; raw local metadata pending. The host differs from the original Ryzen 5 3600 baseline under CPU passthrough. The stock and prototype overlays and output directories are separate. No merge to main was performed.
 
