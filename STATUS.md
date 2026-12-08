@@ -28,7 +28,7 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-Review the M2.2 report and retained PE/QMP/serial evidence. Reproduce the pinned build and negative tests with `bash tools/build-multi-import.sh` from a checkout with no prior `build/m2/multi-import` directory. Use fresh LAB and STAGING overlays for execution. The review decision is the next step before considering a separate fixture or API. [Experiment scope](research/compatibility/multi-import-poc.md)
+Remote source/report review accepts the M2.2 fixture-only result; no independent VM rerun. Preserve the allowlisted rewriter. Next proposed checkpoint: read-only dependency inventory of stock x64/WOW64 exports and the A01/A02 CPython packages from the existing matrix, with explicit unresolved dependency classes and prioritized actual API gaps. No third-party execution or rewriting. [Review and next scope](research/compatibility/multi-import-review.md) · [Experiment scope](research/compatibility/multi-import-poc.md)
 
 In parallel, review the per-file rights, provenance and build-prerequisite manifest for the exact i486 pin. External source-build evaluation and any VxKex installation remain gated on rights, provenance and lawful pinned build prerequisites. The owned probe has no dependency on VxKex. [Source inventory](research/compatibility/README.md) · [Test plan](research/compatibility/test-plan.md)
 
