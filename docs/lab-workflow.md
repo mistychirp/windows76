@@ -12,6 +12,14 @@ Suggested guest: 4 vCPU, 8 GiB RAM, 80 GiB virtual disk, Windows 7 SP1 x64. Thes
 
 Never modify a backing image while dependent overlays exist. Use consistent image/snapshot chains and record snapshot IDs and parent image hashes. Back up before risky changes. Keep networking off by default; use isolated host-only transfer when needed, with no route to the public internet unless explicitly approved. Avoid shared host folders containing secrets. Use known, verified drivers/tools and narrowly scoped temporary downloads if necessary.
 
+## Disk verification policy (maintainer decision, 2026-12-09)
+
+Routine runs on previously validated parents use fast structural verification. Check existence, M0 write protection, expected backing chain and disk format, virtual size, available host storage, and fresh exclusive child/output paths. Never boot or modify an accepted parent. Keep the guest offline and transfer media read-only. Check QEMU exit, child QCOW2 metadata and post-run chain after shutdown. Continue hashing owned binaries, small transfer media and manifests. Do not repeatedly hash unrelated disk images.
+
+The accepted parent SHA-256 values remain pinned. Routine reports must distinguish FAST structural PASS from full disk SHA-256 NOT RUN. Structural checks do not prove byte-for-byte identity or absence of silent data corruption. Perform full relevant-parent audits when freezing or adopting a baseline, at milestone acceptance gates, before physical deployment, after an unexpected shutdown, suspected corruption or external image change, or on maintainer request. Hash only relevant protected disks unless the audit covers all historical parents. Never use repair mode on accepted parent disks.
+
+Existing scripts and historical manifests remain unchanged where necessary to preserve their evidence. New runners should use the fast policy; M3.1 provides tools/run-dpi-baseline-fast.sh with an explicit audit action for the five original pinned disks. Do not rebuild existing valid media simply to switch verification policy.
+
 ## Development cycle
 
 1. State hypothesis, scope, expected behavior, test criteria and rollback.
