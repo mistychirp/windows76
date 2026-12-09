@@ -44,7 +44,7 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-Review the validated January 2020 baseline before any new CPython runtime experiment. Preserve the two updated overlays as separate reviewed checkpoints. [Servicing report](reports/2026-12-09-m2-updated-baseline.md)
+M2.9 report reviewed and accepted for the documented scope. Adopt the January 2020 profile as the primary research baseline, preserving M0 and UCRT-only controls. M2.10 awaits maintainer authorization: pin both clean UPDATED parent hashes, create disposable children, rerun CPython 3.8.10 native extension controls and 3.11.9 app-local runtime with independent module enumeration. No repeat cold extracts; about 26 GiB remained after M2.9. [Runtime plan](research/compatibility/updated-cpython-runtime-plan.md) · [Servicing report](reports/2026-12-09-m2-updated-baseline.md)
 
 M2.8 LAB evidence reviewed. Leading unverified hypothesis: missing secure LoadLibraryExW search-flag support (KB2533623 or superseding update). Both pinned CPython versions use 0x1100; M2.7 did not explicitly exercise a .pyd import. On maintainer authorization, run diagnostic-only native loader/extension controls and external module enumeration on a fresh offline child, preserving failed LAB and all parents. No additional servicing authorized. [Loader review](research/compatibility/cpython311-loader-review.md). [M2.8 report](reports/2026-12-08-m2-cpython311-runtime.md)
 
