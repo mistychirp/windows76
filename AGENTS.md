@@ -23,7 +23,7 @@ Windows76 researches practical extensions to Windows 7 SP1 x64 (NT 6.1), preserv
 ## Verification
 
 Follow docs/lab-workflow.md. Distinguish static analysis, build results, VM execution and hardware execution. A successful build or Wine run is not a successful Windows 7 test.
-Record exact commands, input hashes, OS/build, VM snapshot, expected and actual behavior, logs, and rollback steps. Use PASS, FAIL, BLOCKED or NOT RUN; distinguish hypotheses from observations. Record negative results too.
+Record exact commands, input hashes, OS/build, VM snapshot, expected and actual behavior, logs, and rollback steps. Use routine fast disk verification by default as specified in docs/lab-workflow.md; reuse accepted parent hash pins rather than rereading large protected images at every run. Report skipped full-image hashing explicitly. Full audits are required at defined evidence gates or when integrity is in doubt. Use PASS, FAIL, BLOCKED or NOT RUN; distinguish hypotheses from observations. Record negative results too.
 Do not claim access to local machines, tests or tools you do not have.
 
 ## Handoff
