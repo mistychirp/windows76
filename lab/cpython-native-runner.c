@@ -46,22 +46,24 @@ static BOOL observe(const PROCESS_INFORMATION *p, const char *directory,
     char expected_provider[CAP], expected_python[CAP];
     snprintf(expected_provider, sizeof(expected_provider), "%s\\%s", directory, contract);
     snprintf(expected_python, sizeof(expected_python), "%s\\python311.dll", directory);
-    unsigned provider = 0, python = 0;
+    unsigned provider = 0, python = 0, mismatches = 0;
     BOOL ok = Module32First(snap, &entry);
     while (ok) {
         if (!_stricmp(entry.szModule, contract)) {
             printf("TOOLHELP provider=%s\n", entry.szExePath);
-            provider += !_stricmp(entry.szExePath, expected_provider);
+            ++provider;
+            mismatches += _stricmp(entry.szExePath, expected_provider) != 0;
         }
         if (!_stricmp(entry.szModule, "python311.dll")) {
             printf("TOOLHELP python=%s\n", entry.szExePath);
-            python += !_stricmp(entry.szExePath, expected_python);
+            ++python;
+            mismatches += _stricmp(entry.szExePath, expected_python) != 0;
         }
         ok = Module32Next(snap, &entry);
     }
     DWORD error = GetLastError();
     CloseHandle(snap);
-    if (error != ERROR_NO_MORE_FILES || provider != 1 || python != 1 ||
+    if (error != ERROR_NO_MORE_FILES || provider != 1 || python != 1 || mismatches ||
         WaitForSingleObject(p->hProcess, 0) != WAIT_TIMEOUT)
         return FALSE;
 
@@ -114,7 +116,7 @@ static BOOL regular(const char *label, const char *image, const char *cwd, const
 
 static unsigned checks(const char *root, const char *scratch, const char *arch, const char *bits)
 {
-    char folder[MAX_PATH], image[CAP], label[80], args[4 * CAP];
+    char folder[MAX_PATH + 16], image[CAP], label[80], args[4 * CAP];
     unsigned failures = 0;
     snprintf(folder, sizeof(folder), "%s\\%s", root, arch);
     snprintf(image, sizeof(image), "%s\\legacy.exe", folder);
@@ -127,7 +129,7 @@ static unsigned checks(const char *root, const char *scratch, const char *arch, 
     for (unsigned i = 0; i < 2; ++i) {
         const char *version = i ? "3.11.9" : "3.8.10";
         const char *variant = i ? "positive" : "python38";
-        char directory[CAP];
+        char directory[MAX_PATH + 48];
         snprintf(directory, sizeof(directory), "%s\\%s", folder, variant);
         snprintf(image, sizeof(image), "%s\\python.exe", directory);
         const char *cases[] = {"_ctypes", "ctypes", "_decimal"};
