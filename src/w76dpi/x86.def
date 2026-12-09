@@ -1,4 +1,6 @@
 LIBRARY w76dpi
 EXPORTS
-    GetDpiForSystem=GetDpiForSystem@0
-    GetDpiForWindow=GetDpiForWindow@4
+    GetDpiForSystem=GetDpiForSystem@0 @1
+    GetDpiForWindow=GetDpiForWindow@4 @2
+    GetSystemMetricsForDpi=GetSystemMetricsForDpi@8 @3
+    AdjustWindowRectExForDpi=AdjustWindowRectExForDpi@20 @4

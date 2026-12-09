@@ -4,6 +4,8 @@ Last updated: 2026-12-10
 
 ## Current checkpoint
 
+M3.3-B/C bounded layout implementation — independently authored app-local metric and rectangle exports. Caller-coordinate, invariant, scalable, caller-layout and session-derived metrics use separate policies. Rectangles use live Win7 components and an AdjustWindowRectEx control. Host checks, PE/ordinal review, deterministic x86/AMD64 builds and ISO repeat PASS. Both previous-query fixtures match their recorded hashes. Guest runtime and full disk hashing NOT RUN. [Contract](research/graphics/w76dpi-layout.md) · [Build and manual handoff](reports/2026-12-10-m3-w76dpi-layout.md)
+
 M3.3-A layout reference — authored x86/AMD64 observation fixture, batch and deterministic media builder for GetSystemMetricsForDpi and AdjustWindowRectExForDpi. 42 metrics and 24 style/rectangle cases, explicit 96/120/144/192 DPI plus legacy baseline. Maintainer manifest received; migrated VirtualBox REFERENCE 26300.9974 at 144 DPI: 1320/1320 observation rows, 4/4 process exits 0, x86/AMD64 660/660 exact pairs, all 480 rectangles succeed. 18 invariant, 12 linear-fit and 10 nonlinear valid metrics in tested corpus; invalid indices error 87; screen geometry retains awareness virtualization. [Native evidence](reports/2026-12-10-m3-dpi-layout-native.md). Win7 legacy 144 session complete: 264/264 rows, 4/4 exits 0, 132/132 exact cross-architecture pairs, 96/96 rectangles match component model. Seven DPI-sensitive candidates (small caption and buttons, cursor and minima) do not vary with caller awareness in this session; tool-window geometry uses small caption. [Legacy evidence](reports/2026-12-10-m3-dpi-layout-legacy.md). Guest EXE hashes and independent PE review pending. Existing w76dpi unchanged. [Reference plan](research/graphics/dpi-layout-reference-plan.md).
 
 M3.2-D effective DPI diagnostic — separate Win32 and AMD64 fixtures built at `f8cb00a`, with byte-identical M3.2-C regression control. Host checks, PE review, manifests and repeat diagnostic ISO PASS. The matrix captures physical mode, desktop GDI caps, virtual dimensions, rounding ranges, peer readiness and actual awareness. A default-to-aware mismatch at 96 can run separately as numerical-only evidence. The DLL continues to return UNKNOWN for indeterminate foreign windows. GRAPHICS-LAB diagnostic campaign complete at bounded scope: 12/12 cells attempted, 282/336 planned OBS executed and PASS, 54 setup-blocked at 120; 96 numerical-only. At 144/192, 240/240 singleton ratio rows match witnesses, 44/48 visible unaware target queries return 96; four return UNKNOWN at 192/1024x768 (unaware caller, clipped fixture). All 48 visible aware queries remain UNKNOWN. Maintainer confirms XP-style scaling always unchecked. [Final runtime evidence](reports/2026-12-09-m3-w76dpi-effective-final.md) · [Earlier evidence](reports/2026-12-09-m3-w76dpi-effective-runtime.md). Guest hashes pending; full disk hashing NOT RUN. [Diagnostic plan](research/graphics/w76dpi-effective-dpi.md) · [Build and handoff](reports/2026-12-09-m3-w76dpi-effective-dpi.md)
@@ -66,7 +68,7 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-M3.3-A: native and legacy 144-session corpora complete. Next M3.3-B static research and bounded M3.3-C implementation using both reports, preserving existing DPI exports. Target additional diagnostics only for unresolved source units or semantics. M3.3-B parallel Codex static research on separate branch, no implementation until reference evidence is reviewed. Preserve M3.2-D bounded result and pending provenance gates; no full-matrix rerun or experimental merge.
+Run the M3.3-B/C data ISO manually in offline Aero GRAPHICS-LAB at the recorded 144-DPI/1600 × 1200 profile first, then at 96 with actual awareness recorded. Capture the layout and prior-query suites and both settings snapshots. Review source-unit and same-context observations before adding any off-context caption, small-caption, menu or minimum-size support. Preserve the native reference and prior graphics evidence. [Run commands](reports/2026-12-10-m3-w76dpi-layout.md#manual-guest-commands)
 
 M3.2-A native reference evidence accepted on separate branch at 1cbbf91; no repeat needed unless a new case is required. Preserve powered-off GRAPHICS-LAB WDDM snapshot. Record media/driver/transfer provenance receipts before M3.1 milestone acceptance. Preserve earlier VGA results; causal isolation and independent repeat pending. Keep the M2.10-B independent repeat and PE review explicitly pending until evidence is supplied. No main merge.
 
@@ -86,6 +88,8 @@ The Modern Hardware and Installation Compatibility track is recorded for future 
 - Physical test hardware has not been validated.
 
 ## Test status
+
+M3.3-B/C T0 host arithmetic, output and regression fixture hashes, PE headers and exports, and ISO repeat PASS. Layout and prior-query runtime against the expanded DLL NOT RUN.
 
 M3.2-C T0 host arithmetic, repeat artifacts, PE checks and ISO integrity PASS. T1 prototype runtime and native replay NOT RUN.
 
@@ -114,6 +118,8 @@ M0 T0 static/build PASS for both probes. M0 T1 stock component PASS for native x
 M1 source inventory complete. Owned probe source, stock runner, build helper and guarded VM launch helper committed; T0 build and repeat comparison PASS, static PE report review PASS. T1 stock dynamic lookup PASS (8/8 per overlay, including expected absence); staging repeat and base hash verification PASS. Stock modern API invocation NOT RUN (exports absent). Owned w76base prototype explicit invocation T1 LAB and STAGING PASS for selected cases (18/18 per overlay). Candidate T0 build, T1 candidate execution, T2 application integration, T3 compatibility-layer regression and T4 bare metal NOT RUN. The frozen M0 baseline SHA-256 matched the M0 report. No VxKex install or upstream binary execution occurred.
 
 ## Handoff
+
+M3.3-B/C local media, SHA-256 manifest and PE reports are under ignored `build/m3/w76dpi-layout/` in topic `m3/w76dpi-layout`, based on `d988a6f`. Guest trials are pending.
 
 M3.2-D is on `m3/w76dpi-effective-dpi`. Local media, manifests and PE reports are ignored under `build/m3/w76dpi-effective/` in the topic checkout. Guest results are pending.
 
