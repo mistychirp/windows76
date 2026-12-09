@@ -4,6 +4,8 @@ Last updated: 2026-12-09
 
 ## Current checkpoint
 
+M3.2-C w76dpi prototype — independently authored app-local x86 and AMD64 DLLs and native-corpus-derived fixtures. Host geometry checks, deterministic PE and ISO builds, PE header and export review, and media hash verification PASS. GRAPHICS-LAB runtime, REFERENCE replay and full disk hashing NOT RUN. The effective session DPI remains unverified inside an unaware caller. The bounded foreign transform can infer active scaling from a coherent non-identity result, with error 50 for indeterminate cases. [Contract](research/graphics/w76dpi-prototype.md) · [Build and manual handoff](reports/2026-12-09-m3-w76dpi-prototype.md)
+
 M3.2-B runtime follow-up — reviewed Codex static findings and unchanged probe; authored an automated 40-process-per-scale guest harness and ISO builder. Maintainer runtime transcript reviewed: 144 DPI 40/40 process exits PASS and 128/128 calibrated foreign interior comparisons match. 96 DPI 24/40 launched, 12 exit 0, 12 awareness mismatch, 16 not launched; suite failures=15 with DWM on. [Runtime evidence](reports/2026-12-09-m3-win7-dpi-runtime.md). Media manifest/guest hashes pending; full disk hashing NOT RUN. [Runtime plan](research/graphics/win7-dpi-runtime-plan.md). The separate M3.2-A native reference result at `1cbbf91` is 80/80 return values PASS, 64 successful calls preserved LastError and 16 invalid HWND cases returned 0/error 87; no branch merge.
 
 M3.2-B / Windows 7 DPI internals — existing January 2020 User32/Win32k binaries show that both point converters reach target-window transform and geometry state. No direct supported foreign HWND awareness query was established. The owned x86 and AMD64 diagnostic builds repeat byte-for-byte, and all direct named imports are present in the corresponding Win7 catalogs. Foreign-window and invalid-handle runtime observed in the follow-up; restricted handle query denial observed, elevated-owner test NOT RUN. GRAPHICS-LAB and REFERENCE remain reserved for the maintainer. [Research and manual test commands](research/graphics/win7-dpi-internals.md)
@@ -60,7 +62,7 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-M3.2-C: develop a bounded w76dpi prototype and independent foreign-window classification candidate using the M3.2-A native reference and M3.2-B runtime evidence. At 144 DPI calibrated transforms depend on target, not caller; owner-supplied points prevent generalizing the result. Verify effective system DPI independently of caller awareness, avoid guesses on identity/failure, explicitly document unsupported cases and assert LastError. Preserve 96 DPI setup failure; no routine rerun required before prototype. No kernel changes, injection or experimental merge.
+Run the verified M3.2-C data ISO manually in offline GRAPHICS-LAB at 96 and 144 DPI. Capture both suite logs and guest file hashes. Compare live GDI and physical mode diagnostics across caller awareness, and review each visible foreign 144-DPI result before expanding scope. Record the setup failure if the reported 96-DPI awareness discrepancy recurs. Keep original guests and previous evidence on their existing branches. [Run commands and expected results](reports/2026-12-09-m3-w76dpi-prototype.md#manual-graphics-lab-execution)
 
 M3.2-A native reference evidence accepted on separate branch at 1cbbf91; no repeat needed unless a new case is required. Preserve powered-off GRAPHICS-LAB WDDM snapshot. Record media/driver/transfer provenance receipts before M3.1 milestone acceptance. Preserve earlier VGA results; causal isolation and independent repeat pending. Keep the M2.10-B independent repeat and PE review explicitly pending until evidence is supplied. No main merge.
 
@@ -80,6 +82,8 @@ The Modern Hardware and Installation Compatibility track is recorded for future 
 - Physical test hardware has not been validated.
 
 ## Test status
+
+M3.2-C T0 host arithmetic, repeat artifacts, PE checks and ISO integrity PASS. T1 prototype runtime and native replay NOT RUN.
 
 M3.2-B public-symbol-assisted static inspection, deterministic diagnostic builds and named import presence PASS. New Windows 7 runtime comparisons and full disk hash audit NOT RUN.
 
@@ -106,6 +110,8 @@ M0 T0 static/build PASS for both probes. M0 T1 stock component PASS for native x
 M1 source inventory complete. Owned probe source, stock runner, build helper and guarded VM launch helper committed; T0 build and repeat comparison PASS, static PE report review PASS. T1 stock dynamic lookup PASS (8/8 per overlay, including expected absence); staging repeat and base hash verification PASS. Stock modern API invocation NOT RUN (exports absent). Owned w76base prototype explicit invocation T1 LAB and STAGING PASS for selected cases (18/18 per overlay). Candidate T0 build, T1 candidate execution, T2 application integration, T3 compatibility-layer regression and T4 bare metal NOT RUN. The frozen M0 baseline SHA-256 matched the M0 report. No VxKex install or upstream binary execution occurred.
 
 ## Handoff
+
+M3.2-C topic branch `m3/w76dpi-prototype` starts at `9fcf1a5`. Local ISO, compiler logs, PE reports and manifest are under ignored `build/m3/w76dpi/` relative to the topic checkout. Guest operation is the next manual evidence gate. [Prototype report](reports/2026-12-09-m3-w76dpi-prototype.md)
 
 M3.2-B starts at `45003e0` on `m3/win7-dpi-internals`. Local probe artifacts and manifests are under `build/m3/win7-dpi-internals/`. The supporting public symbols and static analyst output remain local under `build/m3/win7-dpi-static/`. The next milestone evidence is the manually operated Win7 matrix. No compatibility DLL was implemented.
 

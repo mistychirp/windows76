@@ -1,0 +1,4 @@
+LIBRARY w76dpi
+EXPORTS
+    GetDpiForSystem=GetDpiForSystem@0
+    GetDpiForWindow=GetDpiForWindow@4
