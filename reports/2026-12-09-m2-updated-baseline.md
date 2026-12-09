@@ -144,6 +144,11 @@ the expected owned optical-media fixture, returned error 0, and invoked
 its export to obtain 7601. The `0x1100` cases measured loader behavior
 on owned DLLs. CPython execution remains outside this run.
 
+The M2.6 UCRT-only Kernel32 catalogs omit all three secure-directory
+exports. Both updated Kernel32 catalogs forward them through
+`api-ms-win-core-libraryloader-l1-1-0`, and the updated guest resolved
+all three with `GetProcAddress`.
+
 The cold LAB catalog captured 2,339 native candidates and 1,929 WOW64
 candidates, with 35 decoded API-set v2 contracts in each architecture.
 The WOW64 catalog records six legacy NE files as non-PE inputs. Each
@@ -188,3 +193,88 @@ Cold collection saved CBS, DISM, Windows Update and per-stage records.
 The collector used one 15 GiB sparse scratch partition, then deleted
 it. The post-scan hash check again confirmed the frozen baseline and
 both original UCRT parents. STAGING is the independent repeat.
+
+## Replication comparison
+
+To reproduce the comparisons, use the two cold output trees. Exclude
+DISM install timestamps when comparing the package inventories.
+
+```bash
+root=build/m2/updated-baseline
+diff -qr "$root/lab/results" "$root/staging/results"
+for role in lab staging; do
+    run="$root/$role"
+    nix develop --offline .#default --command python3 -B tools/report-win7-fixed-versions.py \
+        "$run/stock/files/Windows" > "$run/fixed-file-versions.txt"
+    awk -F'|' '$1 ~ /~/ && NF >= 3 {
+        for (i = 1; i <= 3; i++) gsub(/^[[:space:]]+|[[:space:]]+$/, "", $i)
+        print $1 "|" $2 "|" $3
+    }' "$run/stock/evidence/Windows76-Updated/after-packages.txt" | LC_ALL=C sort \
+        > "$run/final-package-states.txt"
+    tr -d '\r' < "$run/serial.log" |
+        sed -E '/^Guest free bytes:/d; s/(BOOT |boot=)[0-9.]+-480/\1<boot>/g' \
+            > "$run/comparable-serial.txt"
+done
+cmp "$root/lab/fixed-file-versions.txt" "$root/staging/fixed-file-versions.txt"
+cmp "$root/lab/final-package-states.txt" "$root/staging/final-package-states.txt"
+cmp "$root/lab/comparable-serial.txt" "$root/staging/comparable-serial.txt"
+```
+
+UPDATED-STAGING was created directly from frozen M0 after the LAB
+cold review and used the same ISO and guest harness. Its recorded host
+checkout was `e140f88`. It reproduced all seven WUSA statuses, rebooted
+once per applied package, and reproduced every post-reboot and final
+DISM state. The updated guest presented the standard Windows 7
+end-of-support notice after the rollup. Choosing **Remind me later**
+allowed validation to resume. The notice capture is in the STAGING
+evidence directory.
+
+The two guest transcripts match after normalizing boot IDs and
+excluding their different initial free-space readings. Both guests
+reported aggregate 0. STAGING independently resolved the four UCRT
+exports per architecture, skipped the standalone MSU, and passed
+both legacy controls and both secure loader checks. Its serial
+SHA-256 is `4b3978ba06cc4a2acfd5df5451fee5aa08331911dc4dfb7ec7bb2e2b8e111a74`.
+The long host wait for automatic collection ended with status 143
+before invoking powerdown. A fresh QMP command captured a normal
+guest shutdown, QEMU exited 0, and a separate cold collection started
+after that recorded exit.
+
+Cold STAGING reproduced both export catalog files and all four CPython
+scan outputs byte-for-byte. The two results trees match across all 16
+files. The 22 normalized package identity/state/type entries and the
+numeric PE version files also match. Each cold extraction removed its
+single temporary NTFS image. No whole-disk RAW image was created.
+Approximately 36 GiB was available before starting STAGING and 26 GiB
+remained after both runs and collection.
+
+| Identical catalog | SHA-256 |
+|---|---|
+| WOW64 x86 | `ac3488b36b53760c0ccca39fe85df4a68fcc299bf15d230c7d50b1ffa10e6ace` |
+| Native AMD64 | `d3c09f211be28ab51bb1339a8a0158f4054089e004521a8678aee8c8261c3beb` |
+
+The STAGING launch session also returned 143 during post-run integrity
+work. Independent checks verified all 26 media manifest entries and all
+three original disks. The STAGING cold command session returned 143
+after the completion marker and fixed-version file were written. The
+separate comparison confirmed both complete output trees and all three
+final disk hashes. Both cold qcow2 checks reported no errors. The host
+session statuses remain recorded separately from both guests'
+aggregate 0 and both QEMU exits of 0.
+
+| Preserved disk | Verified SHA-256 |
+|---|---|
+| Frozen M0 | `180e6901b8e1026b93afa1dab616d85d6c22c0126745f332649d5ce29ad743ae` |
+| M2.6 UCRT LAB parent | `a76d850d2ed1db6789cd349a95604962ad5d0865c580d34b38d2fcf5fbec3de3` |
+| M2.6 UCRT STAGING parent | `12f8efc31382603b928d655a3036ded77ee266b65b9a39d7fdea6fd2b15abe91` |
+
+**PASS** for local input and evidence hashes, repeat builds, the
+seven-package profile on both independent overlays, legacy and secure
+loader checks, UCRT availability, export inventories, four paired
+static scans, backing-file integrity and scratch cleanup. The initial
+DLL repeat and the affected host command sessions were **FAIL**, with
+the build corrected and output checks independently repeated. Runtime
+CPython, standalone KB2999226 in this profile, and the optional
+KB4539601 preview were **NOT RUN**. The baseline is ready for maintainer
+review. All original packages, original receipts, raw evidence and guest
+images remain local.

@@ -4,7 +4,7 @@ Last updated: 2026-12-09
 
 ## Current checkpoint
 
-M2.9 / updated baseline — all nine MSUs and three original REFERENCE files match the recorded pins. Offline UPDATED-LAB verified all seven January 2020 profile packages Installed after seven reboots. Both legacy and secure-loader probes passed, and the updated OS provided UCRT on both architectures without the standalone KB2999226. The four CPython static summaries match M2.6. UPDATED-STAGING is the independent repeat. [Servicing report](reports/2026-12-09-m2-updated-baseline.md) · [Authenticity review](reports/2026-12-09-updated-baseline-authenticity-review.md)
+M2.9 / updated baseline — all nine MSUs and three original REFERENCE files match the recorded pins. Independent offline UPDATED-LAB and UPDATED-STAGING both verified all seven January 2020 profile packages Installed after seven reboots. Both architectures passed the legacy controls and secure-loader probes, and resolved UCRT without the standalone KB2999226. The two export catalogs and all four CPython static scans matched across overlays. CPython 3.11.9 still has three unresolved static PathCch imports per architecture. The frozen M0 and both original UCRT parents match their accepted hashes. [Servicing report](reports/2026-12-09-m2-updated-baseline.md) · [Authenticity review](reports/2026-12-09-updated-baseline-authenticity-review.md)
 
 M2.8 / CPython 3.11.9 app-local runtime — pinned archives, unchanged application files and architecture-matched parity DLLs verified. In offline UCRT LAB, both negative controls exited with loader status `0xc0000135`. The AMD64 positive printed `Python 3.11.9` and exited 0. The AMD64 workload failed during `_ctypes` import with “The parameter is incorrect.” The suite stopped at that failure. Provider path verification is BLOCKED. The x86 positive and independent STAGING run are NOT RUN. The baseline and both UCRT parent hashes passed post-run verification. [M2.8 report](reports/2026-12-08-m2-cpython311-runtime.md)
 
@@ -44,7 +44,7 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-Complete the independent offline UPDATED-STAGING run, compare the export catalogs, package states and CPython static scans with the reviewed LAB evidence, and stop for maintainer review. [Servicing report](reports/2026-12-09-m2-updated-baseline.md)
+Review the validated January 2020 baseline before any new CPython runtime experiment. Preserve the two updated overlays as separate reviewed checkpoints. [Servicing report](reports/2026-12-09-m2-updated-baseline.md)
 
 M2.8 LAB evidence reviewed. Leading unverified hypothesis: missing secure LoadLibraryExW search-flag support (KB2533623 or superseding update). Both pinned CPython versions use 0x1100; M2.7 did not explicitly exercise a .pyd import. On maintainer authorization, run diagnostic-only native loader/extension controls and external module enumeration on a fresh offline child, preserving failed LAB and all parents. No additional servicing authorized. [Loader review](research/compatibility/cpython311-loader-review.md). [M2.8 report](reports/2026-12-08-m2-cpython311-runtime.md)
 
@@ -61,7 +61,7 @@ The Modern Hardware and Installation Compatibility track is recorded for future 
 
 ## Test status
 
-M2.9 local provenance and integrity, reproducible owned builds, LAB servicing, LAB runtime controls, LAB catalogs and four CPython static scans PASS. STAGING is in progress. CPython execution and optional KB4539601 servicing NOT RUN.
+M2.9 provenance and input hashes, reproducible owned builds, independent LAB and STAGING servicing, legacy and secure-loader controls, UCRT availability, paired catalogs and four static scans, and preserved-disk integrity PASS. The initial DLL repeat and several host command sessions failed. The corrected builds and independent output checks passed. CPython execution, standalone KB2999226 in this profile and optional KB4539601 servicing NOT RUN.
 
 M2.8 archive and PE validation, exact package copies, both LAB negative controls, AMD64 positive version, both pre-run legacy controls, and post-run media and disk integrity PASS. AMD64 workload FAIL. Already-loaded provider path BLOCKED. Remaining workload assertions, x86 positive, post-run legacy controls and STAGING NOT RUN.
 
@@ -85,7 +85,7 @@ M1 source inventory complete. Owned probe source, stock runner, build helper and
 
 ## Handoff
 
-M2.9 starts at `67ac026` on `m2/updated-baseline`. Verified inputs, original REFERENCE files, stage logs and cold evidence are local under `build/m2/updated-baseline/`. The independent overlays are based directly on frozen M0. The original UCRT parents remain separate and match their accepted hashes.
+M2.9 starts at `67ac026` on `m2/updated-baseline`. Verified inputs, original REFERENCE files, stage logs and cold evidence are local under `build/m2/updated-baseline/`. The independent overlays are based directly on frozen M0. The original UCRT parents remain separate and match their accepted hashes. Both guests shut down normally. Temporary partition images were removed, and the updated profile is held for maintainer review.
 
 M2.8 branch `m2/cpython311-runtime` starts at `e05a9b7` and LAB used `a163faf`. Local evidence is under `build/m2/cpython311/`. The failed run's child is `lab/local/win7-m2-cpython311-lab.qcow2`. No new approval is pending for the documented work. Further VM execution is paused for maintainer review of the observed failure.
 
