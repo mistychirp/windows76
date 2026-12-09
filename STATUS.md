@@ -4,7 +4,7 @@ Last updated: 2026-12-09
 
 ## Current checkpoint
 
-M3.1 graphics-profile pivot — maintainer screenshots confirm Standard VGA without Direct3D and disabled unchecked XP-style scaling checkbox. Move graphical experiments to a separate desktop VirtualBox GRAPHICS-LAB cloned from the reviewed updated image; preserve QEMU controls and REFERENCE. Host version, driver provenance, Aero and DPI virtualization NOT RUN. [Graphics laboratory plan](research/graphics/graphics-lab-plan.md)
+M3.1 graphics-profile pivot — maintainer screenshots confirm Standard VGA without Direct3D and disabled unchecked XP-style scaling checkbox. Move graphical experiments to a separate desktop VirtualBox GRAPHICS-LAB cloned from the reviewed updated image; preserve QEMU controls and REFERENCE. Desktop VirtualBox 7.2.22r175245 boot and WDDM 1.0 / 4K60 display PASS at visual/diagnostic scope; Aero transparency visible, Direct3D reported enabled. Driver provenance and transfer hash receipts not supplied; actual DWM API state and DPI matrix NOT RUN. [First graphics boot](reports/2026-12-09-graphics-lab-first-boot.md). [Graphics laboratory plan](research/graphics/graphics-lab-plan.md)
 
 Maintainer decision (2026-12-09): routine experiments no longer rehash five large QCOW2 files before/after each run. Keep structural checks, immutable backing discipline, child metadata checks, media hashes and free-space checks. Full parent SHA-256 audits at evidence gates or on integrity concerns. New tools/run-dpi-baseline-fast.sh preserves the original runner and existing media manifest; fast-mode build/runtime NOT RUN. [Policy](docs/lab-workflow.md#disk-verification-policy-maintainer-decision-2026-12-09)
 
@@ -54,7 +54,7 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-M3.1: on the lab host fetch m3/dpi-baseline, build the media with tools/run-dpi-baseline.sh prepare in the pinned default shell and review output. Then measure stock 100% and 150% sessions on a new LAB child; preserve earlier experiments. Keep the M2.10-B independent repeat and PE review explicitly pending until evidence is supplied. No main merge.
+M3.1: run the existing DPI ISO in desktop GRAPHICS-LAB at 100% and 150%, same resolution and Aero, logging COM1; compare actual DWM/awareness and geometry. Preserve earlier VGA results. Verify transferred image/media and Guest Additions provenance receipts before milestone acceptance. Keep the M2.10-B independent repeat and PE review explicitly pending until evidence is supplied. No main merge.
 
 M2.9 report reviewed and accepted for the documented scope. Adopt the January 2020 profile as the primary research baseline, preserving M0 and UCRT-only controls. M2.10-A accepted at recorded scope on both updated children; original M2.8 workload now passes with identical transcripts. M2.10-B LAB accepted at recorded scope. Repeat unchanged controls ISO on independent STAGING child with tools/run-cpython-native-controls.sh; verify and compare logs, then inspect PE report before closure. Use the same offline profile, new children, and original protected parent pins. Review both reports before closing M2.10. Preserve all prior evidence. No repeat cold extracts; about 26 GiB remained after M2.9. [Runtime plan](research/compatibility/updated-cpython-runtime-plan.md) · [Servicing report](reports/2026-12-09-m2-updated-baseline.md)
 
