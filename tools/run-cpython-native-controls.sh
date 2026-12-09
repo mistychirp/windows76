@@ -17,6 +17,9 @@ verify_inputs() {
         180e6901b8e1026b93afa1dab616d85d6c22c0126745f332649d5ce29ad743ae "$base" \
         a76d850d2ed1db6789cd349a95604962ad5d0865c580d34b38d2fcf5fbec3de3 lab/local/win7-m2-ucrt-lab.qcow2 \
         12f8efc31382603b928d655a3036ded77ee266b65b9a39d7fdea6fd2b15abe91 lab/local/win7-m2-ucrt-staging.qcow2 | sha256sum --check
+    printf '%s  %s\n' \
+        e9ed562a9a43fe31db00aae92dedaccd59ae0c5595e744e557485370f94f25d9 "$lab" \
+        d425cf4a1b52469830bf0d90e7123736f7a6c9faddc5440b42f380a91187d10f "$staging" | sha256sum --check
     test ! -w "$base"
 }
 case "${1-}" in
