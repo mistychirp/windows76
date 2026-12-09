@@ -4,6 +4,8 @@ Last updated: 2026-12-09
 
 ## Current checkpoint
 
+M3.2-B / Windows 7 DPI internals — existing January 2020 User32/Win32k binaries show that both point converters reach target-window transform and geometry state. No direct supported foreign HWND awareness query was established. The owned x86 and AMD64 diagnostic builds repeat byte-for-byte, and all direct named imports are present in the corresponding Win7 catalogs. Foreign-window, invalid-handle and access-denied runtime tests are NOT RUN. GRAPHICS-LAB and REFERENCE remain reserved for the maintainer. [Research and manual test commands](research/graphics/win7-dpi-internals.md)
+
 M3.2-A / native DPI query reference — separate branch; authored reference fixture, four-caller suite and deterministic build helper (no disk dependency). Compare GetDpiForSystem and GetDpiForWindow return values and observed LastError at 96/144 DPI, own/child/invalid HWND and live same/other architecture peers. Build and runtime NOT RUN. No w76dpi implementation yet. [Reference plan](research/graphics/dpi-query-reference-plan.md)
 
 M3.1 graphics-profile pivot — maintainer screenshots confirm Standard VGA without Direct3D and disabled unchecked XP-style scaling checkbox. Move graphical experiments to a separate desktop VirtualBox GRAPHICS-LAB cloned from the reviewed updated image; preserve QEMU controls and REFERENCE. Desktop VirtualBox 7.2.22r175245 boot and WDDM 1.0 / 4K60 display PASS at visual/diagnostic scope; Aero transparency visible, Direct3D reported enabled. Driver provenance and transfer hash receipts not supplied; DWM API enabled=1 and 96/144 DPI matrix PASS (8/8) on GRAPHICS-LAB. [DPI evidence](reports/2026-12-09-m3-graphics-dpi-baseline.md). [First graphics boot](reports/2026-12-09-graphics-lab-first-boot.md). [Graphics laboratory plan](research/graphics/graphics-lab-plan.md)
@@ -56,6 +58,8 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
+M3.2-B: on a subsequent maintainer-operated Windows 7 console session, run the owned 96/144 DPI matrix for own and foreign HWNDs across both architectures. Compare two interior samples in each direction and preserve identity, changed and failed transformations separately. Review these logs with M3.2-A native reference results before scoping w76dpi. [Manual procedure](research/graphics/win7-dpi-internals.md#owned-manual-probe)
+
 M3.2-A: build tools/build-dpi-query-reference.sh on desktop, transfer media to REFERENCE, run both scale suites in local console and return the logs and build hashes. Preserve powered-off GRAPHICS-LAB WDDM snapshot. Record media/driver/transfer provenance receipts before M3.1 milestone acceptance. Preserve earlier VGA results; causal isolation and independent repeat pending. Keep the M2.10-B independent repeat and PE review explicitly pending until evidence is supplied. No main merge.
 
 M2.9 report reviewed and accepted for the documented scope. Adopt the January 2020 profile as the primary research baseline, preserving M0 and UCRT-only controls. M2.10-A accepted at recorded scope on both updated children; original M2.8 workload now passes with identical transcripts. M2.10-B LAB accepted at recorded scope. Repeat unchanged controls ISO on independent STAGING child with tools/run-cpython-native-controls.sh; verify and compare logs, then inspect PE report before closure. Use the same offline profile, new children, and original protected parent pins. Review both reports before closing M2.10. Preserve all prior evidence. No repeat cold extracts; about 26 GiB remained after M2.9. [Runtime plan](research/compatibility/updated-cpython-runtime-plan.md) · [Servicing report](reports/2026-12-09-m2-updated-baseline.md)
@@ -74,6 +78,8 @@ The Modern Hardware and Installation Compatibility track is recorded for future 
 - Physical test hardware has not been validated.
 
 ## Test status
+
+M3.2-B public-symbol-assisted static inspection, deterministic diagnostic builds and named import presence PASS. New Windows 7 runtime comparisons and full disk hash audit NOT RUN.
 
 M2.9 provenance and input hashes, reproducible owned builds, independent LAB and STAGING servicing, legacy and secure-loader controls, UCRT availability, paired catalogs and four static scans, and preserved-disk integrity PASS. The initial DLL repeat and several host command sessions failed. The corrected builds and independent output checks passed. CPython execution, standalone KB2999226 in this profile and optional KB4539601 servicing NOT RUN.
 
@@ -98,6 +104,8 @@ M0 T0 static/build PASS for both probes. M0 T1 stock component PASS for native x
 M1 source inventory complete. Owned probe source, stock runner, build helper and guarded VM launch helper committed; T0 build and repeat comparison PASS, static PE report review PASS. T1 stock dynamic lookup PASS (8/8 per overlay, including expected absence); staging repeat and base hash verification PASS. Stock modern API invocation NOT RUN (exports absent). Owned w76base prototype explicit invocation T1 LAB and STAGING PASS for selected cases (18/18 per overlay). Candidate T0 build, T1 candidate execution, T2 application integration, T3 compatibility-layer regression and T4 bare metal NOT RUN. The frozen M0 baseline SHA-256 matched the M0 report. No VxKex install or upstream binary execution occurred.
 
 ## Handoff
+
+M3.2-B starts at `45003e0` on `m3/win7-dpi-internals`. Local probe artifacts and manifests are under `build/m3/win7-dpi-internals/`. The supporting public symbols and static analyst output remain local under `build/m3/win7-dpi-static/`. The next milestone evidence is the manually operated Win7 matrix. No compatibility DLL was implemented.
 
 M2.9 starts at `67ac026` on `m2/updated-baseline`. Verified inputs, original REFERENCE files, stage logs and cold evidence are local under `build/m2/updated-baseline/`. The independent overlays are based directly on frozen M0. The original UCRT parents remain separate and match their accepted hashes. Both guests shut down normally. Temporary partition images were removed, and the updated profile is held for maintainer review.
 
