@@ -4,7 +4,7 @@ Last updated: 2026-12-10
 
 ## Current checkpoint
 
-M3.3-B/C bounded layout implementation — independently authored app-local metric and rectangle exports. Caller-coordinate, invariant, scalable, caller-layout and session-derived metrics use separate policies. Rectangles use live Win7 components and an AdjustWindowRectEx control. Host checks, PE/ordinal review, deterministic x86/AMD64 builds and ISO repeat PASS. Both previous-query fixtures match their recorded hashes. Guest runtime and full disk hashing NOT RUN. [Contract](research/graphics/w76dpi-layout.md) · [Build and manual handoff](reports/2026-12-10-m3-w76dpi-layout.md)
+M3.3-B/C bounded layout implementation — independently authored app-local metric and rectangle exports. Caller-coordinate, invariant, scalable, caller-layout and session-derived metrics use separate policies. Rectangles use live Win7 components and an AdjustWindowRectEx control. Host checks, PE/ordinal review, deterministic x86/AMD64 builds and ISO repeat PASS. Both previous-query fixtures match their recorded hashes. GRAPHICS-LAB 96/144 runtime: 2200/2200 bounded assertions PASS, 8/8 exits zero, 1096/1096 cross-architecture logged pairs equal. 1382 successful API calls, 674 explicit unsupported, 104 invalid/overflow. Prior query 144 120/120 PASS; 96 36/36 executed PASS, 84 setup-blocked, aggregate 1. Host manifest 28/28 OK. Guest hashes and full disk hashing NOT RUN. [Runtime evidence](reports/2026-12-10-m3-w76dpi-layout-runtime.md) · [Contract](research/graphics/w76dpi-layout.md) · [Build and manual handoff](reports/2026-12-10-m3-w76dpi-layout.md)
 
 M3.3-A layout reference — authored x86/AMD64 observation fixture, batch and deterministic media builder for GetSystemMetricsForDpi and AdjustWindowRectExForDpi. 42 metrics and 24 style/rectangle cases, explicit 96/120/144/192 DPI plus legacy baseline. Maintainer manifest received; migrated VirtualBox REFERENCE 26300.9974 at 144 DPI: 1320/1320 observation rows, 4/4 process exits 0, x86/AMD64 660/660 exact pairs, all 480 rectangles succeed. 18 invariant, 12 linear-fit and 10 nonlinear valid metrics in tested corpus; invalid indices error 87; screen geometry retains awareness virtualization. [Native evidence](reports/2026-12-10-m3-dpi-layout-native.md). Win7 legacy 144 session complete: 264/264 rows, 4/4 exits 0, 132/132 exact cross-architecture pairs, 96/96 rectangles match component model. Seven DPI-sensitive candidates (small caption and buttons, cursor and minima) do not vary with caller awareness in this session; tool-window geometry uses small caption. [Legacy evidence](reports/2026-12-10-m3-dpi-layout-legacy.md). Guest EXE hashes and independent PE review pending. Existing w76dpi unchanged. [Reference plan](research/graphics/dpi-layout-reference-plan.md).
 
@@ -68,7 +68,7 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-Run the M3.3-B/C data ISO manually in offline Aero GRAPHICS-LAB at the recorded 144-DPI/1600 × 1200 profile first, then at 96 with actual awareness recorded. Capture the layout and prior-query suites and both settings snapshots. Review source-unit and same-context observations before adding any off-context caption, small-caption, menu or minimum-size support. Preserve the native reference and prior graphics evidence. [Run commands](reports/2026-12-10-m3-w76dpi-layout.md#manual-guest-commands)
+M3.3-C accepted at bounded scope. Next collect held-out 120/192 session NCM and same-context metrics using unchanged layout ISO, run.cmd only. Then M3.3-D component scaling on separate branch using observed source units; do not blindly scale session-derived fields or claim native parity. No full matrix replay. Preserve prior-query evidence and unresolved 96 awareness control. [Runtime evidence](reports/2026-12-10-m3-w76dpi-layout-runtime.md)
 
 M3.2-A native reference evidence accepted on separate branch at 1cbbf91; no repeat needed unless a new case is required. Preserve powered-off GRAPHICS-LAB WDDM snapshot. Record media/driver/transfer provenance receipts before M3.1 milestone acceptance. Preserve earlier VGA results; causal isolation and independent repeat pending. Keep the M2.10-B independent repeat and PE review explicitly pending until evidence is supplied. No main merge.
 
@@ -89,7 +89,7 @@ The Modern Hardware and Installation Compatibility track is recorded for future 
 
 ## Test status
 
-M3.3-B/C T0 host arithmetic, output and regression fixture hashes, PE headers and exports, and ISO repeat PASS. Layout and prior-query runtime against the expanded DLL NOT RUN.
+M3.3-B/C T0 host arithmetic, output and regression fixture hashes, PE headers and exports, and ISO repeat PASS. Layout runtime PASS bounded scope at 96/144; prior query PASS at 144, partial execution with setup FAIL at 96.
 
 M3.2-C T0 host arithmetic, repeat artifacts, PE checks and ISO integrity PASS. T1 prototype runtime and native replay NOT RUN.
 
@@ -119,7 +119,7 @@ M1 source inventory complete. Owned probe source, stock runner, build helper and
 
 ## Handoff
 
-M3.3-B/C local media, SHA-256 manifest and PE reports are under ignored `build/m3/w76dpi-layout/` in topic `m3/w76dpi-layout`, based on `d988a6f`. Guest trials are pending.
+M3.3-B/C local media, SHA-256 manifest and PE reports are under ignored `build/m3/w76dpi-layout/` in topic `m3/w76dpi-layout`, based on `d988a6f`. Initial guest trials reviewed; held-out 120/192 sessions pending.
 
 M3.2-D is on `m3/w76dpi-effective-dpi`. Local media, manifests and PE reports are ignored under `build/m3/w76dpi-effective/` in the topic checkout. Guest results are pending.
 
