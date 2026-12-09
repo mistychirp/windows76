@@ -4,6 +4,8 @@ Last updated: 2026-12-09
 
 ## Current checkpoint
 
+M3.1 / stock DPI characterization — maintainer directed a transition to graphics while retaining M2.10-B STAGING/PE review as outstanding work on its topic branch. New x86/AMD64 DPI measurement fixture, media/VM helper and [research plan](research/graphics/dpi-baseline-plan.md) authored. Compare 96/144 DPI, unaware/system-aware processes, GDI and display metrics, coordinate round trips, window geometry, DWM and modern exports on independent offline updated children. Build and runtime NOT RUN. No modern DPI API implementation or Aero claim yet.
+
 M2.10-B / native extension controls — new native AMD64 Toolhelp supervisor, isolated Python extension tests and offline media/run helpers authored on the existing topic branch. Reuse M2.9 loader fixtures from the exact pinned ISO, four verified original CPython archives, parity v1 providers and unchanged legacy controls. Independent observation uses readiness/release files and bounded child waits, not ctypes or provider injection. Repeat build and LAB PASS (22/22 child launches; native extensions, secure loader, legacy, independent module paths and protected hashes). Full PE report inspection and STAGING remain pending. M2.10-A results remain accepted. [Native controls report](reports/2026-12-09-m2-cpython-native-controls.md)
 
 M2.10-A / manual original M2.8 replay — independent UPDATED-LAB and UPDATED-STAGING PASS on both architectures, with byte-identical serial logs: expected negative loader failures, positive version and original workload exit 0, ctypes-based actual provider path, Unicode roundtrip and subprocess, legacy before/after, all five protected hashes and ISO integrity. Original M2.8 failure did not recur. Expanded M2.10-B LAB PASS; STAGING pending. [Replay report](reports/2026-12-09-m2-updated-cpython-replay.md)
@@ -47,6 +49,8 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 - English durable documentation. No distribution of proprietary Windows files.
 
 ## Next action
+
+M3.1: on the lab host fetch m3/dpi-baseline, build the media with tools/run-dpi-baseline.sh prepare in the pinned default shell and review output. Then measure stock 100% and 150% sessions on a new LAB child; preserve earlier experiments. Keep the M2.10-B independent repeat and PE review explicitly pending until evidence is supplied. No main merge.
 
 M2.9 report reviewed and accepted for the documented scope. Adopt the January 2020 profile as the primary research baseline, preserving M0 and UCRT-only controls. M2.10-A accepted at recorded scope on both updated children; original M2.8 workload now passes with identical transcripts. M2.10-B LAB accepted at recorded scope. Repeat unchanged controls ISO on independent STAGING child with tools/run-cpython-native-controls.sh; verify and compare logs, then inspect PE report before closure. Use the same offline profile, new children, and original protected parent pins. Review both reports before closing M2.10. Preserve all prior evidence. No repeat cold extracts; about 26 GiB remained after M2.9. [Runtime plan](research/compatibility/updated-cpython-runtime-plan.md) · [Servicing report](reports/2026-12-09-m2-updated-baseline.md)
 
