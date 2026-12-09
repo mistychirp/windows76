@@ -18,6 +18,14 @@ def request(stream, command, **arguments):
     raise RuntimeError("QMP disconnected")
 
 
+def send_keys(stream, keys):
+    for key, delay in keys:
+        reply = request(stream, "human-monitor-command", **{"command-line": f"sendkey {key}"})
+        if reply:
+            raise RuntimeError(reply)
+        time.sleep(delay)
+
+
 def control(run, action):
     with socket.socket(socket.AF_UNIX) as sock:
         sock.settimeout(30)
@@ -32,14 +40,17 @@ def control(run, action):
                                          **{"command-line": "info network"})))
             elif action == "screen":
                 request(stream, "screendump", filename=str(run.resolve() / "screen.ppm"))
-            elif action == "run":
-                for key in ("meta_l-r", "d", "shift-semicolon", "backslash", "r",
-                            "u", "n", "dot", "c", "m", "d", "ret"):
-                    reply = request(stream, "human-monitor-command",
-                                    **{"command-line": f"sendkey {key}"})
-                    if reply:
-                        raise RuntimeError(reply)
-                    time.sleep(0.65 if key == "meta_l-r" else 0.18)
+            elif action == "admin-prompt":
+                send_keys(stream, (("meta_l", 0.7), ("c", 0.18), ("m", 0.18), ("d", 0.7),
+                                   ("ctrl-shift-ret", 2)))
+            elif action == "confirm-admin":
+                send_keys(stream, (("alt-y", 1.5),))
+            elif action in ("run", "run-admin"):
+                if action == "run":
+                    send_keys(stream, (("meta_l-r", 0.65),))
+                send_keys(stream, ((key, 0.18) for key in
+                                   ("d", "shift-semicolon", "backslash", "r", "u", "n",
+                                    "dot", "c", "m", "d", "ret")))
             else:
                 request(stream, "system_powerdown")
                 for line in stream:
@@ -53,7 +64,8 @@ def control(run, action):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("run", type=Path, help="directory containing the local qmp.sock")
-    cli.add_argument("action", choices=("inspect", "screen", "run", "powerdown"))
+    cli.add_argument("action", choices=("inspect", "screen", "run", "powerdown",
+                                        "admin-prompt", "confirm-admin", "run-admin"))
     args = cli.parse_args()
     try:
         control(args.run, args.action)

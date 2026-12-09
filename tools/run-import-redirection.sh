@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if [[ $# -lt 1 || $# -gt 2 || ( "$1" != lab && "$1" != staging ) ]]; then
-    echo "Usage: $0 lab|staging [--multi|--pathcch|--pathcch-combine|--ucrt-stock|--ucrt|--pathcch-parity|--pathcch-contract|--pathcch-redirect|--cpython38|--cpython311]" >&2
+    echo "Usage: $0 lab|staging [--multi|--pathcch|--pathcch-combine|--ucrt-stock|--ucrt|--pathcch-parity|--pathcch-contract|--pathcch-redirect|--cpython38|--cpython311|--updated]" >&2
     exit 2
 fi
 role=$1
@@ -19,6 +19,7 @@ case "${2-}" in
     --pathcch-redirect) experiment=pathcch-redirect; suite=W76CONTRACT ;;
     --cpython38) experiment=cpython38; suite=W76PY38 ;;
     --cpython311) experiment=cpython311; suite=W76PY311 ;;
+    --updated) experiment=updated-baseline; suite=W76UPDATED; duration=14400s ;;
     --ucrt-stock) experiment=ucrt-stock; suite=W76UCRT ;;
     --ucrt) experiment=ucrt; suite=W76UCRT; duration=1800s ;;
     '') experiment=import-redirection ;;
@@ -44,11 +45,20 @@ if [[ -e "$disk" || -e "$run" ]]; then
 fi
 for directory in lab/local "$artifacts"; do
     available=$(df -Pk -- "$directory" | awk 'END {print $4}')
-    if [[ ! "$available" =~ ^[0-9]+$ ]] || (( available < 4 * 1024 * 1024 )); then
-        echo "VM execution requires 4 GiB available on $directory" >&2
+    minimum_gib=4
+    if [[ "$experiment" == updated-baseline ]]; then minimum_gib=24; fi
+    if [[ ! "$available" =~ ^[0-9]+$ ]] || (( available < minimum_gib * 1024 * 1024 )); then
+        echo "VM execution requires $minimum_gib GiB available on $directory" >&2
         exit 1
     fi
 done
+if [[ "$experiment" == updated-baseline ]]; then
+    sha256sum --check "$artifacts/preparation/disks.sha256"
+    if [[ "$role" == staging ]]; then
+        test -f "$artifacts/lab/results/scan-complete.txt"
+        tr -d '\r' < "$artifacts/lab/serial.log" | grep -Fx "$suite-SUITE-END aggregate=0"
+    fi
+fi
 parent=$base
 if [[ "$experiment" == cpython38 || "$experiment" == cpython311 ]]; then
     parent="lab/local/win7-m2-ucrt-$role.qcow2"
@@ -68,6 +78,9 @@ if [[ "$experiment" == cpython38 || "$experiment" == cpython311 ]]; then
     test "$(jq -er 'select(length == 3 and all(.[]; .format == "qcow2")) | .[1].filename' "$run/backing-chain.json")" = "$parent"
     test "$(jq -er '.[2].filename' "$run/backing-chain.json")" = "$base"
 fi
+if [[ "$experiment" == updated-baseline ]]; then
+    test "$(jq -er 'select(length == 2 and all(.[]; .format == "qcow2")) | .[1].filename' "$run/backing-chain.json")" = "$base"
+fi
 git rev-parse HEAD > "$run/commit.txt"
 "$qemu" --version > "$run/qemu-version.txt"
 echo "Run D:\run.cmd via $run/qmp.sock using QMP keyboard input, then send QMP system_powerdown."
@@ -86,6 +99,8 @@ printf '%s\n' "$rc" > "$run/qemu-exit.txt"
 printf '%s  %s\n' "$base_sha" "$base" | sha256sum --check
 if [[ "$experiment" == cpython38 || "$experiment" == cpython311 ]]; then
     sha256sum --check "$artifacts/parents.sha256" > "$run/post-run-parents.txt"
+elif [[ "$experiment" == updated-baseline ]]; then
+    sha256sum --check "$artifacts/preparation/disks.sha256" > "$run/post-run-parents.txt"
 fi
 "$qemu_img" check "$disk" > "$run/image-check.txt"
 sha256sum --check "$artifacts/SHA256SUMS" > "$run/post-run-sha256.txt"

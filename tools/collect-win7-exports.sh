@@ -6,16 +6,26 @@ base=lab/local/win7-baseline.qcow2
 out=build/m2/dependency-inventory/stock
 overlay=
 if [[ $# != 0 ]]; then
-    if [[ $# != 2 || "$1" != --ucrt || ( "$2" != lab && "$2" != staging ) ]]; then
-        echo "Usage: $0 [--ucrt lab|staging]" >&2
+    if [[ $# != 2 || ( "$1" != --ucrt && "$1" != --updated && "$1" != --updated-evidence ) || ( "$2" != lab && "$2" != staging ) ]]; then
+        echo "Usage: $0 [--ucrt|--updated|--updated-evidence lab|staging]" >&2
         exit 2
     fi
     role=$2
-    run="build/m2/ucrt/$role"
+    if [[ "$1" == --updated* ]]; then
+        profile=updated-baseline
+        marker='W76UPDATED-SUITE-END aggregate=0'
+    else
+        profile=ucrt
+        marker='W76UCRT-END aggregate=0'
+    fi
+    run="build/m2/$profile/$role"
     test "$(cat "$run/qemu-exit.txt")" = 0
-    tr -d '\r' < "$run/serial.log" | grep -Fx 'W76UCRT-END aggregate=0'
-    overlay="lab/local/win7-m2-ucrt-$role.qcow2"
+    if [[ "$1" != --updated-evidence ]]; then
+        tr -d '\r' < "$run/serial.log" | grep -Fx "$marker"
+    fi
+    overlay="lab/local/win7-m2-$profile-$role.qcow2"
     out="$run/stock"
+    if [[ "$1" == --updated-evidence ]]; then out="$run/failure"; fi
 fi
 base_sha=180e6901b8e1026b93afa1dab616d85d6c22c0126745f332649d5ce29ad743ae
 test -f "$base" && test ! -w "$base"
@@ -47,6 +57,9 @@ finish_collection() {
         if (( rc == 0 )); then
             printf '%s\n' 'Temporary RAW and NTFS images removed after successful extraction.' > "$out/scratch-cleanup.txt" || rc=1
         fi
+    fi
+    if (( rc != 0 )) && [[ "${profile-}" == updated-baseline ]]; then
+        rm -f -- "$out/disk.raw" "$out/windows.ntfs"
     fi
     exit "$rc"
 }
@@ -84,6 +97,7 @@ PY
     dd of="$out/windows.ntfs" bs=4M iflag=fullblock conv=sparse status=none
 # Keep only the immediate system directories' PE module candidates.
 for folder in System32 SysWOW64; do
+    if [[ "${1-}" == --updated-evidence ]]; then break; fi
     LC_ALL=C 7z x -y -ssc- -tNTFS -o"$out/files" "$out/windows.ntfs" \
         "Windows/$folder/*.dll" "Windows/$folder/*.exe" "Windows/$folder/*.drv" \
         "Windows/$folder/*.cpl" "Windows/$folder/*.ocx" "Windows/$folder/*.sys" \
@@ -92,7 +106,14 @@ for folder in System32 SysWOW64; do
     test -f "$out/files/Windows/$folder/apisetschema.dll"
     test -f "$out/files/Windows/$folder/IPHLPAPI.DLL"
 done
-if [[ -n "${role-}" ]]; then
+if [[ "${profile-}" == updated-baseline ]]; then
+    LC_ALL=C 7z x -ssc- -tNTFS -o"$out/evidence" "$out/windows.ntfs" \
+        'Windows76-Updated/*' 'Windows/Logs/CBS/*.log' 'Windows/Logs/DISM/dism.log' \
+        'Windows/WindowsUpdate.log' > "$out/extract-servicing.log"
+    if [[ "${1-}" != --updated-evidence ]]; then
+        test -f "$out/evidence/Windows76-Updated/after-packages.txt"
+    fi
+elif [[ -n "${role-}" ]]; then
     LC_ALL=C 7z x -ssc- -tNTFS -o"$out/evidence" "$out/windows.ntfs" \
         'Windows76-UCRT/*.txt' 'Windows76-UCRT/*.log' 'Windows/Logs/CBS/CBS.log' > "$out/extract-servicing.log"
     test -f "$out/evidence/Windows76-UCRT/after-kb2999226.txt"
