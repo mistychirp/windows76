@@ -1,0 +1,20 @@
+# M3.2-D — partial effective DPI matrix runtime
+
+Maintainer GRAPHICS-LAB, 2026-12-09; diagnostic checkpoint 1447dd5ce203cad5730be389c743f326dee450cf. Reviewed entire supplied pasted transcript (212026 bytes, SHA-256 570f215942fbd7bc170287e1f6f47773fb5301a41a4ccf9f28218b8456cca45c; not raw COM1 file identity). Guest commands run.cmd at requested 96/120/144, matching resolutions below, plus repeated and mismatched runs. Guest file hashes and local build manifest not supplied. Remote reviewer did not execute the VM.
+
+| DPI | 1024x768 | 1366x768 | 1920x1080 |
+|---|---|---|---|
+| 96 | 28/28 numerical PASS | 28/28 numerical PASS | 28/28 numerical PASS |
+| 120 | 10/28 executed PASS; setup blocked | same | same |
+| 144 | 28/28 bounded PASS | 28/28 bounded PASS | 28/28 bounded PASS |
+| 192 | NOT RUN | NOT RUN | NOT RUN |
+
+Nine unique cells, 198/198 executed bounded OBS assertions, 54 planned OBS blocked at 120; three 192 cells (84 OBS) absent. Full pasted transcript contains 14 complete suites: nine aggregate=0 (six numerical 96 including three repeats, three 144), three 120 aggregate=1, two requested 96 with actual GDI 120 in both witnesses at 1024x768 and 1366x768, correctly stopped before observers. Total 282 OBS PASS, zero OBS FAIL, 60/76 top-level process exits zero, 156 READY events, 12 blocked peer queries. All 244 ENV records stable=1, one monitor and composition=1; 976 ratio rows (856 UNITY-UNKNOWN and 120 CANDIDATE). Readiness is a fixture observation, not an arbitrary foreign awareness query.
+
+144: 30 unaware ENV records (10 per resolution), GDI DPI 96 on both axes. Both physical candidates agree, both virtual candidates agree. Physical / logical sizes 1024x768 / 683x512; 1366x768 / 911x512; 1920x1080 / 1280x720. All 120 ratio candidate rows exactly [144,144] and witness-in-range=1. These are four comparisons of correlated measurements, not independent proofs. All 24 visible unaware target queries return 96/sentinel; 24 aware targets return 0/error 50 as designed. Aware witnesses read 144, with unity ratios. No new DLL code.
+
+96: all default processes report actual aware, mismatch explicitly numerical-only. Each successful cell has all 28 assertions PASS, including 16 foreign results 96/sentinel. Unaware coverage remains absent. 120: all default processes report actual aware, both GDI axes 120, no virtualized dimensions. Per cell both witnesses exit 0, both default observers fail setup, both aware observers execute five OBS each (system, own, NULL, two aware peers) and exit 1 after two default peers fail setup each. Thus no unaware ratio evidence at 120. All executed assertions PASS. The older assumption that lack of DWM is necessary for default-awareness mismatch is not supported.
+
+## Explanation and next steps
+
+Microsoft's [Understanding Screen Scaling Issues](https://learn.microsoft.com/en-us/windows/win32/winauto/uiauto-screenscaling) states that default DWM scaling for unaware apps is not applied at 120 DPI, but is applied at custom 144 DPI or higher. This is consistent with the observed boundary. The XP-style global DPI scaling setting is a plausible explanation for the IsProcessDPIAware behavior, not yet verified in this guest. Do not equate reported awareness with an app manifest declaration. Check the custom DPI UI setting and read-only LogPixels/Win8DpiScaling (if present)/DpiScalingVer (if present) without assuming registry values establish live state. Prefer UI evidence, and if maintainer chooses, perform one separately labeled 120 DPI non-XP-style control with normal logoff/logon and restore original settings afterward. No per-app compatibility overrides or system patches. The 192 DPI matrix remains NOT RUN; choose custom 200% in Display, log off/in, verify witnesses and run each resolution. Do not repeat already accepted cells. Use only newly generated logs or record duplicates separately. Ratio remains diagnostic; no identity classification and no universal effective DPI claim. Full disk hashing NOT RUN. Preserve original strict control and pending provenance/independent replay gates; no merge.
