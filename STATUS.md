@@ -4,6 +4,8 @@ Last updated: 2026-12-10
 
 ## Current checkpoint
 
+DP0 Notepad++ UTF-8 save and reopen — **PASS (maintainer-reported)**. The reopened document showed the correct content. Independent byte-level verification remains incomplete because the archive omitted `editor.txt` and CertUtil returned file not found. Collect the saved bytes during the next scheduled guest run. [Editor evidence](reports/2026-12-10-m5-dp0-editor-runtime.md)
+
 DP0 pre-runtime correction from `665d201` — CLR 2.0 hash cleanup and drive-root path handling corrected. The handoff documents optional process-scoped RemoteSigned. Existing host regression and kit verifier PASS. Publication verified the manifest pin and all 87 payload hashes. Current private kit `build/m5/dp0-kit-preruntime-fix-a`, manifest SHA-256 `2751cedc1b811a79749b38d32d7358526e5c4006cfff5d38e71b762aa12982a4`. Windows 7 runtime, optical-drive execution and execution-policy behavior NOT RUN. [Correction evidence](reports/2026-12-10-m5-preruntime-correction.md)
 
 M5.0 / Developer Preview 0 — primary milestone changed by maintainer decision to a coherent, usable experimental guest on accepted M2.9. Source/branch readiness matrix and three-track hardware architecture recorded. Private per-user kit prepared with exact CPython3.11.9 x86/AMD64 + app-local parity PathCch and uninstrumented Npp8.8.8 source-control editor. No VxKex/global injection/system DLL replacement or w76dpi integration. Two actual kits byte-identical, all 87 payload hashes and host PowerShell verification PASS; five synthetic assembler tests and host lifecycle checks PASS. Windows7 PS2 install, app smoke, retirement/reinstall, independent staging and snapshot rollback NOT RUN. [Readiness](research/integration/developer-preview-0.md) · [VM handoff](docs/developer-preview-0.md) · [Local verification](reports/2026-12-10-m5-developer-preview-0.md)
@@ -112,7 +114,7 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-M5.0 next — maintainer runs the first integrated DP0 test with the corrected private kit on a fresh offline M2.9 child. Record kit verification and install, both Python workloads, the editor and stock desktop, and retirement and clean reinstall. Preserve the parent and rollback evidence. [Exact handoff](docs/developer-preview-0.md)
+M5.0 next — continue the integrated DP0 checklist with the corrected private kit on the next scheduled offline M2.9 guest run. Collect the editor byte-level evidence during that run. Preserve the parent and rollback evidence. [Exact handoff](docs/developer-preview-0.md)
 
 Keep the original M3.3-C control at `8a182dd`, including the 120 default-awareness setup block and the corrected 192 session. M3.3-D focused guest suite complete; retain exact artifacts and evidence.
 
