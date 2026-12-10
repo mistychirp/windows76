@@ -1,4 +1,4 @@
-param([string]$Payload = 'D:\.')
+param([string]$Payload = 'D:\.', [switch]$RunPrimary)
 
 Set-StrictMode -Version 2
 $ErrorActionPreference = 'Stop'
@@ -33,7 +33,8 @@ try {
     @("started_utc=$([DateTime]::UtcNow.ToString('o'))", "os=$($os.Version)",
         "powershell=$($PSVersionTable.PSVersion)", "clr=$([Environment]::Version)",
         "pointer_bytes=$([IntPtr]::Size)", "execution_policy=$(Get-ExecutionPolicy)",
-        "payload=$Payload", "tools=$toolMedia") | Set-Content -LiteralPath $receipt -Encoding UTF8
+        "payload=$Payload", "tools=$toolMedia", "run_primary=$([bool]$RunPrimary)") |
+        Set-Content -LiteralPath $receipt -Encoding UTF8
 
     if ($os.Version -lt [Version]'6.1.7601' -or
         $os.Version -ge [Version]'6.2' -or [IntPtr]::Size -ne 8) {
@@ -62,14 +63,20 @@ try {
     }
     "environment_note=$note" | Add-Content -LiteralPath $receipt -Encoding UTF8
     $powershell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-    $controls = Join-Path $work 'controls'
+    $leaf = 'controls'
+    $primaryFlag = @()
+    if ($RunPrimary) {
+        $leaf = 'primary'
+        $primaryFlag = @('-RunPrimary')
+    }
+    $output = Join-Path $work $leaf
     $global:LASTEXITCODE = $null
     & $powershell -NoProfile -ExecutionPolicy RemoteSigned -File $runner -Payload $Payload `
-        -Observer $observer -ObserverSha256 $observerPin -SignTool $tool -EnvironmentNote $note -Output $controls
+        -Observer $observer -ObserverSha256 $observerPin -SignTool $tool -EnvironmentNote $note -Output $output @primaryFlag
     $code = $LASTEXITCODE
     if ($null -eq $code) { throw 'Runner did not return a process exit code' }
     "runner_exit=$code" | Add-Content -LiteralPath $receipt -Encoding ASCII
-    Write-Host "Controls runner exit: $code"
+    Write-Host "Runner exit (${leaf}): $code"
     exit $code
 } catch {
     $_ | Out-String | Set-Content -LiteralPath (Join-Path $work 'bootstrap-error.txt') -Encoding UTF8

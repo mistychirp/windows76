@@ -23,7 +23,16 @@ cleanup() {
     if (( rc != 0 )); then printf 'Extraction incomplete. Preserve or inspect %s\n' "$out" >&2; fi
     exit "$rc"
 }
-# Let host tests exercise cleanup with shell fakes and without privileged commands.
+check_closed() {
+    local output rc=0
+    output=$(fuser "$image" 2>&1) || rc=$?
+    [[ "$rc" == 1 && -z "$output" ]] || fail "image in use or open-file check failed: $output"
+}
+mount_receipt_volume() {
+    ntfs-3g -o ro,norecover,nodev,nosuid,noexec "$partition" "$mountpoint" ||
+        fail "read-only NTFS mount without recovery failed: $partition"
+}
+# Let host tests exercise these functions without privileged commands.
 if [[ "${BASH_SOURCE[0]}" != "$0" ]]; then return; fi
 
 if [[ ${1-} == --help && $# == 1 ]]; then usage; exit 0; fi
@@ -56,11 +65,6 @@ flock -n 9 || fail "$nbd is reserved by another receipt extraction"
 [[ -r "$sys/size" && $(<"$sys/size") == 0 && ! -e "$sys/pid" ]] ||
     fail "$nbd is already connected or its kernel state is unavailable"
 
-check_closed() {
-    local output rc=0
-    output=$(fuser -- "$image" 2>&1) || rc=$?
-    [[ "$rc" == 1 && -z "$output" ]] || fail "image in use or open-file check failed: $output"
-}
 check_closed
 if ! qemu-img info --output=json "$image" | jq -e '.format == "qcow2"' >/dev/null; then
     fail 'cannot verify QCOW2 format and access with normal QEMU locking'
@@ -91,8 +95,7 @@ kind=$(blkid -p -s TYPE -o value "$partition") || fail 'cannot identify partitio
 actual=$(blkid -p -s UUID -o value "$partition") || fail 'cannot read partition UUID'
 [[ "$kind" == ntfs && "${actual^^}" == "${uuid^^}" ]] ||
     fail "partition identity mismatch: type=$kind UUID=$actual expected NTFS UUID=$uuid"
-ntfs-3g -o ro,norecover,nodev,nosuid,noexec -- "$partition" "$mountpoint" ||
-    fail "read-only NTFS mount without recovery failed: $partition"
+mount_receipt_volume
 mounted=1
 options=$(findmnt -rn --mountpoint "$mountpoint" -o OPTIONS) || fail 'cannot verify mount options'
 for option in ro nodev nosuid noexec; do

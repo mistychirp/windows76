@@ -69,6 +69,50 @@ with tempfile.TemporaryDirectory() as temporary:
 
 print("PASS: receipt arguments, unsafe paths, unavailable NBD, allowlist, empty rejection and archive integrity")
 
+mock_command_vectors = r'''
+source "$1"
+image='/tmp/windows lab/test.qcow2'
+partition=/dev/nbd0p2
+mountpoint='/tmp/windows lab/receipts'
+fuser() {
+    if [[ $# != 1 || $1 != "$image" ]]; then echo 'wrong fuser argv' >&2; return 2; fi
+    case "$mock_state" in
+        busy) echo '1234'; return 0 ;;
+        failed) echo 'open-file lookup failed' >&2; return 1 ;;
+        *) return 1 ;;
+    esac
+}
+ntfs-3g() {
+    if [[ $# != 4 || $1 != -o || $2 != ro,norecover,nodev,nosuid,noexec ||
+          $3 != "$partition" || $4 != "$mountpoint" ]]; then
+        echo 'wrong ntfs-3g argv' >&2
+        return 2
+    fi
+    echo 'mount argv accepted'
+    [[ $mock_state != mount-failed ]]
+}
+mock_state=$2
+check_closed
+mount_receipt_volume
+'''
+for state, message in (
+    ("ok", None),
+    ("busy", "image in use or open-file check failed: 1234"),
+    ("failed", "image in use or open-file check failed: open-file lookup failed"),
+    ("mount-failed", "read-only NTFS mount without recovery failed: /dev/nbd0p2"),
+):
+    result = subprocess.run(
+        ["bash", "-c", mock_command_vectors, "mock", str(TOOLS / "extract-guest-receipts.sh"), state],
+        text=True, capture_output=True,
+    )
+    assert "wrong " not in result.stderr, result
+    if message:
+        assert result.returncode == 1 and message in result.stderr, result
+    else:
+        assert result.returncode == 0 and result.stdout == "mount argv accepted\n", result
+
+print("PASS: exact fuser and ntfs-3g command vectors and failure paths")
+
 # Source only the declarations. None of the NBD or mount setup can run here.
 mock_cleanup = r'''
 source "$1"

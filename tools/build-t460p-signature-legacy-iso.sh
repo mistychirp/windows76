@@ -24,18 +24,19 @@ for dir in media repeat; do
     cp "$observer" "$stage/signature-module-observer.exe"
     cp "$candidate" "$stage/candidate/signtool.exe"
     sed 's/$/\r/' lab/t460p-signature-run.cmd >"$stage/run.cmd"
+    sed 's/$/\r/' lab/t460p-signature-primary.cmd >"$stage/primary.cmd"
     (
         cd "$stage"
-        sha256sum bootstrap.ps1 candidate/signtool.exe run-t460p-signature-native.ps1 \
+        sha256sum bootstrap.ps1 candidate/signtool.exe primary.cmd run-t460p-signature-native.ps1 \
             run.cmd signature-module-observer.exe >SHA256SUMS
         sha256sum --check SHA256SUMS
     )
     find "$stage" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
-    xorriso -as mkisofs -J -r -V W76_B32_TOOLS -o "$out/$dir.iso" "$stage"
+    xorriso -as mkisofs -J -r -V W76_B33_TOOLS -o "$out/$dir.iso" "$stage"
 done
 cmp "$out/media.iso" "$out/repeat.iso"
-mv "$out/media.iso" "$out/w76-b32-tools.iso"
-xorriso -osirrox on -indev "$out/w76-b32-tools.iso" -extract / "$out/readback"
+mv "$out/media.iso" "$out/w76-b33-tools.iso"
+xorriso -osirrox on -indev "$out/w76-b33-tools.iso" -extract / "$out/readback"
 diff -qr "$out/media" "$out/readback"
 (cd "$out/readback" && sha256sum --check SHA256SUMS)
-(cd "$out" && sha256sum w76-b32-tools.iso media/SHA256SUMS >SHA256SUMS)
+(cd "$out" && sha256sum w76-b33-tools.iso media/SHA256SUMS >SHA256SUMS)
