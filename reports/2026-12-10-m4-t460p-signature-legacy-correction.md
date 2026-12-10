@@ -1,5 +1,9 @@
 # M4.2-B.3.1 — Windows PowerShell 2.0 and CLR 2.0 correction
 
+The B.3.1 runtime receipt review and current replacement ISO are in the
+[B.3.2 provider correction](2026-12-10-m4-t460p-signature-provider-correction.md).
+The build commands below document the historical B.3.1 revision.
+
 The maintainer reports verification of the original B.2/B.3 inputs, both read-only ISOs including their readbacks, and the protected M0 and M2.9 STAGING parent hashes. The fresh QCOW2 child booted offline under the accepted ThinkPad QEMU/KVM profile. The guest reported NT 6.1.7601, native AMD64 Windows PowerShell 2.0 and CLR 2.0.50727.8669. D: was `W76_B3_PAYLOAD` and E: was `W76_B3_TOOLS`. Default effective execution policy was Restricted with all five scopes Undefined. The maintainer used process-scoped RemoteSigned for the bootstrap.
 
 **First bootstrap FAIL.** Its call to `$sha.Dispose()` failed because the CLR 2.0 `SHA256Managed` object exposed no public method by that name. The original runner contained the same call in `Get-Sha256`. SignTool was never reached. Standalone loader compatibility, stock module provenance, all trust controls and native Windows 7 verification remain **NOT RUN**. The original B.3 media and attempt are evidence, and the corrected bootstrap creates a separate directory for each retry.

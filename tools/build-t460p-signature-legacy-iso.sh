@@ -31,11 +31,11 @@ for dir in media repeat; do
         sha256sum --check SHA256SUMS
     )
     find "$stage" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
-    xorriso -as mkisofs -J -r -V W76_B31_TOOLS -o "$out/$dir.iso" "$stage"
+    xorriso -as mkisofs -J -r -V W76_B32_TOOLS -o "$out/$dir.iso" "$stage"
 done
 cmp "$out/media.iso" "$out/repeat.iso"
-mv "$out/media.iso" "$out/w76-b31-tools.iso"
-xorriso -osirrox on -indev "$out/w76-b31-tools.iso" -extract / "$out/readback"
+mv "$out/media.iso" "$out/w76-b32-tools.iso"
+xorriso -osirrox on -indev "$out/w76-b32-tools.iso" -extract / "$out/readback"
 diff -qr "$out/media" "$out/readback"
 (cd "$out/readback" && sha256sum --check SHA256SUMS)
-(cd "$out" && sha256sum w76-b31-tools.iso media/SHA256SUMS >SHA256SUMS)
+(cd "$out" && sha256sum w76-b32-tools.iso media/SHA256SUMS >SHA256SUMS)

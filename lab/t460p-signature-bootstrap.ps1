@@ -5,7 +5,7 @@ $ErrorActionPreference = 'Stop'
 $toolMedia = Split-Path -Parent $MyInvocation.MyCommand.Path
 $observerPin = 'f6099ca5d75c888b1849e81c4519ba5147f31d1b652e1b2a96ed8e03e3769eae'
 $toolPin = '2ac86024b1fe60edc32f43ac6c21fc94999a023f8a1076e43c0806ac55ec7e1e'
-$runnerPin = '13fa2497f787c3390d25e8f5d6d28d62e479ab3807bb7321b71cb593c98928b9'
+$runnerPin = '547b2effb0d8ba903b48a951709bb61d3340a5893d39acd9f9d314f7e8d39093'
 $payloadPin = '17233c60c348728e0751c6e6e0277bfacf1aef31753d551b64d9be3366527c1d'
 
 function Get-Sha256([string]$Path) {
@@ -26,6 +26,9 @@ $work = (New-Item -ItemType Directory -Path (Join-Path $receiptRoot $runName)).F
 Write-Host "Receipt directory: $work"
 $receipt = Join-Path $work 'bootstrap.txt'
 try {
+    foreach ($pin in @($observerPin, $toolPin, $runnerPin, $payloadPin)) {
+        if ($pin -cnotmatch '\A[0-9a-fA-F]{64}\z') { throw 'Malformed bootstrap SHA-256 pin' }
+    }
     $os = [Environment]::OSVersion
     @("started_utc=$([DateTime]::UtcNow.ToString('o'))", "os=$($os.Version)",
         "powershell=$($PSVersionTable.PSVersion)", "clr=$([Environment]::Version)",

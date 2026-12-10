@@ -13,7 +13,7 @@ $ErrorActionPreference = 'Stop'
 $toolPin = '2ac86024b1fe60edc32f43ac6c21fc94999a023f8a1076e43c0806ac55ec7e1e'
 $mediaPin = '17233c60c348728e0751c6e6e0277bfacf1aef31753d551b64d9be3366527c1d'
 $providerPins = @{
-    'wintrust.dll' = '804c0fac9b3b0f9686b3fe8a1c60e8ffcc6f8b2cd95cda7a8c2ff380ec791e'
+    'wintrust.dll' = '804c0fac9b3b0f9686b3fe8a1c60e8ffcc6f8b2cd95cda7a8c8c2ff380ec791e'
     'crypt32.dll' = 'e242fed644440dbf6b7b774e0f1fa76509ecde216a7cd69e132e74f5e16bf8c8'
     'cryptnet.dll' = '18f2190f4bbb32438ccc02d8326dcf1061c4308418a053a9ecb1d71256b12e16'
     'mssip32.dll' = '2f17b2724adb3af7fe02d4104a656b8740079efba77f887b56710892333e6799'
@@ -21,6 +21,8 @@ $providerPins = @{
     'softpub.dll' = '0997aad9a913eece30d6d36af381c5789f911828e29127955bf2196c9bac48a5'
     'imagehlp.dll' = 'cd0c98a1c4e2bc7af925ac91a287b780cde8737c34c983efa51b2fc2d39fa560'
 }
+$stockPin = '79885916c1a7fe598114e05ac14aa72dd8a7e1fe14b1cf6ff264006b3c120f21'
+$tamperPin = 'b8a0051eb146f80996ee1cd681895e43b86873ad2ef1a10ffcb8772e6074919f'
 $run = (New-Item -ItemType Directory -Path $Output).FullName
 $system = Join-Path $env:SystemRoot 'System32'
 
@@ -35,15 +37,24 @@ function Get-Sha256([string]$Path) {
 }
 
 # Both Clear() and Close() are public on the CLR 2.0 classes used above.
-function Test-StockModule([string]$Path, [string]$Hash) {
-    $name = ($Path -split '\\')[-1]
-    if (!$Path.StartsWith("$system\", [StringComparison]::OrdinalIgnoreCase) -and `
-        !$Path.StartsWith("$env:SystemRoot\WinSxS\", [StringComparison]::OrdinalIgnoreCase)) { return $false }
-    if ($name -eq 'appxsip.dll') { return $false }
-    if ($providerPins.ContainsKey($name)) {
-        return $Path -eq "$system\$name" -and $Hash -eq $providerPins[$name]
+function Assert-Sha256Pin([string]$Name, [string]$Pin) {
+    if ($Pin -cnotmatch '\A[0-9a-fA-F]{64}\z') {
+        throw "Invalid SHA-256 pin for ${Name}: expected exactly 64 hexadecimal characters, got $($Pin.Length): $Pin"
     }
-    return $true
+}
+
+function Get-StockModuleRejection([string]$Path, [string]$Hash) {
+    $name = ($Path -split '\\')[-1]
+    if ($providerPins.ContainsKey($name) -and $Path -ne "$system\$name") { return 'provider-not-system32' }
+    if (!$Path.StartsWith("$system\", [StringComparison]::OrdinalIgnoreCase) -and `
+        !$Path.StartsWith("$env:SystemRoot\WinSxS\", [StringComparison]::OrdinalIgnoreCase)) { return 'outside-stock-paths' }
+    if ($name -eq 'appxsip.dll') { return 'prohibited-module' }
+    if ($providerPins.ContainsKey($name) -and $Hash -ne $providerPins[$name]) { return 'provider-hash-mismatch' }
+    return ''
+}
+
+function Write-ProvenanceRejection($Log, $Module, $Expected, $Actual, $Reason) {
+    "$Module`t$Expected`t$Actual`t$Reason" | Add-Content -LiteralPath $Log -Encoding UTF8
 }
 
 function Get-SignatureArgv($Row, [string]$Root) {
@@ -67,8 +78,11 @@ function Invoke-Observed([string]$Id, [string[]]$Arguments, [bool]$RequireProvid
 
     $loaded = @{}
     $childExit = $null
+    $imageCount = 0
     $imageSeen = $false
     $provenance = $true
+    $rejectLog = "$prefix.provenance-rejections.tsv"
+    "module`texpected_sha256`tactual_sha256`treason" | Set-Content -LiteralPath $rejectLog -Encoding UTF8
     $hashLog = "$prefix.module-hashes.tsv"
     "module_path`tsha256`tfile_version" | Set-Content -LiteralPath $hashLog -Encoding UTF8
     $moduleRows = @()
@@ -90,27 +104,45 @@ function Invoke-Observed([string]$Id, [string[]]$Arguments, [bool]$RequireProvid
             }
         } elseif ($fields[0] -eq 'image' -or $fields[0] -eq 'load') {
             $path = $fields[1]
-            $name = [IO.Path]::GetFileName($path)
+            $name = ($path -split '\\')[-1]
+            $expected = $providerPins[$name]
+            if ($fields[0] -eq 'image') { $expected = $toolPin }
             try {
                 $version = [Diagnostics.FileVersionInfo]::GetVersionInfo($path)
                 $hash = Get-Sha256 $path
                 "$path`t$hash`t$($version.FileVersion)" | Add-Content -LiteralPath $hashLog -Encoding UTF8
                 if ($fields[0] -eq 'image') {
+                    $imageCount++
                     $imageSeen = $path -eq $toolPath -and $hash -eq $toolPin
+                    if (!$imageSeen -or $imageCount -ne 1) {
+                        $provenance = $false
+                        Write-ProvenanceRejection $rejectLog $path $toolPin $hash 'unexpected-or-duplicate-image'
+                    }
                 } else {
-                    if (!(Test-StockModule $path $hash)) { $provenance = $false }
+                    $reason = Get-StockModuleRejection $path $hash
+                    if ($reason) {
+                        $provenance = $false
+                        Write-ProvenanceRejection $rejectLog $path $expected $hash $reason
+                    }
                     $loaded[$name] = $true
                 }
             } catch {
                 $provenance = $false
+                Write-ProvenanceRejection $rejectLog $path $expected '' 'module-inventory-error'
                 "module inventory error: $_" | Add-Content -LiteralPath "$prefix.observer-errors.txt" -Encoding UTF8
             }
         } else {
             $provenance = $false
         }
     }
-    if ($RequireProviders -and `
-        (!$loaded.ContainsKey('wintrust.dll') -or !$loaded.ContainsKey('crypt32.dll'))) { $provenance = $false }
+    if ($RequireProviders) {
+        foreach ($required in @('wintrust.dll', 'crypt32.dll')) {
+            if (!$loaded.ContainsKey($required)) {
+                $provenance = $false
+                Write-ProvenanceRejection $rejectLog $required $providerPins[$required] '' 'required-provider-missing'
+            }
+        }
+    }
     $exitMatches = $null -ne $childExit -and $null -ne $code -and `
         ([int64]$childExit -eq $code -or ([int64]$childExit - 4294967296) -eq $code)
     $streamsExist = [IO.File]::Exists("$prefix.stdout.txt") -and [IO.File]::Exists("$prefix.stderr.txt")
@@ -129,6 +161,12 @@ function Check-Control([string]$Id, [string[]]$Arguments, [int]$Expected) {
 }
 
 try {
+    Assert-Sha256Pin 'SignTool' $toolPin
+    Assert-Sha256Pin 'B.2 manifest' $mediaPin
+    Assert-Sha256Pin 'observer' $ObserverSha256
+    Assert-Sha256Pin 'ci.dll control' $stockPin
+    Assert-Sha256Pin 'tampered INF control' $tamperPin
+    foreach ($provider in $providerPins.Keys) { Assert-Sha256Pin $provider $providerPins[$provider] }
     $os = Get-WmiObject -Class Win32_OperatingSystem
     if ($os.Version -ne '6.1.7601' -or $os.ProductType -ne 1 -or [IntPtr]::Size -ne 8 -or !$EnvironmentNote.Trim()) {
         throw 'Expected an x64 January 2020 Windows 7 client and a recorded offline child identity'
@@ -147,7 +185,7 @@ try {
     $manifestPath = Join-Path $root 'SHA256SUMS'
     if ((Get-Sha256 $manifestPath) -ne $mediaPin) { throw 'B.2 manifest pin mismatch' }
     foreach ($line in Get-Content -LiteralPath $manifestPath) {
-        if ($line -notmatch '^([a-f0-9]{64})  ([a-zA-Z0-9_./-]+)$' -or $Matches[2] -match '(^/|(^|/)\.\.(/|$))') {
+        if ($line -notmatch '\A([a-fA-F0-9]{64})  ([a-zA-Z0-9_./-]+)\z' -or $Matches[2] -match '(^/|(^|/)\.\.(/|$))') {
             throw 'Invalid manifest line'
         }
         $pin = $Matches[1]
@@ -193,7 +231,7 @@ try {
     $helpText += [IO.File]::ReadAllText((Join-Path $run 'verify-help.stderr.txt'))
     if ($helpText -notmatch '/kp\b') { throw 'Kernel-policy help missing' }
     $stock = Join-Path $system 'ci.dll'
-    if ((Get-Sha256 $stock) -ne '79885916c1a7fe598114e05ac14aa72dd8a7e1fe14b1cf6ff264006b3c120f21') {
+    if ((Get-Sha256 $stock) -ne $stockPin) {
         throw 'Stock signed ci.dll control pin mismatch'
     }
     $cat = Join-Path $root 'payload/usb-xhci/iusb3xhc.cat'
@@ -208,7 +246,7 @@ try {
     $bytes[$offset] = [byte]0x21
     [IO.File]::WriteAllBytes($tampered, $bytes)
     $tamperedHash = Get-Sha256 $tampered
-    if ($tamperedHash -ne 'b8a0051eb146f80996ee1cd681895e43b86873ad2ef1a10ffcb8772e6074919f') {
+    if ($tamperedHash -ne $tamperPin) {
         throw 'Tamper control does not match the prepared mutation'
     }
     $tamperedHash | Set-Content -LiteralPath (Join-Path $run 'tampered-sha256.txt') -Encoding ASCII
