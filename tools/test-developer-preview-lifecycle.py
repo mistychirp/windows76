@@ -30,6 +30,10 @@ def main(pwsh):
                                      '-Action',action,'-ExpectedManifest',digest],env=env,capture_output=True,text=True,timeout=30)
             if result.returncode != expected:
                 raise AssertionError((action,result.returncode,result.stdout,result.stderr))
+        run('uninstall',1)
+        smoke = subprocess.run([pwsh,'-NoProfile','-NonInteractive','-File',str(repo/'lab/developer-preview-smoke.ps1'),
+                                '-Output',str(root)],env=env,capture_output=True,text=True,timeout=30)
+        assert smoke.returncode == 1 and 'RESULT FAIL:' in smoke.stderr, (smoke.returncode,smoke.stderr)
         run('verify',1,'0'*64)
         run('verify')
         run('install')

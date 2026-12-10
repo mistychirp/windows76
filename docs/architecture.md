@@ -1,4 +1,12 @@
-# Windows76 architecture and Developer Preview 0
+# Windows76 architecture and Developer Previews
+
+## Developer Preview 1 / Windows76 Update Center
+
+M5.2-A starts from reviewed DP0 `3b58895`. DP0 is retained as the installed integration control; new features arrive through **incremental component updates without reinstalling Windows**. Windows76 Update Center is now a core project component, separated into native Update Engine (verification/adoption/version/transaction/recovery), future native graphical Update Center frontend, future signed Update Repository, and future Image Builder using the same component model for initial deployment. No GUI/network infrastructure is implemented in v0.1.
+
+The first candidate is an offline per-user native AMD64 engine plus optional reviewed w76dpi/Npp adapter package. Install stores a validated revision and changes an atomic activation record; explicit opt-in launch uses a separate portable workspace. Original DP0 editor/config/Python remain unchanged; rollback returns to DP0-only selection. This is not global injection, system DPI support or modern driver support. [Engine design and package format](update-engine.md) · [DP0→DP1 handoff](developer-preview-1.md) · [DP0 bounded runtime closure](../reports/2026-12-10-m5-dp0-runtime.md)
+
+The sections below preserve the DP0 architecture/control. Their pre-runtime state is historical; current DP0 runtime successes and outstanding gates are in the closure report.
 
 2026-12-10 maintainer decision. Windows76 is a compatibility extension of Windows 7, not a T460p-specific distribution. Original desktop, Aero, Explorer, Start menu and legacy behavior are preservation constraints. DP0 is a private experimental integration candidate, not a supported OS or restored security promise.
 

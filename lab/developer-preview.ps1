@@ -70,4 +70,4 @@ try {
         } else { Write-Output 'KIT VERIFY PASS' }
     }
     exit 0
-} catch { Write-Error $_; exit 1 }
+} catch { [Console]::Error.WriteLine('RESULT FAIL: ' + $_.Exception.Message); exit 1 }

@@ -4,6 +4,12 @@ Last updated: 2026-12-10
 
 ## Current checkpoint
 
+M5.2-A / Developer Preview 1 — branch `m5/developer-preview-1` from reviewed DP0 `3b58895`. Native offline per-user Update Engine0.1 candidate implements verified DP0 adoption, strict pinned directory .w76pkg, exact architecture/M2.9/dependency checks, staged immutable revisions, explicit activation, retained previous pointer, rollback, persistent journal/logs and fail-closed recovery. Optional package reuses exact M3 AMD64 w76dpi/Npp adapter in isolated opt-in workspace; original DP0 editor/config/Python untouched. Host core16 tests, native repeat build/static imports and corrected operation-exit regressions PASS. Actual Windows engine/app update NOT RUN. [Design](docs/update-engine.md) · [Runtime handoff](docs/developer-preview-1.md) · [Evidence/pins](reports/2026-12-10-m5-dp1-update-engine.md)
+
+M5.1 DP0 bounded runtime closure — archive SHA256 `933e354d7f5b9bef507ada6143d5cb69551412935d40e519baa7acfbadc24685`,18 text receipts reviewed. Initial install maintainer-reported; four Python process exits/workloads and app-local providers PASS, retirement retry/data preservation/reinstall PASS. Original retirement Access denied + Exit0 inconsistency preserved, source catch reporting corrected without modifying installed/private DP0. Rendering5/5 and UTF8 save/reopen maintainer-reported; independent editor bytes deferred. Fresh-child repeat/snapshot rollback/Aero/native-extension STAGING remain open. [Closure](reports/2026-12-10-m5-dp0-runtime.md)
+
+The earlier M5.0/M4 entries below are historical checkpoints, not current runtime disposition.
+
 DP0 Notepad++ UTF-8 save and reopen — **PASS (maintainer-reported)**. The reopened document showed the correct content. Independent byte-level verification remains incomplete because the archive omitted `editor.txt` and CertUtil returned file not found. Collect the saved bytes during the next scheduled guest run. [Editor evidence](reports/2026-12-10-m5-dp0-editor-runtime.md)
 
 DP0 pre-runtime correction from `665d201` — CLR 2.0 hash cleanup and drive-root path handling corrected. The handoff documents optional process-scoped RemoteSigned. Existing host regression and kit verifier PASS. Publication verified the manifest pin and all 87 payload hashes. Current private kit `build/m5/dp0-kit-preruntime-fix-a`, manifest SHA-256 `2751cedc1b811a79749b38d32d7358526e5c4006cfff5d38e71b762aa12982a4`. Windows 7 runtime, optical-drive execution and execution-policy behavior NOT RUN. [Correction evidence](reports/2026-12-10-m5-preruntime-correction.md)
@@ -114,7 +120,9 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-M5.0 next — continue the integrated DP0 checklist with the corrected private kit on the next scheduled offline M2.9 guest run. Collect the editor byte-level evidence during that run. Preserve the parent and rollback evidence. [Exact handoff](docs/developer-preview-0.md)
+M5.2-A next — maintainer runs the bounded offline DP0→DP1 adoption/inspect/install/explicit opt-in/fallback/control/rollback/reinstall procedure, without reinstalling Windows or retiring DP0. Use fresh private `build/m5/dp1-transfer-b`, manifest SHA256 `b62a3a35281beda842d7cbe204e0f5f4dc16435e1973b52131689fc43d4fc409`; engine SHA256 `df4373f93f14dd50ec4ad1855c117948cad91f5a9045b45225915b0fdc2983ce`, package manifest `a7079e5ad813015eceb9875db86e92b7de475cb288748372efb7136c0e3f94c7`. Preserve failures and collect text receipts via existing cold extraction. Try to collect deferred editor bytes during that run. Actual Windows engine execution NOT RUN. [Exact handoff](docs/developer-preview-1.md)
+
+M5.2-A publication scope: owned source, tests, scripts and documentation only; ignored private build/transfer artifacts stay local. Routine topic commit/push authorized; main merge, physical deployment and destructive cleanup still require separate approval. No guest launch, host configuration change, disk access or full-image hashing performed. The commit carrying this entry contains the scoped source changes; final working-tree/publication state is verified at handoff.
 
 Keep the original M3.3-C control at `8a182dd`, including the 120 default-awareness setup block and the corrected 192 session. M3.3-D focused guest suite complete; retain exact artifacts and evidence.
 

@@ -18,9 +18,9 @@ These are goals, not implemented features. Full modern application compatibility
 
 ## Getting started
 
-The current primary checkpoint is **Windows76 Developer Preview 0 preparation**: a private, reversible integration experiment based on the accepted M2.9 Windows 7 SP1 AMD64 baseline. A manifest-pinned app-local kit and maintainer-operated VM handoff are prepared; the first integrated Windows guest is **NOT RUN**. There is no released Windows76 OS image or system-wide compatibility layer.
+The current primary checkpoint is **Windows76 Developer Preview 1 / M5.2-A**: the first offline incremental component update to an existing DP0 installation, without reinstalling Windows. A native per-user Update Engine candidate and optional application-local w76dpi/editor package are prepared; DP1 Windows execution is **NOT RUN**. DP0 Python/lifecycle evidence is accepted at bounded scope, with original failures and outstanding gates preserved. There is no released Windows76 OS image or system-wide compatibility layer. [Update Engine and package model](docs/update-engine.md) · [DP0→DP1 runtime handoff](docs/developer-preview-1.md)
 
-The first candidate combines the exact CPython 3.11.9 x86/AMD64 runtimes with scoped app-local PathCch providers and the uninstrumented source-built Notepad++ editor. It preserves the original Windows desktop rather than replacing the shell. VxKex, global injection, w76dpi integration and experimental driver/kernel extensions are not enabled. [Architecture and hardware tracks](docs/architecture.md) · [Readiness matrix](research/integration/developer-preview-0.md) · [VM handoff](docs/developer-preview-0.md)
+The DP0 control combines the exact CPython 3.11.9 x86/AMD64 runtimes with scoped app-local PathCch providers and the uninstrumented source-built Notepad++ editor. It preserves the original Windows desktop rather than replacing the shell. VxKex, global injection and experimental driver/kernel extensions are not enabled; DP1 w76dpi remains an explicitly optional separate application workspace, not a replacement for DP0. [Architecture and hardware tracks](docs/architecture.md) · [DP0 readiness matrix](research/integration/developer-preview-0.md) · [DP0 VM handoff](docs/developer-preview-0.md)
 
 Start with:
 - [AGENTS.md](AGENTS.md): engineering and agent collaboration rules.

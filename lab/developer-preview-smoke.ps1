@@ -27,4 +27,4 @@ try {
     Get-Process explorer -ErrorAction SilentlyContinue | Select-Object ProcessName,Id | Out-File (Join-Path $full 'shell.txt')
     Write-Output ('PYTHON_SMOKE failures='+$failures+'; manual desktop/editor/rollback still required')
     if ($failures -ne 0) { exit 1 }; exit 0
-} catch { Write-Error $_; exit 1 }
+} catch { [Console]::Error.WriteLine('RESULT FAIL: ' + $_.Exception.Message); exit 1 }
