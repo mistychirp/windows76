@@ -4,7 +4,9 @@ Last updated: 2026-12-10
 
 ## Current checkpoint
 
-M4.2-B.2 corrected T460p signature runner — fresh read-only share payload staged from the same 24 files with separate 24-operation primary and 14-operation explicit NT 6.1 target groups. All 38 generated arguments, 27 file hashes, 7 synthetic assertions, negative preflight and repeat staging PASS. B.1 payload and FAIL 4/24 receipts preserved. Corrected REFERENCE execution and native offline Windows 7 trust remain NOT RUN. [Corrected workflow, hashes and maintainer commands](reports/2026-12-10-m4-t460p-signature-corrected.md)
+M4.2-B.3 native Windows 7 trust preparation — pinned standalone SDK 19041.1 loader candidate, stock provider pins, deterministic module observer, controls-only default and native 24-operation runner prepared. Host repeat build, 70/70 static observer imports, six synthetic provenance checks and all 24 native argument vectors PASS. Candidate loading, provider identity, semantic controls and offline native trust remain NOT RUN. The accepted M2.9 parent was unavailable at the expected local path. [Preparation and maintainer commands](reports/2026-12-10-m4-t460p-signature-native-preparation.md)
+
+M4.2-B.2 corrected REFERENCE runtime — supplied ZIP hash/CRC PASS (207 entries); synthetic 7/7, primary 24/24 and explicit NT 6.1.7601 membership 14/14 PASS. All 38 arguments and process receipts independently confirmed; member digests match 14/14, zero operation warnings/errors. REFERENCE 26300.9974, exact M2.9 SignTool. Network disconnected per maintainer; snapshot absent from the incomplete note. Native Windows 7 trust, driver loading and physical admission remain open. B.1 FAIL 4/24 preserved. [Runtime review](reports/2026-12-10-m4-t460p-signature-b2-runtime.md)
 
 M4.2-B.1 CLI diagnostic — maintainer REFERENCE transcript: xHCI CAT Authenticode and kernel-policy, INF/SYS kernel-policy membership, and separate SYS explicit NT6.1 target-version arm PASS 5/5, zero warnings/errors. Corrected forms omit the rejected combined /kp + /o. Fresh tool/hash/help receipt not included; other catalog/member checks and native Win7 trust still open. [Diagnostic and corrected runner handoff](reports/2026-12-10-m4-t460p-signature-cli.md).
 
@@ -98,7 +100,7 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-M4.2-B.2 next gate — maintainer exposes the corrected payload to offline REFERENCE, runs the self-test and both signature groups, and returns both receipt directories and the outer exit. Review the groups independently before the separate native Windows 7 loader and trust session. Driver dependency admission and recovery verification still precede physical deployment. [Corrected workflow, hashes and maintainer commands](reports/2026-12-10-m4-t460p-signature-corrected.md) · [Dual-boot design](research/installation/t460p-dual-boot.md)
+M4.2-B.3 next gate — maintainer prepares a fresh isolated child of the accepted M2.9 AMD64 STAGING parent, then runs the pinned standalone tool's help and controls with module observation. Review the receipt and native module provenance before running the 24 operations in a separate fresh output. If prerequisites or controls fail, retain BLOCKED. Driver dependency admission and recovery verification still precede physical deployment. [Exact handoff](reports/2026-12-10-m4-t460p-signature-native-preparation.md)
 
 Keep the original M3.3-C control at `8a182dd`, including the 120 default-awareness setup block and the corrected 192 session. M3.3-D focused guest suite complete; retain exact artifacts and evidence.
 
@@ -152,6 +154,8 @@ M0 T0 static/build PASS for both probes. M0 T1 stock component PASS for native x
 M1 source inventory complete. Owned probe source, stock runner, build helper and guarded VM launch helper committed; T0 build and repeat comparison PASS, static PE report review PASS. T1 stock dynamic lookup PASS (8/8 per overlay, including expected absence); staging repeat and base hash verification PASS. Stock modern API invocation NOT RUN (exports absent). Owned w76base prototype explicit invocation T1 LAB and STAGING PASS for selected cases (18/18 per overlay). Candidate T0 build, T1 candidate execution, T2 application integration, T3 compatibility-layer regression and T4 bare metal NOT RUN. The frozen M0 baseline SHA-256 matched the M0 report. No VxKex install or upstream binary execution occurred.
 
 ## Handoff
+
+M4.2-B.2 raw archive remains private in ignored `build/m4/driver-signature-reference-b2/`. B.3 preparation starts at `781c95b`, reuses the unchanged B.2 share and stages the owned observer and runner under ignored `build/m4/driver-signature-native-b3-handoff/media/`. Execution belongs to the maintainer after checking the parent, isolation and tool prerequisites. [Native preparation](reports/2026-12-10-m4-t460p-signature-native-preparation.md)
 
 M4.2-B.2 starts at `ba1e5a7`. The fresh share directory is ignored `build/m4/driver-signature-verification-b2/`. The prior share and its private receipt archive remain separate. Windows execution is reserved for the maintainer. [Corrected workflow, hashes and maintainer commands](reports/2026-12-10-m4-t460p-signature-corrected.md)
 
