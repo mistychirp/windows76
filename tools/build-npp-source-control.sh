@@ -3,8 +3,8 @@
 set -euo pipefail
 export LC_ALL=C TZ=UTC
 umask 022
-if [[ $# != 2 ]]; then
-    echo "Usage: $0 pinned-notepad-plus-plus-source.tar.gz new-output-directory" >&2
+if [[ $# -lt 2 || $# -gt 3 || ( $# == 3 && $3 != --dpi-adapter ) ]]; then
+    echo "Usage: $0 pinned-notepad-plus-plus-source.tar.gz new-output-directory [--dpi-adapter]" >&2
     exit 2
 fi
 archive=$(realpath -- "$1")
@@ -14,6 +14,9 @@ printf '%s  %s\n' e465d81140f97bfd34a9659f944ca6625af96f0fb51e454fcc2af3774accb5
 mkdir -- "$out"
 mkdir -- "$out/source"
 tar -xzf "$archive" --strip-components=1 -C "$out/source"
+if [[ ${3-} == --dpi-adapter ]]; then
+    python3 -B "$(dirname "$(realpath -- "$0")")/apply-npp-dpi-adapter.py" "$out/source"
+fi
 {
     "$target-g++" -v
     "$target-windres" --version

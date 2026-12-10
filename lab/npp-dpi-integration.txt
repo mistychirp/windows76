@@ -1,0 +1,96 @@
+Windows76 M3.4-D   Notepad++ 8.8.8 AMD64 opt-in DPI control
+
+Use a disposable offline APP-LAB snapshot with the January 2020 profile.
+Record snapshot ID, OS build, display resolution, actual session DPI
+and Aero status. Prefer the already tested one-monitor 144-DPI profile.
+Confirm the attached ISO volume is W76NPP_DPI. Examples use drive D:.
+Use a standard user with a writable private C:\W76 directory.
+
+In cmd.exe, repeat the complete workload below for each fresh arm.
+Close any other Notepad++ processes before launching an arm.
+
+  D:\stage.cmd disabled
+  cd /d C:\W76\NppDpi-disabled
+  set W76_NPP_DPI=0
+
+  D:\stage.cmd absent
+  cd /d C:\W76\NppDpi-absent
+  set W76_NPP_DPI=1
+
+  D:\stage.cmd present
+  cd /d C:\W76\NppDpi-present
+  set W76_NPP_DPI=1
+
+  D:\stage.cmd rollback
+  cd /d C:\W76\NppDpi-rollback
+  set W76_NPP_DPI=
+
+For each arm verify the EXE and fixture SHA-256 against D:\SHA256SUMS.
+For disabled and present also verify the copied DLL against the provider
+pin below. For absent and rollback verify the DLL is absent in the app
+directory. The disabled arm deliberately has the accepted DLL on disk.
+
+  certutil -hashfile notepad++.exe SHA256
+  certutil -hashfile work.txt SHA256
+  if exist w76dpi.dll certutil -hashfile w76dpi.dll SHA256
+
+Provider SHA-256:
+9cb26144ea2a48a0491113ffc071884c04641f8d7a14fce69e702597611c1973
+Unmodified rollback EXE SHA-256:
+e59b949cd3b364261e5fd0802782e6539dc7f810191f64f481af1cabbd94f72e
+
+First launch only to select Settings > Preferences > MISC. >
+Rendering mode > GDI (most compatible), then close. Use the same
+setting in every arm. Check that the setting is saved in the private
+config.xml. Keep each PID's trace and label setup vs workload PIDs.
+
+  start "" /wait notepad++.exe -multiInst -nosession -noPlugin "%CD%\work.txt"
+  echo Setup exit=%ERRORLEVEL%
+  findstr /i writeTechnologyEngine config.xml
+
+Require writeTechnologyEngine="0" before comparing workloads.
+Launch again, read both UTF-8 lines and confirm café is visible. Open
+Ctrl+F and find the literal FindMe-144. Record selection, dialog
+geometry and monitor profile. Close the dialog, press Ctrl+End and type
+exactly SOURCE-CONTROL with no trailing Enter. Save and exit. Check the
+exit code from the same start /wait command and check the exact bytes.
+
+  start "" /wait notepad++.exe -multiInst -nosession -noPlugin "%CD%\work.txt"
+  echo Edit exit=%ERRORLEVEL%
+  fc /b work.txt D:\FIXTURE\expected.txt
+  certutil -hashfile work.txt SHA256
+  start "" /wait notepad++.exe -multiInst -nosession -noPlugin "%CD%\work.txt"
+  echo Reopen exit=%ERRORLEVEL%
+  certutil -hashfile notepad++.exe SHA256
+
+On reopen require all three lines visible and repeat the Find check.
+Close normally. Capture a screenshot of the editor and Find geometry
+for each arm at the same position if practical. Keep geometry recorded
+by the adapter as a separate sample at the time of its app calls.
+
+From a second native PowerShell while each workload is open, record
+the process ID and mapped DLL paths.
+
+  Get-Process -Name 'notepad++' | ForEach-Object { $_.Id; $_.MainModule.FileName; $_.Modules | Select-Object ModuleName,FileName }
+
+Check system MSVCRT and the WinSxS AMD64 Common Controls assembly.
+Only present may map w76dpi.dll, at its verified private path.
+Record provider file hash after exit in disabled and present.
+
+Trace expectations (w76dpi-trace-PID.log in each instrumented directory)
+
+disabled: LOADER status=disabled, zero attempted=yes APP rows.
+absent: LOADER status=open-failed error=2, zero attempted=yes APP rows.
+present: LOADER status=verified for the correct path/hash, four
+owner_match=1 exports, and real provider-success APP rows for owned
+DPI queries and a reviewed metric. Require a demonstrated upstream
+fallback. Save all raw rows for any rectangle call. Its absence or
+refusal is reportable and must not be counted as success.
+rollback: accepted EXE, no trace or provider module, same GDI workload.
+DIAG rows record process awareness, GDI DPI and observed window
+geometry. APP rows alone count as real DPI calls. Check no off-profile
+comparison is promoted if DIAG differs between instrumented arms.
+
+Rollback uses a fresh directory and the original source executable.
+After recording all logs, close the editor, detach the ISO and revert
+the disposable snapshot or discard the scratch arm directories.
