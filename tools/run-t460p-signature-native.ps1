@@ -30,13 +30,14 @@ function Get-Sha256([string]$Path) {
         $sha = [Security.Cryptography.SHA256]::Create()
         try {
             [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-', '').ToLowerInvariant()
-        } finally { $sha.Dispose() }
-    } finally { $stream.Dispose() }
+        } finally { $sha.Clear() }
+    } finally { $stream.Close() }
 }
 
+# Both Clear() and Close() are public on the CLR 2.0 classes used above.
 function Test-StockModule([string]$Path, [string]$Hash) {
     $name = ($Path -split '\\')[-1]
-    if (!$Path.StartsWith("$system\", [StringComparison]::OrdinalIgnoreCase) -and
+    if (!$Path.StartsWith("$system\", [StringComparison]::OrdinalIgnoreCase) -and `
         !$Path.StartsWith("$env:SystemRoot\WinSxS\", [StringComparison]::OrdinalIgnoreCase)) { return $false }
     if ($name -eq 'appxsip.dll') { return $false }
     if ($providerPins.ContainsKey($name)) {
@@ -55,7 +56,12 @@ function Get-SignatureArgv($Row, [string]$Root) {
 function Invoke-Observed([string]$Id, [string[]]$Arguments, [bool]$RequireProviders) {
     $prefix = Join-Path $run $Id
     $Arguments | Set-Content -LiteralPath "$prefix.arguments.txt" -Encoding UTF8
-    & $observerPath "$prefix.modules.tsv" "$prefix.stdout.txt" "$prefix.stderr.txt" $toolPath @Arguments
+    $global:LASTEXITCODE = $null
+    try {
+        & $observerPath "$prefix.modules.tsv" "$prefix.stdout.txt" "$prefix.stderr.txt" $toolPath @Arguments
+    } catch {
+        $_ | Out-String | Set-Content -LiteralPath "$prefix.observer-errors.txt" -Encoding UTF8
+    }
     $code = $LASTEXITCODE
     "$code" | Set-Content -LiteralPath "$prefix.exit.txt" -Encoding ASCII
 
@@ -65,17 +71,30 @@ function Invoke-Observed([string]$Id, [string[]]$Arguments, [bool]$RequireProvid
     $provenance = $true
     $hashLog = "$prefix.module-hashes.tsv"
     "module_path`tsha256`tfile_version" | Set-Content -LiteralPath $hashLog -Encoding UTF8
-    foreach ($line in Get-Content -LiteralPath "$prefix.modules.tsv" -Encoding UTF8) {
+    $moduleRows = @()
+    if ([IO.File]::Exists("$prefix.modules.tsv")) {
+        $moduleRows = [IO.File]::ReadAllLines("$prefix.modules.tsv", [Text.Encoding]::UTF8)
+    }
+    foreach ($line in $moduleRows) {
         $fields = $line.Split([char[]]@([char]9), 2)
+        if ($fields.Length -ne 2) {
+            $provenance = $false
+            continue
+        }
         if ($fields[0] -eq 'child_exit') {
-            $childExit = [uint32]$fields[1]
+            [uint32]$value = 0
+            if ($null -ne $childExit -or ![UInt32]::TryParse($fields[1], [ref]$value)) {
+                $provenance = $false
+            } else {
+                $childExit = $value
+            }
         } elseif ($fields[0] -eq 'image' -or $fields[0] -eq 'load') {
             $path = $fields[1]
             $name = [IO.Path]::GetFileName($path)
             try {
-                $file = Get-Item -LiteralPath $path
+                $version = [Diagnostics.FileVersionInfo]::GetVersionInfo($path)
                 $hash = Get-Sha256 $path
-                "$path`t$hash`t$($file.VersionInfo.FileVersion)" | Add-Content -LiteralPath $hashLog -Encoding UTF8
+                "$path`t$hash`t$($version.FileVersion)" | Add-Content -LiteralPath $hashLog -Encoding UTF8
                 if ($fields[0] -eq 'image') {
                     $imageSeen = $path -eq $toolPath -and $hash -eq $toolPin
                 } else {
@@ -90,10 +109,12 @@ function Invoke-Observed([string]$Id, [string[]]$Arguments, [bool]$RequireProvid
             $provenance = $false
         }
     }
-    if ($RequireProviders -and
+    if ($RequireProviders -and `
         (!$loaded.ContainsKey('wintrust.dll') -or !$loaded.ContainsKey('crypt32.dll'))) { $provenance = $false }
-    $complete = $imageSeen -and $provenance -and $null -ne $childExit -and
+    $exitMatches = $null -ne $childExit -and $null -ne $code -and `
         ([int64]$childExit -eq $code -or ([int64]$childExit - 4294967296) -eq $code)
+    $streamsExist = [IO.File]::Exists("$prefix.stdout.txt") -and [IO.File]::Exists("$prefix.stderr.txt")
+    $complete = $imageSeen -and $provenance -and $exitMatches -and $streamsExist
     @("child_exit=$childExit", "outer_exit=$code", "provenance_complete=$complete") |
         Set-Content -LiteralPath "$prefix.provenance.txt" -Encoding ASCII
     return @{complete=$complete; exit=$code}
@@ -116,8 +137,10 @@ try {
     $observerPath = (Get-Item -LiteralPath $Observer).FullName
     $tool = Get-Item -LiteralPath $SignTool
     $toolPath = $tool.FullName
-    if ((Get-Sha256 $observerPath) -ne $ObserverSha256 -or (Get-Sha256 $toolPath) -ne $toolPin -or
-        $tool.VersionInfo.ProductVersion -ne '10.0.19041.1' -or
+    $toolInfo = [Diagnostics.FileVersionInfo]::GetVersionInfo($toolPath)
+    $toolVersion = $toolInfo.ProductVersion
+    if ((Get-Sha256 $observerPath) -ne $ObserverSha256 -or (Get-Sha256 $toolPath) -ne $toolPin -or `
+        $toolVersion -ne '10.0.19041.1' -or `
         @(Get-ChildItem -LiteralPath $tool.DirectoryName -Force).Count -ne 1) {
         throw 'Observer pin, SignTool pin, or exe-only private directory mismatch'
     }
@@ -134,8 +157,10 @@ try {
     Copy-Item -LiteralPath $manifestPath, (Join-Path $root 'operations.tsv') -Destination $run
     @("os=$($os.Caption) version=$($os.Version) architecture=$($os.OSArchitecture)",
         "started_utc=$([DateTime]::UtcNow.ToString('o'))", "powershell=$($PSVersionTable.PSVersion)",
-        "child_and_network=$EnvironmentNote", "tool=$toolPath", "tool_sha256=$toolPin",
-        "tool_product_version=$($tool.VersionInfo.ProductVersion)", "observer_sha256=$ObserverSha256",
+        "clr=$([Environment]::Version)", "process_pointer_bytes=$([IntPtr]::Size)",
+        "execution_policy=$(Get-ExecutionPolicy)", "child_and_network=$EnvironmentNote",
+        "tool=$toolPath", "tool_sha256=$toolPin",
+        "tool_product_version=$($toolVersion)", "observer_sha256=$ObserverSha256",
         "manifest_sha256=$mediaPin", 'policy=Windows 7 OS providers; /pa and /kp; no target override') |
         Set-Content -LiteralPath (Join-Path $run 'environment.txt') -Encoding UTF8
     Get-WmiObject -Class Win32_QuickFixEngineering | Select-Object -ExpandProperty HotFixID | Sort-Object |
@@ -147,10 +172,11 @@ try {
     $trust = Join-Path $run 'trust-context.txt'
     foreach ($location in @('LocalMachine', 'CurrentUser')) {
         foreach ($name in @('Root', 'CA', 'Disallowed')) {
-            $store = New-Object Security.Cryptography.X509Certificates.X509Store -ArgumentList $name, $location
+            $storeLocation = [Security.Cryptography.X509Certificates.StoreLocation]$location
+            $store = New-Object Security.Cryptography.X509Certificates.X509Store -ArgumentList $name, $storeLocation
             # OpenExistingOnly prevents creation of a store that is absent.
             try {
-                $store.Open('ReadOnly, OpenExistingOnly')
+                $store.Open([Security.Cryptography.X509Certificates.OpenFlags]::OpenExistingOnly)
                 "$location $name certificate thumbprints" | Add-Content -LiteralPath $trust -Encoding UTF8
                 $store.Certificates | ForEach-Object { $_.Thumbprint } | Sort-Object |
                     Add-Content -LiteralPath $trust -Encoding UTF8
@@ -163,9 +189,9 @@ try {
     $env:PATH = "$system;$env:SystemRoot"
     $help = Invoke-Observed 'verify-help' @('verify','/?') $false
     if (!$help.complete -or $help.exit -ne 0) { throw 'Standalone SignTool help or module capture failed' }
-    $helpText = (Get-Content -LiteralPath (Join-Path $run 'verify-help.stdout.txt')) +
-        (Get-Content -LiteralPath (Join-Path $run 'verify-help.stderr.txt'))
-    if (($helpText -join "`n") -notmatch '/kp\b') { throw 'Kernel-policy help missing' }
+    $helpText = [IO.File]::ReadAllText((Join-Path $run 'verify-help.stdout.txt'))
+    $helpText += [IO.File]::ReadAllText((Join-Path $run 'verify-help.stderr.txt'))
+    if ($helpText -notmatch '/kp\b') { throw 'Kernel-policy help missing' }
     $stock = Join-Path $system 'ci.dll'
     if ((Get-Sha256 $stock) -ne '79885916c1a7fe598114e05ac14aa72dd8a7e1fe14b1cf6ff264006b3c120f21') {
         throw 'Stock signed ci.dll control pin mismatch'
@@ -203,7 +229,7 @@ try {
     }
 
     $passed = 0
-    $rows = @(Import-Csv -LiteralPath (Join-Path $root 'operations.tsv') -Delimiter "`t")
+    $rows = @(Import-Csv -Path (Join-Path $root 'operations.tsv') -Delimiter "`t")
     "id`tkind`tstatus`texit" | Set-Content -LiteralPath (Join-Path $run 'results.tsv') -Encoding ASCII
     foreach ($row in $rows) {
         $arguments = @(Get-SignatureArgv $row $root)

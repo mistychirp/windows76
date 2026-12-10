@@ -1,5 +1,7 @@
 # M4.2-B.3 — offline native Windows 7 preparation
 
+The original bootstrap below failed on Windows PowerShell 2.0 and CLR 2.0 before SignTool. Use the [B.3.1 controls launcher and replacement tools ISO](2026-12-10-m4-t460p-signature-legacy-correction.md) for a new attempt.
+
 Prepared from `781c95be9d916b8b4aaa78b2aaf8cadc47157a3d`. The officially sourced and pinned 19041.1 SDK executable is available privately. Windows 7 compatibility of that exact standalone layout and all runtime gates are **BLOCKED pending the native loader, control and provenance receipts**. No guest or vendor executable was launched during preparation. [Candidate analysis and trust-policy limits](../research/graphics/t460p-native-signature-verification.md)
 
 ## Prepared inputs and verification

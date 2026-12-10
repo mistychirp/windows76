@@ -4,6 +4,8 @@ Last updated: 2026-12-10
 
 ## Current checkpoint
 
+M4.2-B.3.1 PowerShell 2.0/CLR 2.0 correction — maintainer reports pinned transfers and parent hashes verified, offline Windows 7 child boot PASS, original bootstrap FAIL on SHA256Managed.Dispose before SignTool. Both hash paths corrected, legacy API surface inspected and host receipt controls PASS. New controls-only data ISO repeat and readback PASS. SignTool compatibility and native trust NOT RUN. [Failure, audit, ISO hashes and handoff](reports/2026-12-10-m4-t460p-signature-legacy-correction.md)
+
 M4.2-B.3 native Windows 7 trust preparation — pinned standalone SDK 19041.1 loader candidate, stock provider pins, deterministic module observer, controls-only default and native 24-operation runner prepared. Host repeat build, 70/70 static observer imports, six synthetic provenance checks and all 24 native argument vectors PASS. Candidate loading, provider identity, semantic controls and offline native trust remain NOT RUN. The accepted M2.9 parent was unavailable at the expected local path. [Preparation and maintainer commands](reports/2026-12-10-m4-t460p-signature-native-preparation.md)
 
 M4.2-B.2 corrected REFERENCE runtime — supplied ZIP hash/CRC PASS (207 entries); synthetic 7/7, primary 24/24 and explicit NT 6.1.7601 membership 14/14 PASS. All 38 arguments and process receipts independently confirmed; member digests match 14/14, zero operation warnings/errors. REFERENCE 26300.9974, exact M2.9 SignTool. Network disconnected per maintainer; snapshot absent from the incomplete note. Native Windows 7 trust, driver loading and physical admission remain open. B.1 FAIL 4/24 preserved. [Runtime review](reports/2026-12-10-m4-t460p-signature-b2-runtime.md)
@@ -100,7 +102,7 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-M4.2-B.3 next gate — maintainer prepares a fresh isolated child of the accepted M2.9 AMD64 STAGING parent, then runs the pinned standalone tool's help and controls with module observation. Review the receipt and native module provenance before running the 24 operations in a separate fresh output. If prerequisites or controls fail, retain BLOCKED. Driver dependency admission and recovery verification still precede physical deployment. [Exact handoff](reports/2026-12-10-m4-t460p-signature-native-preparation.md)
+M4.2-B.3.1 next gate — transfer only the corrected tools ISO, verify and attach read-only at E: with the existing D: payload on the same disposable offline child, and run `E:\run.cmd`. Return the new controls directory and exit for semantic and module-provenance review before primary verification. [Failure, audit, ISO hashes and handoff](reports/2026-12-10-m4-t460p-signature-legacy-correction.md)
 
 Keep the original M3.3-C control at `8a182dd`, including the 120 default-awareness setup block and the corrected 192 session. M3.3-D focused guest suite complete; retain exact artifacts and evidence.
 
@@ -154,6 +156,8 @@ M0 T0 static/build PASS for both probes. M0 T1 stock component PASS for native x
 M1 source inventory complete. Owned probe source, stock runner, build helper and guarded VM launch helper committed; T0 build and repeat comparison PASS, static PE report review PASS. T1 stock dynamic lookup PASS (8/8 per overlay, including expected absence); staging repeat and base hash verification PASS. Stock modern API invocation NOT RUN (exports absent). Owned w76base prototype explicit invocation T1 LAB and STAGING PASS for selected cases (18/18 per overlay). Candidate T0 build, T1 candidate execution, T2 application integration, T3 compatibility-layer regression and T4 bare metal NOT RUN. The frozen M0 baseline SHA-256 matched the M0 report. No VxKex install or upstream binary execution occurred.
 
 ## Handoff
+
+M4.2-B.3.1 starts at `3d8cad3`. The corrected private data ISO is in ignored `build/m4/driver-signature-native-b31/`. Original B.3 artifacts and the failed attempt remain separate. [Failure, audit, ISO hashes and handoff](reports/2026-12-10-m4-t460p-signature-legacy-correction.md)
 
 M4.2-B.2 raw archive remains private in ignored `build/m4/driver-signature-reference-b2/`. B.3 preparation starts at `781c95b`, reuses the unchanged B.2 share and stages the owned observer and runner under ignored `build/m4/driver-signature-native-b3-handoff/media/`. Execution belongs to the maintainer after checking the parent, isolation and tool prerequisites. [Native preparation](reports/2026-12-10-m4-t460p-signature-native-preparation.md)
 
