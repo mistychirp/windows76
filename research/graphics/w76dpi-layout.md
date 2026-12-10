@@ -1,5 +1,7 @@
 # M3.3-B/C bounded Windows 7 layout contract
 
+For the subsequent off-context policy, see the [M3.3-D cross-layout contract](w76dpi-cross-layout.md).
+
 The native reference is Windows 11 build 26300.9974 at 144 DPI. Its 1320 observations establish the tested shapes, fixed pixel metrics, caller-virtualized screen dimensions, nonlinear values and a special LastError observation. The Win7 legacy reference is Aero at 1600 × 1200 and 144 DPI, with four callers in two modes and 96/96 rectangles matching the component model. Use live Win7 values and settings for the app-local implementation. [Native report](../../reports/2026-12-10-m3-dpi-layout-native.md) · [Win7 legacy report](../../reports/2026-12-10-m3-dpi-layout-legacy.md)
 
 ## Metric sources and units

@@ -1,4 +1,5 @@
 #include <windows.h>
+#include <dwmapi.h>
 #include "layout-math.h"
 
 typedef enum { UNSUPPORTED, INVARIANT, CALLER_GEOMETRY, SCALE_PIXELS,
@@ -48,6 +49,53 @@ static BOOL sampled_dpi(UINT dpi)
     return dpi == 96 || dpi == 120 || dpi == 144 || dpi == 192;
 }
 
+static BOOL layout_settings(MetricSource source, UINT target, NONCLIENTMETRICSW *nc)
+{
+    BOOL composed = FALSE;
+    if (!sampled_dpi(source.dpi) || !sampled_dpi(target) ||
+        FAILED(DwmIsCompositionEnabled(&composed)) || !composed)
+        return FALSE;
+    nc->cbSize = sizeof(*nc);
+    if (!SystemParametersInfoW(SPI_GETNONCLIENTMETRICS,sizeof(*nc),nc,0)) return FALSE;
+    MetricSource after = metric_source();
+    return after.dpi == source.dpi && after.aware == source.aware;
+}
+
+static DWORD cross_metric(int index, UINT target, MetricSource source,
+                          const NONCLIENTMETRICSW *nc, int *value)
+{
+    int pixels, fixed = 0;
+    switch (index) {
+    case SM_CXFRAME: case SM_CYFRAME:
+        pixels = nc->iBorderWidth;
+        fixed = GetSystemMetrics(index == SM_CXFRAME ? SM_CXFIXEDFRAME : SM_CYFIXEDFRAME);
+        break;
+    case SM_CXPADDEDBORDER: pixels = nc->iPaddedBorderWidth; break;
+    case SM_CYCAPTION: pixels = nc->iCaptionHeight; fixed = 1; break;
+    case SM_CYSIZE: pixels = nc->iCaptionHeight; break;
+    case SM_CYMENU: pixels = nc->iMenuHeight; fixed = 1; break;
+    case SM_CYSMCAPTION:
+        if (!source.aware) return ERROR_NOT_SUPPORTED;
+        pixels = nc->iSmCaptionHeight; fixed = 1; break;
+    case SM_CXVSCROLL: pixels = nc->iScrollWidth; break;
+    case SM_CYHSCROLL: pixels = nc->iScrollHeight; break;
+    case SM_CXHSCROLL: case SM_CYVSCROLL:
+        /* Arrow dimensions have only been measured with square scrollbars. */
+        if (nc->iScrollWidth != nc->iScrollHeight) return ERROR_NOT_SUPPORTED;
+        pixels = nc->iScrollWidth; break;
+    default: return ERROR_NOT_SUPPORTED;
+    }
+    unsigned anchor;
+    if (fixed < 0 || (int64_t)pixels + fixed != GetSystemMetrics(index) ||
+        !normalize_pixels(pixels,source.dpi,&anchor))
+        return ERROR_NOT_SUPPORTED;
+    int scaled;
+    if (!scale_pixels(anchor,96,target,&scaled) || (int64_t)scaled + fixed > INT_MAX)
+        return ERROR_ARITHMETIC_OVERFLOW;
+    *value = scaled + fixed;
+    return ERROR_SUCCESS;
+}
+
 static DWORD metric_value(int index, UINT dpi, MetricSource source, int *value)
 {
     MetricKind kind = metric_kind(index);
@@ -62,12 +110,18 @@ static DWORD metric_value(int index, UINT dpi, MetricSource source, int *value)
         *value = GetSystemMetrics(index);
         return *value >= 0 ? ERROR_SUCCESS : ERROR_NOT_SUPPORTED;
     }
-    if (kind != SCALE_PIXELS || !sampled_dpi(source.dpi) || !sampled_dpi(dpi))
+    if (!sampled_dpi(source.dpi) || !sampled_dpi(dpi))
         return ERROR_NOT_SUPPORTED;
-    int pixels = GetSystemMetrics(index);
-    if (pixels < 0) return ERROR_NOT_SUPPORTED;
-    return scale_pixels((unsigned)pixels,source.dpi,dpi,value)
-        ? ERROR_SUCCESS : ERROR_ARITHMETIC_OVERFLOW;
+    if (index == SM_CXICON || index == SM_CYICON ||
+        index == SM_CXSMICON || index == SM_CYSMICON) {
+        int pixels = GetSystemMetrics(index);
+        if (pixels < 0) return ERROR_NOT_SUPPORTED;
+        return scale_pixels((unsigned)pixels,source.dpi,dpi,value)
+            ? ERROR_SUCCESS : ERROR_ARITHMETIC_OVERFLOW;
+    }
+    NONCLIENTMETRICSW nc = {0};
+    return layout_settings(source,dpi,&nc) ? cross_metric(index,dpi,source,&nc,value)
+                                          : ERROR_NOT_SUPPORTED;
 }
 
 int WINAPI GetSystemMetricsForDpi(int index, UINT dpi)
@@ -109,31 +163,34 @@ static WindowShape shape_for(DWORD style, DWORD ex, BOOL menu)
     return SHAPE_UNKNOWN;
 }
 
-static BOOL components(WindowShape shape, BOOL menu, UINT dpi, LayoutParts *parts)
+static DWORD components(WindowShape shape, BOOL menu, UINT dpi, MetricSource source,
+                        const NONCLIENTMETRICSW *nc, LayoutParts *parts)
 {
-    if (shape == SHAPE_NONE) return TRUE;
+    if (shape == SHAPE_NONE) return ERROR_SUCCESS;
     if (shape == SHAPE_BORDER) {
         int x = GetSystemMetrics(SM_CXBORDER), y = GetSystemMetrics(SM_CYBORDER);
-        if (x < 0 || y < 0) return FALSE;
+        if (x < 0 || y < 0) return ERROR_NOT_SUPPORTED;
         parts->x = x; parts->y = y;
-        return TRUE;
+        return ERROR_SUCCESS;
     }
-    MetricSource source = metric_source();
-    if (source.dpi != dpi) return FALSE;
     int x, y, padding, caption, menu_height = 0, edge_x = 0, edge_y = 0;
-    if (metric_value(SM_CXFRAME,dpi,source,&x) ||
-        metric_value(SM_CYFRAME,dpi,source,&y) ||
-        metric_value(SM_CXPADDEDBORDER,dpi,source,&padding) ||
-        metric_value(shape == SHAPE_TOOL ? SM_CYSMCAPTION : SM_CYCAPTION,dpi,source,&caption) ||
-        (menu && metric_value(SM_CYMENU,dpi,source,&menu_height)))
-        return FALSE;
+    struct { int index; int *value; } steps[] = {
+        {SM_CXFRAME,&x}, {SM_CYFRAME,&y}, {SM_CXPADDEDBORDER,&padding},
+        {shape == SHAPE_TOOL ? SM_CYSMCAPTION : SM_CYCAPTION,&caption},
+        {SM_CYMENU,&menu_height}
+    };
+    for (unsigned i=0; i < (menu ? 5U : 4U); ++i) {
+        DWORD error = nc ? cross_metric(steps[i].index,dpi,source,nc,steps[i].value)
+                         : metric_value(steps[i].index,dpi,source,steps[i].value);
+        if (error) return error;
+    }
     if (shape == SHAPE_CLIENT_EDGE) {
         edge_x = GetSystemMetrics(SM_CXEDGE);
         edge_y = GetSystemMetrics(SM_CYEDGE);
-        if (edge_x < 0 || edge_y < 0) return FALSE;
+        if (edge_x < 0 || edge_y < 0) return ERROR_NOT_SUPPORTED;
     }
     *parts = (LayoutParts){(int64_t)x+padding,(int64_t)y+padding,caption,menu_height,edge_x,edge_y};
-    return TRUE;
+    return ERROR_SUCCESS;
 }
 
 BOOL WINAPI AdjustWindowRectExForDpi(LPRECT rect, DWORD style, BOOL menu, DWORD ex, UINT dpi)
@@ -144,15 +201,25 @@ BOOL WINAPI AdjustWindowRectExForDpi(LPRECT rect, DWORD style, BOOL menu, DWORD 
         return FALSE;
     }
     WindowShape shape = shape_for(style,ex,menu);
+    MetricSource source = {0,FALSE};
+    if (shape != SHAPE_NONE && shape != SHAPE_BORDER && shape != SHAPE_UNKNOWN)
+        source = metric_source();
     LayoutParts parts = {0};
     RECT legacy = {0,0,320,180};
     LayoutRect reference = {0,0,320,180};
-    if (shape == SHAPE_UNKNOWN || !components(shape,menu,dpi,&parts) ||
+    if (shape == SHAPE_UNKNOWN ||
+        components(shape,menu,source.dpi,source,NULL,&parts) ||
         !expand_layout(&reference,parts) || !AdjustWindowRectEx(&legacy,style,menu,ex) ||
         reference.left != legacy.left || reference.top != legacy.top ||
         reference.right != legacy.right || reference.bottom != legacy.bottom) {
         SetLastError(ERROR_NOT_SUPPORTED);
         return FALSE;
+    }
+    if (source.dpi && source.dpi != dpi) {
+        NONCLIENTMETRICSW nc = {0};
+        DWORD error = layout_settings(source,dpi,&nc)
+            ? components(shape,menu,dpi,source,&nc,&parts) : ERROR_NOT_SUPPORTED;
+        if (error) { SetLastError(error); return FALSE; }
     }
     LayoutRect output = {rect->left,rect->top,rect->right,rect->bottom};
     if (!expand_layout(&output,parts)) {

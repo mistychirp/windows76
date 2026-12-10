@@ -4,6 +4,8 @@ Last updated: 2026-12-10
 
 ## Current checkpoint
 
+M3.3-D cross-layout — live NCM components with exact source round-trip normalization extend ordinary frames, caption and menu height, scrollbars, and aware small-caption geometry. Caption width, cursors and minima remain unsupported off-context. Focused host replay of the held-out corpus: 350/504 successful calls versus 200/504 on M3.3-C, 0 versus 12 wrong scrollbar values. x86/AMD64 repeat builds, ISO repeat, PE and all four ordinals PASS. Previous DPI query source is unchanged. New guest runtime and full disk hashing NOT RUN. [Contract](research/graphics/w76dpi-cross-layout.md) · [Verification and commands](reports/2026-12-10-m3-w76dpi-cross-layout.md)
+
 M3.3-B/C bounded layout implementation — independently authored app-local metric and rectangle exports. Caller-coordinate, invariant, scalable, caller-layout and session-derived metrics use separate policies. Rectangles use live Win7 components and an AdjustWindowRectEx control. Host checks, PE/ordinal review, deterministic x86/AMD64 builds and ISO repeat PASS. Both previous-query fixtures match their recorded hashes. GRAPHICS-LAB 96/144 runtime: 2200/2200 bounded assertions PASS, 8/8 exits zero, 1096/1096 cross-architecture logged pairs equal. 1382 successful API calls, 674 explicit unsupported, 104 invalid/overflow. Prior query 144 120/120 PASS; 96 36/36 executed PASS, 84 setup-blocked, aggregate 1. Held-out 120/192: 1650/2200 assertions executed PASS; 550 setup-blocked at 120, corrected 192 session aggregate 0. Combined 3850/4400 PASS at bounded scope. Four-session same-context component targets and rounding counterexamples recorded in [held-out report](reports/2026-12-10-m3-w76dpi-layout-heldout.md). Host manifest 28/28 OK. Guest hashes and full disk hashing NOT RUN. [Runtime evidence](reports/2026-12-10-m3-w76dpi-layout-runtime.md) · [Contract](research/graphics/w76dpi-layout.md) · [Build and manual handoff](reports/2026-12-10-m3-w76dpi-layout.md)
 
 M3.3-A layout reference — authored x86/AMD64 observation fixture, batch and deterministic media builder for GetSystemMetricsForDpi and AdjustWindowRectExForDpi. 42 metrics and 24 style/rectangle cases, explicit 96/120/144/192 DPI plus legacy baseline. Maintainer manifest received; migrated VirtualBox REFERENCE 26300.9974 at 144 DPI: 1320/1320 observation rows, 4/4 process exits 0, x86/AMD64 660/660 exact pairs, all 480 rectangles succeed. 18 invariant, 12 linear-fit and 10 nonlinear valid metrics in tested corpus; invalid indices error 87; screen geometry retains awareness virtualization. [Native evidence](reports/2026-12-10-m3-dpi-layout-native.md). Win7 legacy 144 session complete: 264/264 rows, 4/4 exits 0, 132/132 exact cross-architecture pairs, 96/96 rectangles match component model. Seven DPI-sensitive candidates (small caption and buttons, cursor and minima) do not vary with caller awareness in this session; tool-window geometry uses small caption. [Legacy evidence](reports/2026-12-10-m3-dpi-layout-legacy.md). Guest EXE hashes and independent PE review pending. Existing w76dpi unchanged. [Reference plan](research/graphics/dpi-layout-reference-plan.md).
@@ -68,7 +70,9 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-M3.3-C held-out collection complete with 120 default setup blocked and successful corrected 192 session. Next M3.3-D component scaling on separate branch using [four-session target corpus](reports/2026-12-10-m3-w76dpi-layout-heldout.md). Prioritize normal frame/caption/menu and scrollbar rounding; preserve same-context values and explicit refusals for unproven source units. No broad exploratory matrix replay; targeted implementation validation only. Preserve previous-query evidence and unresolved 96/120 awareness control.
+Run the M3.3-D data ISO manually at 144 DPI and then 192 DPI on offline Aero GRAPHICS-LAB. Capture the corpus result, previous-query control and guest hashes. [Manual commands](reports/2026-12-10-m3-w76dpi-cross-layout.md#manual-graphics-lab-commands)
+
+Keep the original M3.3-C control at `8a182dd`, including the 120 default-awareness setup block and the corrected 192 session. Use the targeted M3.3-D suite for new runtime evidence.
 
 M3.2-A native reference evidence accepted on separate branch at 1cbbf91; no repeat needed unless a new case is required. Preserve powered-off GRAPHICS-LAB WDDM snapshot. Record media/driver/transfer provenance receipts before M3.1 milestone acceptance. Preserve earlier VGA results; causal isolation and independent repeat pending. Keep the M2.10-B independent repeat and PE review explicitly pending until evidence is supplied. No main merge.
 
@@ -88,6 +92,8 @@ The Modern Hardware and Installation Compatibility track is recorded for future 
 - Physical test hardware has not been validated.
 
 ## Test status
+
+M3.3-D host old/current corpus comparison, arithmetic and error checks, repeated builds, PE and ISO checks PASS. Live guest calls and full disk hashing NOT RUN.
 
 M3.3-B/C T0 host arithmetic, output and regression fixture hashes, PE headers and exports, and ISO repeat PASS. Layout runtime PASS bounded scope at 96/144; prior query PASS at 144, partial execution with setup FAIL at 96.
 
@@ -118,6 +124,8 @@ M0 T0 static/build PASS for both probes. M0 T1 stock component PASS for native x
 M1 source inventory complete. Owned probe source, stock runner, build helper and guarded VM launch helper committed; T0 build and repeat comparison PASS, static PE report review PASS. T1 stock dynamic lookup PASS (8/8 per overlay, including expected absence); staging repeat and base hash verification PASS. Stock modern API invocation NOT RUN (exports absent). Owned w76base prototype explicit invocation T1 LAB and STAGING PASS for selected cases (18/18 per overlay). Candidate T0 build, T1 candidate execution, T2 application integration, T3 compatibility-layer regression and T4 bare metal NOT RUN. The frozen M0 baseline SHA-256 matched the M0 report. No VxKex install or upstream binary execution occurred.
 
 ## Handoff
+
+M3.3-D topic `m3/w76dpi-cross-layout` starts at `8a182dd`. The ISO, PE reports, manifests and logs are ignored under `build/m3/w76dpi-cross-layout/` and `build/m3/cross-host/` in its checkout. Guest tests are pending.
 
 M3.3-B/C local media, SHA-256 manifest and PE reports are under ignored `build/m3/w76dpi-layout/` in topic `m3/w76dpi-layout`, based on `d988a6f`. Initial guest trials reviewed; held-out 120/192 sessions pending.
 
