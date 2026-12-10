@@ -4,6 +4,8 @@ Last updated: 2026-12-10
 
 ## Current checkpoint
 
+M4.2-B.1 CLI diagnostic — maintainer REFERENCE transcript: xHCI CAT Authenticode and kernel-policy, INF/SYS kernel-policy membership, and separate SYS explicit NT6.1 target-version arm PASS 5/5, zero warnings/errors. Corrected forms omit the rejected combined /kp + /o. Fresh tool/hash/help receipt not included; other catalog/member checks and native Win7 trust still open. [Diagnostic and corrected runner handoff](reports/2026-12-10-m4-t460p-signature-cli.md).
+
 M4.2-B.1 first REFERENCE execution — Windows synthetic control 6/6 PASS; all four Lenovo wrapper Authenticode checks PASS (zero warnings/errors), raw aggregate FAIL 4/24. All six CAT and fourteen INF/SYS commands exit 1 on incompatible /o options before signature evaluation; classify those 20 as BLOCKED, not rejected signatures. Pinned tool and manifest receipts match. Native Win7 trust, driver admission and physical recovery gates remain open. [Receipt review and bounded next experiment](reports/2026-12-10-m4-t460p-signature-reference.md).
 
 M4.2-B.1 T460p signature verification — reused the 24 retained files in a read-only share payload for 4 wrapper, 6 catalog, 6 INF and 8 SYS operations. Recovered and matched the exact M2.9 AMD64 SignTool pin. Repeat staging, both manifest checks, six synthetic assertions, tamper rejection and fresh-output enforcement PASS. REFERENCE execution and actual offline January 2020 Windows 7 trust verification NOT RUN. Both SDK candidates have plausible direct imports and unresolved SDK side-by-side compatibility. Driver admission remains open. [Verification evidence and maintainer commands](reports/2026-12-10-m4-t460p-signature-verification.md)
@@ -94,7 +96,7 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-M4.2-B.1 next gate — preserve first REFERENCE receipts; use same pinned SignTool and USB xHCI payload for a small CLI-policy diagnostic without the rejected /kp + /o combination. Capture help and individual exits; distinguish Authenticode, kernel-policy and explicit target-version checks. Correct runner only after actual accepted syntax is observed. Then separate pinned Win7 loader/native-trust test on a disposable child. Full dependency admission and recovery verification still precede physical deployment. [Verification evidence and maintainer commands](reports/2026-12-10-m4-t460p-signature-verification.md) · [Dual-boot design](research/installation/t460p-dual-boot.md)
+M4.2-B.1 next gate — prepare corrected runner and fresh payload with 24 wrapper/kernel-policy operations and separately recorded 14 explicit NT6.1 target-version membership operations. Reuse retained bytes, preserve first receipts, pin new runner/manifest and test argument generation and exits before maintainer REFERENCE execution. [CLI diagnostic](reports/2026-12-10-m4-t460p-signature-cli.md). Then separate pinned Win7 loader/native-trust test on a disposable child. Full dependency admission and recovery verification still precede physical deployment. [Verification evidence and maintainer commands](reports/2026-12-10-m4-t460p-signature-verification.md) · [Dual-boot design](research/installation/t460p-dual-boot.md)
 
 Keep the original M3.3-C control at `8a182dd`, including the 120 default-awareness setup block and the corrected 192 session. M3.3-D focused guest suite complete; retain exact artifacts and evidence.
 
