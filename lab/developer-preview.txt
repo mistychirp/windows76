@@ -1,0 +1,64 @@
+Windows76 Developer Preview 0 candidate -- PRIVATE EXPERIMENTAL KIT
+
+Target: accepted M2.9 Windows 7 SP1 AMD64 January 2020 disposable guest.
+No system DLL replacements, registry/PATH changes, drivers or global injection.
+No restored security support. Never use sensitive accounts or data.
+
+This kit requires a host-recorded manifest SHA256, supplied separately.
+Do not trust a manifest pin obtained only from the same untrusted transfer.
+Use standard-account native PowerShell. No ExecutionPolicy bypass is requested;
+if policy blocks scripts, stop and review rather than weakening policy.
+Replace HHH below with the exact host manifest SHA256; D: is the transfer root.
+
+  powershell.exe -NoProfile -File D:\developer-preview.ps1 -Action verify -ExpectedManifest HHH
+  powershell.exe -NoProfile -File D:\developer-preview.ps1 -Action install -ExpectedManifest HHH
+
+Stop on nonzero exit. Existing installations are never overwritten. Installation
+uses a fresh staging directory and re-verifies the copied payload before rename.
+No elevation needed. Files live under %LOCALAPPDATA%\Windows76\DeveloperPreview0.
+
+  powershell.exe -NoProfile -File "%LOCALAPPDATA%\Windows76\DeveloperPreview0\developer-preview-smoke.ps1" -Output C:\W76-DP0-smoke-01
+
+Use a fresh, existing-parent scratch path. Keep logs outside the installed tree.
+The Python smoke exercises both architectures, ctypes/provider paths, Unicode
+file I/O and subprocess. Require both exits 0. This is not all-extension support.
+The embedded runtime is a developer sandbox, not a full supported Python distro;
+pip/site are not enabled and no Internet installs are requested.
+
+Desktop checks before and after install: Explorer, original Start menu/taskbar,
+Control Panel, stock Notepad, Calculator, file create/rename/reopen in scratch,
+DWM/Aero status and shell interaction. Record exact guest/snapshot, build/KBs,
+resolution, DPI, graphics driver, DWM and NIC-free profile. VGA QEMU may not have
+Aero: report it as BLOCKED, never change the shell or claim Aero PASS from boot.
+Use an existing separately accepted Aero-enabled disposable graphics guest for
+that gate; preserve the parent and record its divergence from the QEMU profile.
+
+Editor: close all other Notepad++ instances. Launch the private portable EXE:
+
+  start "" /wait "%LOCALAPPDATA%\Windows76\DeveloperPreview0\Apps\Editor\notepad++.exe" -multiInst -nosession -noPlugin
+
+Select GDI (most compatible) in Settings > Preferences > MISC rendering mode,
+close, then reopen. This is an app-local preference, not a global graphics fix.
+Create a UTF-8 file in external scratch, type cafe with an accented e and a second
+line FindMe-DP0. Save, Find the literal marker, close, reopen, confirm exact text
+and UTF-8 bytes with an independent tool. Record clean exits and any clipping.
+Keep all user documents outside the installation, though retirement preserves it.
+No DPI provider is included; this editor is the accepted source-control build.
+
+Deactivation/uninstall is NON-DESTRUCTIVE: close every DP0 process first.
+Invoke the trusted transfer script, not a possibly edited installed script:
+
+  powershell.exe -NoProfile -File D:\developer-preview.ps1 -Action uninstall
+
+It renames the managed directory to DeveloperPreview0-retired-<unique ID>,
+retaining all apps, config, logs and documents for recovery. It does not delete
+files. Manual deletion of a reviewed retired directory is a separate user action.
+Confirm active path absent, stock shell/apps unchanged, no provider installed in
+System32/SysWOW64, and reinstall from the original verified kit into a fresh active
+path. Compare media/immutable app hashes, repeat smoke, retain logs and retired
+paths privately. Do not call snapshot rollback PASS until actually performed.
+
+SOURCE contains pinned Notepad++ upstream source and Windows76 build recipe.
+License/redistribution review remains required for public distribution. Keep
+this private kit and Windows-derived media out of Git. The manifest protects
+identity, not authenticity or safety without an independently trusted pin.

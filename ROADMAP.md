@@ -1,30 +1,29 @@
 # Roadmap
 
-Milestones are provisional research checkpoints, not scheduled releases or commitments to deliver every feature. Reorder based on evidence. Record changes in STATUS.md.
+Priorities revised by maintainer decision on 2026-12-10: deliver coherent, usable integrated checkpoints rather than wait for every research track to close. These are priorities, **not strict dependencies**, dates or feature promises. M0–M4 history and failures remain in [STATUS](STATUS.md) and reports.
 
-| Milestone | Scope | Exit criteria |
+| Priority / checkpoint | Scope | Acceptance evidence |
 |---|---|---|
-| M0 / v0.0.1 | Foundation | Documentation, pinned development environment, isolated Windows 7 SP1 x64 baseline and reproducible first smoke test. |
-| M1 / v0.1.0 | Compatibility baseline | Review VxKex variants and licenses; pin a candidate; compare stock and extended guests using a versioned application/API matrix; document failures. |
-| M2 / v0.2.0 | Win32 extensions | Demonstrate one independently tested missing API or compatibility improvement with ABI and regression coverage, plus rollback. |
-| M3 / v0.3.0 | Modern DPI | Measure stock scaling; audit DPI APIs; demonstrate a documented DPI improvement; investigate per-monitor state and coordinate semantics without claiming full PMv2. |
-| M4 / v0.4.0 | Graphics and hardware | Inventory drivers and graphics APIs; establish hardware compatibility; evaluate third-party graphics work with verified provenance and licenses. |
-| M5 / v0.5.0 | Integration | Repeatable install/uninstall of validated modules; staging tests from pristine baseline; maintainer-approved hardware test. |
-| M6 / v1.0.0 | Research preview | Documented capabilities and limitations, reproducible deployment and recovery, validated target workloads. Not a security-certified daily-driver OS. |
+| **1. M5.0 Developer Preview 0** | Private per-user app-local kit on accepted M2.9 Win7 SP1 AMD64: modern Python + scoped PathCch provider and portable source-built editor; original shell preserved | Pinned kit, repeatable install/deactivation/reinstall, practical Python and GUI smoke. Initial candidate prepared; actual integrated guest NOT RUN. |
+| **2. Integrated VM testing** | Fresh offline LAB and independent STAGING; legacy shell/apps, both architectures, native module paths, Aero separately on validated graphics lineage | Actual Win7 script/app execution, expected negative controls, deterministic inputs, logs, retirement/data preservation and snapshot rollback. Resolve only defects blocking the slice. |
+| **3. Approved ThinkPad physical testing** | T460p first platform, retain NixOS dual boot | Explicit approval, completed verified recovery, reviewed EFI/NVRAM write set and relevant T0–T3 gates; separate installation and installed-OS outcomes. No physical authorization implied. |
+| **4. Reproducible Windows76 image builder** | Local lawful original Windows inputs, selected components, manifest-based reconstruction/rollback; generated media local | Pinned tools/packages, source/license review, repeat builds and clean deployment/uninstall evidence. Not implemented by a transfer kit. |
+| **5. Modern installation/boot compatibility** | Core CSM-free UEFI/early video, firmware, xHCI, NVMe/storage, ACPI, WinPE; explicitly supported profiles | Independent Setup/input/source/target visibility and detached-media installed-OS cold boot/driver/I/O results. No broad hardware claim from a VM or export shim. |
+| **6. Application, DPI and graphics improvements** | App-specific opt-in compatibility, bounded w76dpi, useful rendering improvements driven by real workloads | Correct contracts, ABI/error/legacy regression, visual and behavioral evidence, independent repeat. No full PMv2 or global WARP claim. |
+| **7. Long-term kernel/modern drivers** | Feasibility of newer kernel ABI, WDM/KMDF/UMDF, WDDM, NDIS, memory/power/I/O contracts | Research first; no feasibility or modern-driver support promise. Must not block DP0. |
 
-## Strategic track — Modern Hardware and Installation Compatibility
+## Hardware responsibilities
 
-The long-term objective is a reproducible Windows76 image builder that adapts original, locally supplied Windows 7 media for selected modern hardware profiles. Research covers CSM-free UEFI boot and UefiSeven, USB xHCI and NVMe integration, storage controllers and ACPI, modern WinPE, WIM servicing with wimlib and DISM, and versioned QEMU profiles. The builder should pin inputs and tools, verify hashes, and produce a modification manifest for each output. Proprietary media and generated images stay local. [Research scope and verification criteria](research/installation/README.md)
+- **Core boot/input/storage/installation:** Windows76 engineering responsibility on declared profiles, with firmware and installed OS tested independently.
+- **Device-specific legacy drivers:** normally user-installed OEM/vendor Windows 7 packages. Preserve native installation; no arbitrary bundled driver collection. Investigate only for concrete compatibility/physical-test problems.
+- **Modern kernel/driver compatibility:** separate ambitious long-term track, not satisfied by adding missing exports and not a preview prerequisite.
 
-Track installer and installed-OS compatibility independently. The installer must reach Setup or apply the image with working input and storage. The installed OS must independently cold-boot from the target disk, load its own drivers and pass the stock smoke tests with installer media detached. M0 remains the pristine, offline control. Schedule modified-media experiments after the stock baseline and use separate disposable guests.
+See [architecture](docs/architecture.md), [integration readiness matrix](research/integration/developer-preview-0.md), [first VM handoff](docs/developer-preview-0.md), and [installation research](research/installation/README.md).
 
-## Non-goals for the initial milestones
+## Preserved research milestones
 
-- Replacing NT 6.1 with a different kernel or shipping a repackaged Windows ISO.
-- Supporting every Windows 10/11 application or driver.
-- Disabling signature enforcement, anti-cheat or security protections as routine compatibility fixes.
-- Treating PMv2, modern WDDM or comprehensive security backports as established capabilities.
+M0 foundation and M2.9 serviced baseline have bounded accepted VM evidence. M1 external compatibility-layer evaluation/licensing is incomplete. M2 owned Win32 providers and M3 DPI/application adapters are bounded prototypes, not system-wide features. M4 graphics diagnostics and native driver signature research are closed at their recorded scopes, not physical compatibility acceptance. Their outstanding relevant gates remain visible in the readiness matrix; none is silently merged or marked production-ready.
 
-## Prioritization
+## Non-goals and gates
 
-Prefer a small verified vertical slice over broad untested changes. The first code deliverable should be a baseline probe and its repeatable test, not a patched kernel or global injection mechanism.
+No NT6.1 replacement kernel, Windows redistribution, promise of modern security, all-driver support, automatic global injection, signature-enforcement bypass or unreviewed trust changes. Experimental merges, physical deployment and host/firmware/disk changes retain explicit approval boundaries. Prefer a small useful and reversible integrated guest over broad untested features; independent research can continue in parallel.
