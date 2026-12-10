@@ -1,5 +1,7 @@
 # M4.2-A — read-only physical hardware inventory
 
+Follow-up: [M4.2-B actual T460p package/INF/signature evidence](../../reports/2026-12-10-m4-t460p-driver-admission.md) supersedes the preliminary package ambiguities below. [Current internal-partition dual-boot design](../installation/t460p-dual-boot.md) supersedes the spare-disk proposal for the T460p only. Earlier NOT RUN statements remain the historical M4.2-A scope, not the latest admission state.
+
 Started 2026-12-10 from `ab6bbeafb1d904ebf3f19777f615f125f88b9e20`, branch `m4/hardware-inventory`. M4.1 is complete at its bounded diagnostic scope; this work does not reopen VirtualBox diagnosis. [Reference disposition](../../reports/2026-12-10-m4-presentation-reference.md) · [Installation research](../installation/README.md) · [Lab policy](../../docs/lab-workflow.md)
 
 ## Scope and privacy
