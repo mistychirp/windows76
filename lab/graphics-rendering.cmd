@@ -1,5 +1,6 @@
 @echo off
-setlocal
+setlocal EnableExtensions DisableDelayedExpansion
+set "ERRORLEVEL="
 set "arch=%~1"
 if /i "%arch%"=="x64" goto valid
 if /i "%arch%"=="x86" goto valid
@@ -37,6 +38,6 @@ exit /b 0
 echo Running %~1. With focus in the test window, press V both, T text only, C marker only, N neither, U uncertain.
 "%exe%" "%~1" > "%out%\%~1.txt" 2>&1
 set "result=%ERRORLEVEL%"
-echo %~1 exit=%result%>> "%out%\exits.txt"
+>>"%out%\exits.txt" echo %~1 exit=%result%
 echo %~1 exit=%result%
 exit /b 0

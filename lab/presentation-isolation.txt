@@ -1,0 +1,54 @@
+Windows76 M4.1-B   D3D presentation isolation
+
+Use the existing offline APP-LAB graphics profile. Record the guest and
+snapshot IDs and keep the VM, driver, and display settings as observed.
+The examples use D: for the read-only W76_PRESENT ISO.
+
+  mkdir C:\W76\PresentB
+  cd /d C:\W76\PresentB
+  D:\run.cmd x64 selftest
+  echo Self-test exit=%ERRORLEVEL%
+  D:\run.cmd x64
+
+The self-test must compare equal for all five child exit values (0-4).
+Compare the EXE hash in presentation-x64\profile.txt with D:\SHA256SUMS.
+Each test makes one clear and Present attempt. Leave its window focused
+and unobstructed. Capture the client from outside the fixture after
+presentation, then press V for solid blue (#2255CC), N for no blue, or U
+if uncertain. Do not cover and then uncover the window before observing.
+The fixture deliberately does not render a second frame.
+
+Keep profile.txt, exits.txt, each case transcript, and labeled screenshots.
+Exit values are 0 API/readback (where requested) and visual PASS, 1 API
+failure, 2 setup/usage error, 3 readback or visual failure with API success,
+4 uncertain visual with API success or close without an observation.
+A single case or optional WOW64 repeat can be selected in a fresh directory:
+
+  D:\run.cmd x64 legacy-hardware-direct
+  D:\run.cmd x86
+
+Guest diagnostics (queries only, output in the scratch directory):
+
+  start "" /wait "%SystemRoot%\System32\dxdiag.exe" /whql:off /t "%CD%\dxdiag.txt"
+  wmic path Win32_VideoController get Name,PNPDeviceID,DriverVersion,DriverDate,InstalledDisplayDrivers /format:list > drivers.txt
+  wmic qfe get HotFixID,Description > qfe.txt
+  wevtutil qe System /q:"*[System[Provider[@Name='Display']]]" /rd:true /c:30 /f:text > display-events.txt
+
+Host diagnostics (run on the desktop host, write only to a private scratch
+directory; use the actual APP-LAB UUID or name):
+
+  vm=048c28b5-2877-41a3-99cc-a35abf935a17
+  VBoxManage --version > vbox-version.txt
+  VBoxManage showvminfo "$vm" --machinereadable > app-lab-profile.txt
+  VBoxManage showvminfo "$vm" --log 0 > app-lab-vbox.log
+  uname -srmo > host-kernel.txt
+  lspci -nnk > host-pci.txt
+  glxinfo -B > host-gl.txt
+
+Use existing tools and records. If a tool is unavailable, record that fact.
+The latest VBox.log may be for a different boot; retain its timestamps and
+use the matching rotated log index if necessary. Host GL describes the
+query environment; use the VM log for the backend selected by that run.
+Review logs for private paths or unrelated identifiers before sharing.
+
+Close the fixture, archive the scratch logs, then detach the ISO.
