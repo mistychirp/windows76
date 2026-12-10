@@ -1,6 +1,6 @@
-# Windows76 Update Engine v0.1 / DP1 component model
+# Windows76 Update Engine v0.1.1 / DP1 component model
 
-M5.2-A, 2026-12-10. Experimental **offline, per-user, native AMD64** update candidate for accepted Win7 SP1/M2.9. No GUI/network/service/elevation, driver, registry writes, bootloader or trust-store changes. [Runtime handoff](developer-preview-1.md) · [M5.1 closure](../reports/2026-12-10-m5-dp0-runtime.md)
+M5.2-B.1 CBS correction, 2026-12-11. Experimental **offline, per-user, native AMD64** update candidate for accepted Win7 SP1/M2.9. No GUI/network/service/elevation, driver, registry writes, bootloader or trust-store changes. [Runtime handoff](developer-preview-1.md) · [M5.1 closure](../reports/2026-12-10-m5-dp0-runtime.md)
 
 ## Project architecture
 
@@ -15,11 +15,11 @@ DP0 remains the installed integration control. DP1 adds an optional **w76dpi0.1.
 
 `w76update.exe status`, `adopt DP0-MANIFEST-PIN`, `inspect PACKAGE MANIFEST-PIN`, `install PACKAGE MANIFEST-PIN`, `rollback`, `recover`, `launch --opt-in`, `launch --fallback`.
 
-Native path is derived from the current user's LocalAppData shell folder, not arbitrary `--root`/output arguments. Engine data under `%LOCALAPPDATA%\Windows76\UpdateEngine`; adopted DP0 at sibling `DeveloperPreview0`. No elevation needed. The engine executable can be bootstrapped from verified read-only media or copied to the managed `Windows76\Tools\UpdateEngine-0.1.0` path; it does not self-update.
+Native path is derived from the current user's LocalAppData shell folder, not arbitrary `--root`/output arguments. Engine data under `%LOCALAPPDATA%\Windows76\UpdateEngine`; adopted DP0 at sibling `DeveloperPreview0`. No elevation needed. The engine executable can be bootstrapped from verified read-only media or copied to the managed `Windows76\Tools\UpdateEngine-0.1.1` path; it does not self-update.
 
 `adopt` checks all immutable files referenced by the independently pinned DP0 manifest. v0.1 admits only the current accepted DP0 manifest `2751cedc1b811a79749b38d32d7358526e5c4006cfff5d38e71b762aa12982a4`. Additional user-created editor files/config may exist; they are retained, not included in immutable hashes. Adopt records DP0 version0.0.0; status reports its known Python3.11.9/editor8.8.8 inputs, not live process enumeration. Changing an immutable file blocks adoption/install/rollback rather than silently absorbing it. Do not update the installed DP0 helpers in place with the corrected source helper; use the separately transferred helper for new smoke receipts.
 
-Native mutations/inspect/launch require Win7 build7601, native AMD64 and read-only CBS checks showing the seven accepted M2.9 KB identities in Installed state112. This is a baseline compatibility guard, not a full OS hash/servicing authenticity audit. It may block modified/superseded profiles; do not remove the guard just to run. Host tests use a separate `W76_HOST_TEST` binary with synthetic pins/root and failpoints; that binary is never transferred as Windows engine.
+Native mutations/inspect/launch require Win7 build7601, native AMD64 and read-only direct CBS queries for the seven exact accepted M2.9 primary AMD64 identities in Installed state112 (DWORD type and four-byte size required). The identity table is `src/update-engine/baseline.h`, pinned to the accepted M2.9 servicing/authenticity evidence. No KB-substring enumeration, subpackage acceptance, alternate version or QFE fallback. Every check emits all seven expected identities, numeric open/query errors, value type/size, observed state or unavailable, and per-package PASS/FAIL. Native queries use only KEY_QUERY_VALUE with the 64-bit registry view. This is a baseline compatibility guard, not a full OS hash/servicing authenticity audit. It may block modified/superseded profiles; do not remove the guard just to run. Host tests use a separate `W76_HOST_TEST` binary with synthetic pins/root and failpoints; that binary is never transferred as Windows engine.
 
 ## Versioned `.w76pkg` format
 
@@ -68,7 +68,7 @@ Inactive revision corruption must not block rollback to a valid destination. Dam
 - Npp adapter source `833a009c23832698b998c2719334fd819d375ccf`, upstream8.8.8 `9d87ac96d14d10224d6f8f0c1b3033b1b61cb969`; EXE `e91b387a372572d6ad2b904066471e63dbaee2be880808730346014710f47de9`.
 - Prior real-app evidence:3,411 successful routed calls across three APIs; exact private hash/path and export owners; unsupported contexts fall back. At144 DPI, avoids upstream double-scaling of already adjusted metrics (e.g. scroll26 rather than39). This is a **bounded numerical compatibility correction**, not proven visible improvement, full PMv2, universal app support or rectangle API runtime coverage.
 - New package adds incremental delivery and isolated activation; does not reimplement/reopen DPI research. Validate one real editor workload at the existing recorded144-DPI context and compare trace routing/results. At96 DPI, routing can pass while the numerical double-scaling benefit is unobservable; label benefit demonstration BLOCKED rather than claiming improvement. No broad scale/monitor campaign required.
-- Engine package activation/launch on the actual DP0 profile remains NOT RUN. Smallest unresolved experiment is DP0 adoption → package install → actual adapter trace/editor check → Python/control editor → rollback → reinstall; original profile preserved.
+- The original 0.1.0 engine loaded natively and status passed; adoption/inspection failed the CBS substring bug. Corrected 0.1.1 CBS execution and package activation/launch on the actual DP0 profile remain NOT RUN. Smallest unresolved experiment is DP0 adoption → package install → actual adapter trace/editor check → Python/control editor → rollback → reinstall; original profile preserved.
 
 ## Trust / future secure distribution
 

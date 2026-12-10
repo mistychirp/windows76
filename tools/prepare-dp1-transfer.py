@@ -32,7 +32,8 @@ def main(args):
                  'tools/build-w76dpi-cross-layout.sh','docs/update-engine.md',
                  'lab/graphics-rendering.rc','lab/graphics-rendering.manifest',
                  'lab/w76dpi-cross-test.c','lab/w76dpi-cross-test.cmd','lab/w76dpi-cross-corpus.h',
-                 'lab/w76dpi-cross-aware.manifest','lab/w76dpi-cross-aware.rc'):
+                 'lab/w76dpi-cross-aware.manifest','lab/w76dpi-cross-aware.rc',
+                 'tools/test-update-baseline.cpp','tools/test-update-engine.py'):
         dest=source/name
         dest.parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(repo/name,dest)

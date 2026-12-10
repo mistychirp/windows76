@@ -2,8 +2,8 @@
 setlocal EnableExtensions DisableDelayedExpansion
 set "ERRORLEVEL="
 set "step=%~1"
-set "out=C:\W76-DP1-01"
-set "engine=%LOCALAPPDATA%\Windows76\Tools\UpdateEngine-0.1.0\w76update.exe"
+set "out=C:\W76-DP1-02"
+set "engine=%LOCALAPPDATA%\Windows76\Tools\UpdateEngine-0.1.1\w76update.exe"
 set "package=%~dp0w76dpi-0.1.0-amd64.w76pkg"
 set "pin=a7079e5ad813015eceb9875db86e92b7de475cb288748372efb7136c0e3f94c7"
 set "args="
@@ -31,6 +31,7 @@ if not exist "%engine%" exit /b 2
 if not exist "%out%" (
     mkdir "%out%" || exit /b 2
 )
+if exist "%out%\%step%.exit.txt" exit /b 2
 if exist "%out%\%step%.txt" (
     echo Receipt exists. Preserve it; select a new reviewed run directory for a repeat.
     exit /b 2

@@ -1,8 +1,12 @@
 # Project status
 
-Last updated: 2026-12-10
+Last updated: 2026-12-11
 
 ## Current checkpoint
+
+M5.2-B.1 / CBS recognition correction — continue `0d878ec` on `m5/developer-preview-1`. Supplied runtime archive SHA256 `b386c7522f85f7c867b4c29882e1d3b76ed15648740e900b6779feabe253b07c` verified (7125 bytes/10 entries). Original engine0.1.0 loading/status PASS; adoption/inspection FAIL exit1 due to wrong CBS KB-substring matching, no installation attempted. All1280 observed states112; seven exact primary identities match accepted M2.9. Corrected engine0.1.1 directly queries those seven primary keys read-only with per-package identity/error/type/size/state diagnostics. Guard preserved: no QFE-only or subpackage fallback. Host136 CBS fixture scenarios and existing16 core tests PASS; native repeat build/static scan and original/corrected transfer hashes PASS. Corrected native CBS/adoption/inspection/update installation **NOT RUN**. Original engine/transfer/package/DP0/failure receipts retained. [Failure, correction, pins and commands](reports/2026-12-11-m5-dp1-cbs-correction.md) · [Retry handoff](docs/developer-preview-1.md)
+
+The M5.2-A candidate preparation below is historical; its NOT RUN disposition is superseded only for original0.1.0 loading/status and the recorded failed adoption/inspection, not component installation.
 
 M5.2-A / Developer Preview 1 — branch `m5/developer-preview-1` from reviewed DP0 `3b58895`. Native offline per-user Update Engine0.1 candidate implements verified DP0 adoption, strict pinned directory .w76pkg, exact architecture/M2.9/dependency checks, staged immutable revisions, explicit activation, retained previous pointer, rollback, persistent journal/logs and fail-closed recovery. Optional package reuses exact M3 AMD64 w76dpi/Npp adapter in isolated opt-in workspace; original DP0 editor/config/Python untouched. Host core16 tests, native repeat build/static imports and corrected operation-exit regressions PASS. Actual Windows engine/app update NOT RUN. [Design](docs/update-engine.md) · [Runtime handoff](docs/developer-preview-1.md) · [Evidence/pins](reports/2026-12-10-m5-dp1-update-engine.md)
 
@@ -120,9 +124,9 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-M5.2-A next — maintainer runs the bounded offline DP0→DP1 adoption/inspect/install/explicit opt-in/fallback/control/rollback/reinstall procedure, without reinstalling Windows or retiring DP0. Use fresh private `build/m5/dp1-transfer-b`, manifest SHA256 `b62a3a35281beda842d7cbe204e0f5f4dc16435e1973b52131689fc43d4fc409`; engine SHA256 `df4373f93f14dd50ec4ad1855c117948cad91f5a9045b45225915b0fdc2983ce`, package manifest `a7079e5ad813015eceb9875db86e92b7de475cb288748372efb7136c0e3f94c7`. Preserve failures and collect text receipts via existing cold extraction. Try to collect deferred editor bytes during that run. Actual Windows engine execution NOT RUN. [Exact handoff](docs/developer-preview-1.md)
+M5.2-B.1 next — maintainer retries in the existing offline DP1 guest, preserving installed DP0, `C:\W76-DP1-01` and Tools/UpdateEngine-0.1.0. Use fresh private `build/m5/dp1-transfer-cbs-fix-a`, manifest SHA256 `7715a3bf607b71cb362b4e0475dc8646b95622f941482aba97fd157561880a40`; corrected0.1.1 engine SHA256 `feb58817ce43d2a709f5a2f6d961b8e7325a3e025f8b5aa1f50a5e605d0819d5`; unchanged package manifest `a7079e5ad813015eceb9875db86e92b7de475cb288748372efb7136c0e3f94c7`. Copy engine only to new Tools/UpdateEngine-0.1.1; use fresh02 receipt root. Run before/adopt/inspect separately, require seven exact primary PASS rows/state112 and zero exits before install; stop on error, no servicing/elevation/guard weakening. Corrected native check and update installation NOT RUN. [Exact retry](docs/developer-preview-1.md)
 
-M5.2-A publication scope: owned source, tests, scripts and documentation only; ignored private build/transfer artifacts stay local. Routine topic commit/push authorized; main merge, physical deployment and destructive cleanup still require separate approval. No guest launch, host configuration change, disk access or full-image hashing performed. The commit carrying this entry contains the scoped source changes; final working-tree/publication state is verified at handoff.
+M5.2-B.1 publication scope: owned sources, focused tests, corrected receipt wrapper and documentation only; ignored private builds/transfer/raw receipts stay local. This commit carries the scoped correction; final publication/working-tree state is verified in the handoff. No main merge or physical deployment authorized; no host configuration, guest or disk operation performed. Full-image hashing and disk structural verification NOT RUN (no image opened). Existing independent staging, Aero, snapshot rollback and editor-byte gates remain open.
 
 Keep the original M3.3-C control at `8a182dd`, including the 120 default-awareness setup block and the corrected 192 session. M3.3-D focused guest suite complete; retain exact artifacts and evidence.
 

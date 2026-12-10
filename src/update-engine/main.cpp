@@ -21,6 +21,7 @@
 #include <unistd.h>
 #endif
 #include "sha256.h"
+#include "baseline.h"
 namespace fs=std::filesystem;
 namespace {
 constexpr const char* baseline="win7-sp1-amd64-m2.9";
@@ -109,13 +110,20 @@ void baselineCheck(){
 #ifdef _WIN32
     SYSTEM_INFO si{};GetNativeSystemInfo(&si);OSVERSIONINFOW os{};os.dwOSVersionInfoSize=sizeof os;
     require(GetVersionExW(&os)&&os.dwMajorVersion==6&&os.dwMinorVersion==1&&os.dwBuildNumber==7601&&si.wProcessorArchitecture==PROCESSOR_ARCHITECTURE_AMD64,"requires native Win7 SP1 AMD64");
-    HKEY key=nullptr;require(RegOpenKeyExW(HKEY_LOCAL_MACHINE,L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Component Based Servicing\\Packages",0,KEY_READ|KEY_WOW64_64KEY,&key)==ERROR_SUCCESS,"CBS baseline unavailable");
-    const std::vector<std::wstring> kbs{L"KB3020369",L"KB3125574",L"KB2670838",L"KB4490628",L"KB4474419",L"KB4536952",L"KB4534310"};std::set<std::wstring> installed;
-    for(DWORD index=0;;++index){wchar_t name[512];DWORD n=512;auto rc=RegEnumKeyExW(key,index,name,&n,nullptr,nullptr,nullptr,nullptr);if(rc==ERROR_NO_MORE_ITEMS)break;if(rc!=ERROR_SUCCESS){RegCloseKey(key);throw std::runtime_error("CBS enumeration failure");}
-        for(auto& kb:kbs)if(std::wstring(name).find(kb)!=std::wstring::npos){HKEY child=nullptr;if(RegOpenKeyExW(key,name,0,KEY_QUERY_VALUE,&child)==ERROR_SUCCESS){DWORD state=0,size=sizeof state,type=0;
-            if(RegQueryValueExW(child,L"CurrentState",nullptr,&type,reinterpret_cast<BYTE*>(&state),&size)==ERROR_SUCCESS&&type==REG_DWORD&&state==112) { installed.insert(kb); }
-            RegCloseKey(child);}}}
-    RegCloseKey(key);require(installed.size()==kbs.size(),"M2.9 required CBS package state not Installed");
+    const bool installed = w76::checkCbs([](const char* identity) {
+        const std::string name(identity);
+        const std::wstring path = L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Component Based Servicing\\Packages\\" + std::wstring(name.begin(), name.end());
+        w76::CbsResult result;
+        HKEY key = nullptr;
+        result.openError = static_cast<std::uint32_t>(RegOpenKeyExW(HKEY_LOCAL_MACHINE, path.c_str(), 0, KEY_QUERY_VALUE | KEY_WOW64_64KEY, &key));
+        if (result.openError) return result;
+        DWORD state = 0, type = 0, bytes = sizeof state;
+        result.queryError = static_cast<std::uint32_t>(RegQueryValueExW(key, L"CurrentState", nullptr, &type, reinterpret_cast<BYTE*>(&state), &bytes));
+        RegCloseKey(key);
+        result.type = type; result.bytes = bytes; result.state = state;
+        return result;
+    }, std::cout);
+    require(installed, "M2.9 exact primary CBS package check failed; see per-package diagnostics");
 #endif
 }
 struct Engine {
@@ -152,7 +160,7 @@ struct Engine {
         auto dest=root/"revisions"/trusted;if(fs::exists(dest)){inspect(dest,trusted);log("REUSE verified retained revision");}else fs::rename(stage,dest);
         s.previous=s.current;s.current=trusted;change(s);}
     void rollback(){baselineCheck();auto s=state();require(s.dp0!="none"&&s.current!=s.previous,"no distinct rollback state");verifyDp0(s.dp0);std::swap(s.current,s.previous);change(s);}
-    void status(){auto s=state();checkState(s);std::cout<<"engine=0.1.0\ndp0="<<(s.dp0=="none"?"unadopted":"0.0.0")<<"\ncurrent="<<s.current<<"\nprevious="<<s.previous<<"\n";
+    void status(){auto s=state();checkState(s);std::cout<<"engine=0.1.1\ndp0="<<(s.dp0=="none"?"unadopted":"0.0.0")<<"\ncurrent="<<s.current<<"\nprevious="<<s.previous<<"\n";
         if(s.dp0!="none")std::cout<<"python-x86=3.11.9 python-amd64=3.11.9 editor-control=8.8.8 (adopted immutable inputs)\n";
         if(s.current!="none")std::cout<<"component=w76dpi version=0.1.0 arch=amd64\n";}
     void launch(const std::string& mode){baselineCheck();require(mode=="--opt-in"||mode=="--fallback","explicit --opt-in or --fallback required");auto s=state();require(s.current!="none","optional component inactive; original DP0 remains available");
