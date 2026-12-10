@@ -15,7 +15,15 @@ Use the exact package architecture and en-US offline installer specified where a
 | A04 | Firefox 128.0 ESR AMD64 en-US, beyond the publisher's Windows 7 support boundary | Same local fixture as A03. Distinguish an installer version gate, loader error, main-process crash, content-process failure and passing workload. Record software-rendering settings and child startup independently. | [Publisher OS boundary](https://support.mozilla.org/en-US/kb/firefox-users-windows-7-8-and-81-moving-extended-support) · [Exact version and signed checksums](https://archive.mozilla.org/pub/firefox/releases/128.0esr/) |
 | A05 | GIMP 3.2.4 universal Windows installer, AMD64 payload | Record installer result separately. Open a fixed local PNG, perform a scripted or documented GUI crop, export it into the overlay and reopen it. Verify decoded size and pixel checksum. Record GUI, plugin and child startup failures separately. | [Publisher release](https://www.gimp.org/news/2026/04/19/gimp-3-2-4-released/) · [Exact installer listing](https://download.gimp.org/gimp/v3.2/windows/) · [i486 path-fix claim](https://github.com/i486/VxKex/releases/tag/Version1.2.2.2316) |
 
-App provenance and package hash fields remain pending until procurement. The M0 probe hashes are already in the linked report. Keep hashed fixtures, full command lines or GUI steps, expected outputs, language, application profile/configuration and any launcher flags in a run manifest. **PASS** requires the complete workload and clean shutdown. Record install, launch, workload, restart and removal separately as applicable. A favorable result for one architecture or application release does not transfer to another.
+### App matrix v0.2 supplement
+
+A03–A05 keep their v0.1 workloads and pins. The official Firefox 115.15.0 ESR x86 and AMD64, Firefox 128.0 ESR AMD64, and GIMP 3.2.4 setup artifacts were procured and hashed in M3.4-A. GIMP payload scanning is blocked. T2 remains NOT RUN. [Static evidence and provenance](../../reports/2026-12-10-m3-dpi-app-inventory.md)
+
+| ID | Exact fixture and role | Offline workload and pass criteria |
+|---|---|---|
+| A06 | Notepad++ 8.8.8 AMD64 official portable ZIP, first DPI opt-in candidate | Launch the stock build from isolated portable state, edit and save a fixed UTF-8 file, open Find, compare geometry and exit cleanly. After the same workload passes on an unmodified source build, verify explicit app-local provider routing, an expected fallback, and unchanged output on the opted-in build. Repeat after restoring the original portable package. [Controls and rollback](dpi-app-inventory.md) |
+
+Other app provenance and package hash fields remain pending until procurement. The M0 probe hashes are already in the linked report. Keep hashed fixtures, full command lines or GUI steps, expected outputs, language, application profile/configuration and any launcher flags in a run manifest. **PASS** requires the complete workload and clean shutdown. Record install, launch, workload, restart and removal separately as applicable. A favorable result for one architecture or application release does not transfer to another.
 
 ## API capability probe design v0.1
 
