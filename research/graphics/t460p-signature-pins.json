@@ -1,0 +1,152 @@
+{
+  "wrappers": [
+    "wrappers/r02d940w.exe",
+    "wrappers/r07i624w.exe",
+    "wrappers/r07iu06w.exe",
+    "wrappers/r07ir04w.exe"
+  ],
+  "groups": {
+    "optimus-intel": {
+      "catalog": "optimus-intel/igdlh.cat",
+      "inf": "optimus-intel/igdlh64.inf",
+      "sys": [
+        "optimus-intel/igdkmd64.sys"
+      ]
+    },
+    "optimus-nvidia": {
+      "catalog": "optimus-nvidia/nvlt.cat",
+      "inf": "optimus-nvidia/nvlt.inf",
+      "sys": [
+        "optimus-nvidia/nvlddmkm.sys",
+        "optimus-nvidia/nvpciflt.sys"
+      ]
+    },
+    "standalone-intel": {
+      "catalog": "standalone-intel/igdlh.cat",
+      "inf": "standalone-intel/igdlh64.inf",
+      "sys": [
+        "standalone-intel/igdkmd64.sys"
+      ]
+    },
+    "usb-xhci": {
+      "catalog": "usb-xhci/iusb3xhc.cat",
+      "inf": "usb-xhci/iusb3xhc.inf",
+      "sys": [
+        "usb-xhci/iusb3xhc.sys"
+      ]
+    },
+    "usb-hub": {
+      "catalog": "usb-hub/iusb3hub.cat",
+      "inf": "usb-hub/iusb3hub.inf",
+      "sys": [
+        "usb-hub/iusb3hub.sys"
+      ]
+    },
+    "rst-ahci": {
+      "catalog": "rst-ahci/iaAHCIC.cat",
+      "inf": "rst-ahci/iaAHCIC.inf",
+      "sys": [
+        "rst-ahci/iaStorA.sys",
+        "rst-ahci/iaStorF.sys"
+      ]
+    }
+  },
+  "inputs": {
+    "wrappers/r02d940w.exe": {
+      "source": "r02d940w-download/r02d940w.exe",
+      "sha256": "3b4c1bf614a39f8c5efe36ca449faf60c637547ac8821db940506a26a02acf53"
+    },
+    "wrappers/r07i624w.exe": {
+      "source": "r07i624w-download/r07i624w.exe",
+      "sha256": "3536ec27837af6fdec1961b0c348b9c8006a0a63dbb90d78e57694cb2b02e124"
+    },
+    "wrappers/r07iu06w.exe": {
+      "source": "r07iu06w-download/r07iu06w.exe",
+      "sha256": "aa5248e067af0b45e472057af91d7bbea92a7c34d67bbe75ce9478e25dcd94c5"
+    },
+    "wrappers/r07ir04w.exe": {
+      "source": "r07ir04w-download/r07ir04w.exe",
+      "sha256": "bc345e5d2deb0b60b531e5344d90770789f6d636b7ddd9f62fddfb67d34d1ba7"
+    },
+    "optimus-intel/igdlh.cat": {
+      "source": "r02d940w-extracted/code$GetExtractPath$/Intel/Graphics/igdlh.cat",
+      "sha256": "bd259f10929db78f52b92bb5f1c5e19d181f54a32695511aaca3c4b2fed22a13"
+    },
+    "optimus-intel/igdlh64.inf": {
+      "source": "r02d940w-extracted/code$GetExtractPath$/Intel/Graphics/igdlh64.inf",
+      "sha256": "d1ace275ce6f2fb8cae3dc824e6b089213cd7e0dfb226d0fb84ee0a6428dcbde"
+    },
+    "optimus-intel/igdkmd64.sys": {
+      "source": "r02d940w-extracted/code$GetExtractPath$/Intel/Graphics/igdkmd64.sys",
+      "sha256": "46cbe3a94845a464f97bf0fe17934a08272d1f1fd203b2faabc682d9490ba4bc"
+    },
+    "optimus-nvidia/nvlt.cat": {
+      "source": "r02d940w-extracted/code$GetExtractPath$/nVidia/Display.Driver/nvlt.cat",
+      "sha256": "f4da959a2da78a4514bc6c05fa4737df72c6dc13182f5dd69f8221e16d926780"
+    },
+    "optimus-nvidia/nvlt.inf": {
+      "source": "r02d940w-extracted/code$GetExtractPath$/nVidia/Display.Driver/nvlt.inf",
+      "sha256": "e1114e6affdd6ad04380b90af7b4a5251bedd07b80b471160cda27c8f835d8ea"
+    },
+    "optimus-nvidia/nvlddmkm.sys": {
+      "source": "nvidia-kernel-expanded/nvlddmkm.sys",
+      "sha256": "8883eec14746cdf3363480f9f181e0e4dc5de21379d673dcaa19b006caa62b64"
+    },
+    "optimus-nvidia/nvpciflt.sys": {
+      "source": "nvidia-filter-expanded/nvpciflt.sys",
+      "sha256": "b04009a839ffeffa65a36001524359bc125622c7447a1fe3cbe1d6011457000f"
+    },
+    "standalone-intel/igdlh.cat": {
+      "source": "r07i624w-extracted/app/Graphics/igdlh.cat",
+      "sha256": "b2cdb2e7948ac787ddc1ce38458d873312cabacdfb8c97455ee007e3198e820a"
+    },
+    "standalone-intel/igdlh64.inf": {
+      "source": "r07i624w-extracted/app/Graphics/igdlh64.inf",
+      "sha256": "76a67116f35850b381fa0497fe5cf37b60fdc22b8f39be2043164649d003394a"
+    },
+    "standalone-intel/igdkmd64.sys": {
+      "source": "r07i624w-extracted/app/Graphics/igdkmd64.sys",
+      "sha256": "bfece06f64f70b308ab0d6606dde3dc812c5b41df20c8474a737ddba8716f8a8"
+    },
+    "usb-xhci/iusb3xhc.cat": {
+      "source": "r07iu06w-extracted/code$GetExtractPath$/Drivers/Win7/x64/iusb3xhc.cat",
+      "sha256": "ac94266d27f1a813207c89513b38726566f3300eea54e7ba30f848f99830256f"
+    },
+    "usb-xhci/iusb3xhc.inf": {
+      "source": "r07iu06w-extracted/code$GetExtractPath$/Drivers/Win7/x64/iusb3xhc.inf",
+      "sha256": "d4d07e6854e08e80c4049be5a4b91284b75c2bc412863b53739651f06da079bf"
+    },
+    "usb-xhci/iusb3xhc.sys": {
+      "source": "r07iu06w-extracted/code$GetExtractPath$/Drivers/Win7/x64/iusb3xhc.sys",
+      "sha256": "f9c2220f17f4d47883d525292254bb71d218c9b2ac1adebe3aaf23e3f050d286"
+    },
+    "usb-hub/iusb3hub.cat": {
+      "source": "r07iu06w-extracted/code$GetExtractPath$/Drivers/Win7/x64/iusb3hub.cat",
+      "sha256": "e6b6daa1fb6e23da72ddc6baeb0e526279ace98954843fbdd8e180b9273f9421"
+    },
+    "usb-hub/iusb3hub.inf": {
+      "source": "r07iu06w-extracted/code$GetExtractPath$/Drivers/Win7/x64/iusb3hub.inf",
+      "sha256": "6a120389743a1e4dd25bd92ed7f405b68a0ca8dbfbc59809b5faeb8a6400ea93"
+    },
+    "usb-hub/iusb3hub.sys": {
+      "source": "r07iu06w-extracted/code$GetExtractPath$/Drivers/Win7/x64/iusb3hub.sys",
+      "sha256": "cd3e47d1a7439d545d7171dc7f17374932f389eb6a008c9906b26abbe050e62e"
+    },
+    "rst-ahci/iaAHCIC.cat": {
+      "source": "r07ir04w-extracted/code$GetExtractPath$/x64/iaAHCIC.cat",
+      "sha256": "e9fc74dd6ae2bdb787255249cc2138875b914b20e1fb5c0caa0df8bb4be7d190"
+    },
+    "rst-ahci/iaAHCIC.inf": {
+      "source": "r07ir04w-extracted/code$GetExtractPath$/x64/iaAHCIC.inf",
+      "sha256": "35fa34b13cac03c84b43298779a29cd1ba82853f38cced284144c1c9fab8a4a9"
+    },
+    "rst-ahci/iaStorA.sys": {
+      "source": "r07ir04w-extracted/code$GetExtractPath$/x64/iaStorA.sys",
+      "sha256": "7400fa7cb1fdcc3142d9f56156c41427fb394ca32bc8887d17b1fb2dfc962c34"
+    },
+    "rst-ahci/iaStorF.sys": {
+      "source": "r07ir04w-extracted/code$GetExtractPath$/x64/iaStorF.sys",
+      "sha256": "3e32d2e49a89a238ed2f814a0786e2ab6eb12b2b7dafaa9154e2084eaaa353d2"
+    }
+  }
+}
