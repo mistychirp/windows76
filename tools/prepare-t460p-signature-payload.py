@@ -14,7 +14,14 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def prepare(retained, output):
+def write_plan(path, operations):
+    path.write_text("id\tkind\ttarget\tcatalog\n" + "".join(
+        f"{i:02d}\t{kind}\tpayload/{target}\t{'payload/' + cat if cat != '-' else cat}\n"
+        for i, (kind, target, cat) in operations
+    ), encoding="ascii", newline="\n")
+
+
+def prepare(retained, output, corrected=False):
     pins = json.loads(PINS.read_text())
     inputs = pins["inputs"]
     groups = pins["groups"]
@@ -39,25 +46,30 @@ def prepare(retained, output):
         shutil.copyfile(retained / entry["source"], path)
         if digest(path) != entry["sha256"]:
             raise ValueError(f"Staged input pin mismatch: {path}")
-    shutil.copyfile(REPO / "tools/verify-t460p-signatures.ps1", output / "verify-t460p-signatures.ps1")
-    plan = output / "operations.tsv"
-    plan.write_text("id\tkind\ttarget\tcatalog\n" + "".join(
-        f"{i:02d}\t{kind}\tpayload/{target}\t{'payload/' + cat if cat != '-' else cat}\n"
-        for i, (kind, target, cat) in enumerate(operations, 1)
-    ), encoding="ascii", newline="\n")
+    runner = "verify-t460p-signatures-b2.ps1" if corrected else "verify-t460p-signatures.ps1"
+    shutil.copyfile(REPO / "tools" / runner, output / runner)
+    plans = ["operations.tsv"]
+    write_plan(output / plans[0], enumerate(operations, 1))
+    if corrected:
+        plans.append("target-win7.tsv")
+        # Retain the primary operation IDs to correlate the two receipts.
+        write_plan(output / plans[1], enumerate(operations[10:], 11))
     recorded = {f"payload/{dest}": entry["sha256"] for dest, entry in inputs.items()}
-    for name in ("operations.tsv", "verify-t460p-signatures.ps1"):
+    for name in (*plans, runner):
         recorded[name] = digest(output / name)
     manifest = output / "SHA256SUMS"
     manifest.write_text("".join(f"{sha}  {name}\n" for name, sha in sorted(recorded.items())),
                         encoding="ascii", newline="\n")
     print(f"Manifest SHA-256: {digest(manifest)}")
-    print(f"Staged {len(inputs)} retained payload files, {len(operations)} operations")
+    print(f"Staged {len(inputs)} retained payload files, {len(operations)} primary operations")
+    if corrected:
+        print("Staged 14 separate explicit Windows 7 target-version operations")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("retained", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--corrected", action="store_true", help="stage the M4.2-B.2 runner and two plans")
     args = parser.parse_args()
-    prepare(args.retained, args.output)
+    prepare(args.retained, args.output, args.corrected)

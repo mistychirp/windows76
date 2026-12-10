@@ -1,5 +1,7 @@
 # T460p driver signature verification
 
+The B.1 invocation table below is historical. REFERENCE rejected its combined flags in the first run. Use the [corrected B.2 workflow and two independent policy groups](../../reports/2026-12-10-m4-t460p-signature-corrected.md) for new verification.
+
 The M4.2-B.1 workflow automates the [reviewed signature-only plan](../../reports/2026-12-10-m4-t460p-driver-admission.md#reproducible-windows-verification-proposal--not-run-approval-required). The [input pins](t460p-signature-pins.json) identify both the exact retained source paths and the minimal transfer paths. The two Intel display variants retain separate catalogs and members even where leaf names coincide.
 
 | Operation IDs | Count | SignTool arguments after the executable |
