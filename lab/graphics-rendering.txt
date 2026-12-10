@@ -1,0 +1,40 @@
+Windows76 M4.1-A graphics rendering baseline
+
+Use the existing offline APP-LAB graphics profile where Notepad++ was
+observed. Record guest/snapshot identity, local vs remote session, resolution,
+DPI, virtual adapter and acceleration settings without changing them.
+Attach W76_GRAPHICS read-only. Substitute its drive letter for D:.
+
+  mkdir C:\W76\RenderA
+  cd /d C:\W76\RenderA
+  D:\run.cmd x64
+
+Compare the EXE hash in graphics-x64\profile.txt against D:\SHA256SUMS.
+For each case leave the fixture window unobstructed and focused. The expected
+image is a blue square and dark "W76 graphics: cafe" text with an accented e
+and digits on white. Capture the window before pressing the observation key.
+
+  V  both visible    T  text only    C  colored square only
+  N  neither         U  uncertain    Close  no observation
+
+Keep the per-case .txt logs, exits.txt, profile.txt, and labeled screenshots.
+If a case fails, the runner continues. Case exits are 0 API/readback (where
+available) and visual PASS, 1 graphics API stage failure, 2 fixture/setup
+error, 3 readback or visual failure with API success, and 4 no observation.
+The inventory exit only confirms the probe completed. Read its individual
+feature-level and adapter lines. After the native run, WOW64 is optional in
+the same display profile, or rerun one named case in a fresh directory:
+
+  D:\run.cmd x86
+  D:\run.cmd x64 hwnd-software
+
+If driver model/DDI or Platform Update provenance is missing in profile.txt,
+capture it separately using the existing dxdiag utility and guest servicing
+records. A module or successful HRESULT alone is insufficient to establish
+that the image reached the display. DXGI failures should retain the
+CreateDevice, target, draw/EndDraw, readback and Present or Present1 evidence.
+HWND EndDraw includes implicit presentation. A visible result remains a
+separate observation for that path.
+
+Close the fixture, archive the scratch logs, then detach the ISO. The
+fixture makes no driver or display configuration changes.
