@@ -4,6 +4,8 @@ Last updated: 2026-12-10
 
 ## Current checkpoint
 
+M4.2-A inventory receipt — both maintainer JSON files received and SHA-256 receipts match; T460p 18 PCI/5 USB/1 disk, desktop 41 PCI/10 USB/4 disks, both UEFI. External PCI/USB utilities unavailable but sysfs IDs present. T460p AHCI, exact Intel/NVIDIA OEM subsystem and xHCI IDs recorded; desktop separate chipset/NVMe/USB blockers. Maintainer requires NixOS dual boot and has portable 128 GB M.2 SSD; target topology, partition/EFI layout, CSM/Secure Boot, backup/recovery unverified. No physical deployment approved. [Inventory receipt and exact IDs](reports/2026-12-10-m4-hardware-inventory-received.md).
+
 M4.2-A hardware inventory preparation — read-only, privacy-allowlisted Linux collector and synthetic tests prepared for the preliminary T460p and Ryzen/B450 desktop. Synthetic tests 4/4 PASS; official-source candidate driver matrix and dedicated-spare-disk recovery plan documented. No host inventory collected. Exact IDs, firmware/recovery facts and package INF/signature admission remain BLOCKED/NOT RUN; physical deployment requires separate approval and relevant T0–T3/recovery gates. T460p is the stronger provisional candidate, not validated hardware. [Procedure and matrix](research/graphics/hardware-inventory.md) · [Verification and handoff](reports/2026-12-10-m4-hardware-inventory.md)
 
 M4.1-C reference comparison — same AMD64 fixture hash confirmed in six Windows 11 REFERENCE runs (two per case). Hardware D3D11 Present and Present1 API/visual PASS 4/4; D3D9 API PASS 2/2 but visual FAIL first, PASS second. Reference aggregate API 6/6, visual 5/6. WMIC unavailable; full CIM and matching reference host backend receipt missing. OS/profile differences limit attribution; physical compatibility remains untested. [Reference evidence](reports/2026-12-10-m4-presentation-reference.md).
@@ -84,7 +86,7 @@ The pinned Nix environment, both PE builds and the QEMU/KVM preflight passed. Th
 
 ## Next action
 
-M4.2-A stop point: maintainer runs `python3 -I tools/hardware-inventory.py t460p /tmp/w76-t460p-inventory` on the T460p and the `desktop` equivalent on the desktop, using new output paths, then reviews and supplies sanitized inventory/checksums and firmware/recovery/spare-disk facts. Map exact IDs to official packages and verify INF/provenance/signatures before proposing deployment. No driver installation, partitioning, firmware changes, VM launch or physical execution. M4.1 is complete at bounded scope; no further VirtualBox investigation without new evidence. [Inventory procedure, candidate sources and recovery gates](research/graphics/hardware-inventory.md).
+M4.2-B next: use received exact IDs for read-only official-driver package/INF/provenance admission, T460p first; retain desktop as secondary. Resolve dual-boot disk topology and missing recovery/firmware facts before proposing a revised installation plan. No driver installation, partitioning, firmware changes, VM launch or physical execution. [Inventory receipt and handoff](reports/2026-12-10-m4-hardware-inventory-received.md).
 
 Keep the original M3.3-C control at `8a182dd`, including the 120 default-awareness setup block and the corrected 192 session. M3.3-D focused guest suite complete; retain exact artifacts and evidence.
 
