@@ -1,0 +1,51 @@
+Windows76 M3.4-C   Notepad++ 8.8.8 AMD64 GDI source-build control
+
+Use an offline APP-LAB disposable snapshot. Record its identity, OS build,
+resolution and session DPI. Use the same one-monitor Aero profile and GDI
+renderer for the vendor and source builds. The examples use D: as the
+read-only ISO drive. Use fresh private directories for each arm.
+
+  mkdir C:\W76\NppSource
+  xcopy D:\APP\* C:\W76\NppSource\ /E /I /H
+  copy /b D:\FIXTURE\input.txt C:\W76\NppSource\work.txt
+  cd /d C:\W76\NppSource
+  certutil -hashfile notepad++.exe SHA256
+  certutil -hashfile work.txt SHA256
+  start "" /wait notepad++.exe -multiInst -nosession -noPlugin "%CD%\work.txt"
+  echo Exit=%ERRORLEVEL%
+
+Compare the EXE hash with D:\SHA256SUMS. On the first launch, select
+Settings > Preferences > MISC. > Rendering mode > GDI (most compatible),
+close the app, and rerun that exact start command. Record that both
+original rows are visible. Ctrl+F and find the literal FindMe-144.
+Record the selection and whether the dialog chrome fits.
+
+In the editor, press Ctrl+End and type exactly SOURCE-CONTROL with no
+trailing Enter. Save, exit, then check the saved bytes in Command Prompt.
+
+  fc /b work.txt D:\FIXTURE\expected.txt
+  certutil -hashfile work.txt SHA256
+  start "" /wait notepad++.exe -multiInst -nosession -noPlugin "%CD%\work.txt"
+  echo Exit=%ERRORLEVEL%
+  certutil -hashfile notepad++.exe SHA256
+
+After reopen, confirm all three lines are visible and repeat the Find
+check. Close cleanly. The UTF-8 bytes, CRLFs and no final newline are
+covered by fc /b. Repeat using the pinned vendor portable package in
+C:\W76\NppVendor with the same input and expected output. Keep the
+two config locations separate. Verify vendor EXE SHA-256
+2eb210e12403b121eb5bd02aaf10e5bcd816d82abad13e785e23c7be245843a6.
+
+With the relevant app open and all other Notepad++ instances closed,
+collect actual module paths from a second native PowerShell.
+
+  Get-Process -Name 'notepad++' | ForEach-Object { $_.MainModule.FileName; $_.Modules | Select-Object ModuleName,FileName }
+
+Check that Common Controls resolves to the AMD64 WinSxS assembly and
+record CRT modules actually loaded. Preserve the observed geometry and
+renderer mode in the run log. Separate failure before launch, blank
+editor, wrong fixture bytes, Find failure and exit/reopen failure.
+Default DirectWrite is tracked separately in M4.
+
+For rollback, close the app, set aside the logs, discard the scratch
+directories or revert the disposable APP-LAB snapshot, and detach the ISO.
