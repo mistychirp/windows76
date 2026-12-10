@@ -6,8 +6,18 @@ No restored security support. Never use sensitive accounts or data.
 
 This kit requires a host-recorded manifest SHA256, supplied separately.
 Do not trust a manifest pin obtained only from the same untrusted transfer.
-Use standard-account native PowerShell. No ExecutionPolicy bypass is requested;
-if policy blocks scripts, stop and review rather than weakening policy.
+Use standard-account native PowerShell. Stock Windows 7 Restricted policy blocks
+these unsigned scripts. After independently checking the kit hashes and reviewing
+the scripts, the maintainer may explicitly choose process-scoped RemoteSigned:
+
+  powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -Command "Get-ExecutionPolicy -List"
+
+For each invocation below, add -ExecutionPolicy RemoteSigned before -File if this
+option is chosen. It applies only to that child PowerShell process, not persistent
+CurrentUser/LocalMachine policy. Record the effective policy; Group Policy may
+override it. If still blocked, stop. Do not use Bypass, persist Set-ExecutionPolicy,
+remove downloaded-file zone markings automatically, or change certificate stores.
+RemoteSigned still requires signed remote-marked scripts; no such check is bypassed.
 Replace HHH below with the exact host manifest SHA256; D: is the transfer root.
 
   powershell.exe -NoProfile -File D:\developer-preview.ps1 -Action verify -ExpectedManifest HHH

@@ -4,7 +4,9 @@ This is a **candidate experiment**, not a released integrated image. No guest ha
 
 ## 1. Prepare/reuse the private kit
 
-From the M5 checkout, use the exact inputs in the matrix. The builder makes a directory tree, not a Windows installer ISO or bootable Windows distribution. It will not overwrite output. Run from trusted checkout; never run a build/interpreter inside extracted third-party inputs.
+**Current pre-runtime corrected kit:** `build/m5/dp0-kit-preruntime-fix-a`, manifest SHA256 `2751cedc1b811a79749b38d32d7358526e5c4006cfff5d38e71b762aa12982a4`. Reuse it without rebuilding. Original `dp0-kit-release-a/b` remain preserved historical inputs but contain the superseded CLR cleanup/drive-root bugs. The corrected copy changes only installer/README/manifest; application/provider binaries are unchanged. [Focused correction evidence](../reports/2026-12-10-m5-preruntime-correction.md)
+
+The original assembly commands are retained below for reference. Skip assembly for the first runtime test and use the pinned corrected kit above.
 
 ```bash
 mkdir -p build/m5
@@ -24,7 +26,7 @@ Optional **data transfer disc only**, created locally by maintainer after review
 
 ```bash
 nix develop --offline --no-write-lock-file .#default --command \
-  xorriso -as mkisofs -J -r -V W76_DP0 -o build/m5/dp0-transfer-new.iso build/m5/dp0-kit-new
+  xorriso -as mkisofs -J -r -V W76_DP0 -o build/m5/dp0-transfer-new.iso build/m5/dp0-kit-preruntime-fix-a
 sha256sum build/m5/dp0-transfer-new.iso
 # Read back to a fresh directory with 7z; compare trees/check SHA256SUMS before use.
 ```
@@ -95,6 +97,18 @@ Post-run review requires zero image-check errors and exactly the same protected 
 ## 3. Actual guest workload
 
 In native standard-user CMD/PowerShell, confirm transfer drive/volume, snapshot/child identity and M2.9 build/package state. Use [kit README](../lab/developer-preview.txt) verbatim with the independent manifest pin:
+
+Stock Windows 7 defaults to **Restricted**, so bare `-File` commands can be blocked. After independent hash verification and script review, the maintainer may explicitly choose **process-scoped RemoteSigned** for each invocation, without persistent policy changes:
+
+```bat
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -Command "Get-ExecutionPolicy -List"
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File D:\developer-preview.ps1 -Action verify -ExpectedManifest HHH
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File D:\developer-preview.ps1 -Action install -ExpectedManifest HHH
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "%LOCALAPPDATA%\Windows76\DeveloperPreview0\developer-preview-smoke.ps1" -Output C:\W76-DP0-smoke-01
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File D:\developer-preview.ps1 -Action uninstall
+```
+
+Replace `HHH` with the corrected independently recorded manifest pin; stop on any nonzero exit. The process switch does not persist CurrentUser/LocalMachine policy or override Group Policy. Remote-marked unsigned files can still be blocked by RemoteSigned: report and stop rather than using Bypass, automatically unblocking files, importing trust roots or making persistent `Set-ExecutionPolicy` changes. This is an explicit maintainer-controlled option, not an action performed by the installer. Repeat the same process option for reinstall and second smoke if selected.
 
 1. Record stock desktop/apps and DWM/Aero before installation; run retained x64/WOW64 M0 smoke and legacy controls if available, checking their accepted pins first.
 2. Verify transfer kit; install to `%LOCALAPPDATA%\Windows76\DeveloperPreview0` with the pinned manifest. Stop on any nonzero exit. No elevation/ExecutionPolicy bypass.

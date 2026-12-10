@@ -10,8 +10,15 @@ function Hash([string]$path) {
     try {
         $sha = [Security.Cryptography.SHA256]::Create()
         try { return ([BitConverter]::ToString($sha.ComputeHash($stream))).Replace('-','').ToLowerInvariant() }
-        finally { $sha.Dispose() }
-    } finally { $stream.Dispose() }
+        finally { $sha.Clear() }
+    } finally { $stream.Close() }
+}
+function RelativePath([string]$root, [string]$file) {
+    # Keep exactly one separator, including when root is D:\ or a UNC share root.
+    $prefix = $root.Replace('\','/').TrimEnd('/') + '/'
+    $normalized = $file.Replace('\','/')
+    if (-not $normalized.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)) { throw 'File outside kit root' }
+    return $normalized.Substring($prefix.Length)
 }
 function Verify([string]$root) {
     if ($ExpectedManifest -notmatch '^[a-f0-9]{64}$') { throw 'Supply the independently recorded host manifest SHA256.' }
@@ -32,7 +39,7 @@ function Verify([string]$root) {
     }
     $actual = @{}
     foreach ($file in Walk $root) {
-        $name = $file.FullName.Substring($root.Length + 1).Replace('\','/')
+        $name = RelativePath $root $file.FullName
         if ($name -eq 'SHA256SUMS') { continue }
         if (-not $expected.ContainsKey($name) -or (Hash $file.FullName) -ne $expected[$name]) { throw ('Unlisted/modified file: '+$name) }
         $actual[$name] = $true
