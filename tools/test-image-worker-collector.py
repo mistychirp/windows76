@@ -107,10 +107,21 @@ class CollectorSourceContract(unittest.TestCase):
             if tool == "oscdimg":
                 self.assertEqual(args, ["/?"])
             else:
-                verb = "/?" if command_id.endswith("help") else "/Get-MountedWimInfo"
-                self.assertEqual(args, ["/English", verb,
-                                        f"/LogPath:commands\\{command_id}.dism.log",
-                                        "/ScratchDir:scratch"])
+                owned = [f"/LogPath:commands\\{command_id}.dism.log", "/ScratchDir:scratch"]
+                expected = (["/English", *owned, "/?"] if command_id.endswith("help") else
+                            ["/English", "/Get-MountedWimInfo", *owned])
+                self.assertEqual(args, expected)
+
+    def test_dism_help_question_mark_must_be_last(self) -> None:
+        help_commands = [(id, re.findall(r"'([^']*)'", args))
+                         for id, tool, args, _ in COMMANDS if tool != "oscdimg" and id.endswith("-help")]
+        self.assertEqual([id for id, _ in help_commands], ["native-help", "adk-help"])
+        for id, args in help_commands:
+            with self.subTest(command=id):
+                self.assertEqual(args[-1], "/?")
+                self.assertEqual(args.count("/?"), 1)
+                self.assertIn(f"/LogPath:commands\\{id}.dism.log", args[:-1])
+                self.assertIn("/ScratchDir:scratch", args[:-1])
 
     def test_no_image_servicing_online_inventory_or_shell_execution(self) -> None:
         arguments = " ".join(c[2] for c in COMMANDS)

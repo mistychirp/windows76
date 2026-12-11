@@ -672,9 +672,9 @@ try {
         Add-Type -TypeDefinition $script:ProcessHelper -Language CSharp
     } finally { $env:TEMP = $oldTemp; $env:TMP = $oldTmp }
     # No user-supplied command text. Relative DISM paths resolve in owned output.
-    Invoke-FixedCommand 'native-help' 'nativeDism' @('/English', '/?', '/LogPath:commands\native-help.dism.log', '/ScratchDir:scratch') $native
+    Invoke-FixedCommand 'native-help' 'nativeDism' @('/English', '/LogPath:commands\native-help.dism.log', '/ScratchDir:scratch', '/?') $native
     Invoke-FixedCommand 'native-mounted' 'nativeDism' @('/English', '/Get-MountedWimInfo', '/LogPath:commands\native-mounted.dism.log', '/ScratchDir:scratch') $native
-    Invoke-FixedCommand 'adk-help' 'adkDism' @('/English', '/?', '/LogPath:commands\adk-help.dism.log', '/ScratchDir:scratch') $adkDism
+    Invoke-FixedCommand 'adk-help' 'adkDism' @('/English', '/LogPath:commands\adk-help.dism.log', '/ScratchDir:scratch', '/?') $adkDism
     Invoke-FixedCommand 'adk-mounted' 'adkDism' @('/English', '/Get-MountedWimInfo', '/LogPath:commands\adk-mounted.dism.log', '/ScratchDir:scratch') $adkDism
     Invoke-FixedCommand 'oscdimg-help' 'oscdimg' @('/?') $oscdimg
 } catch {

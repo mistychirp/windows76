@@ -10,6 +10,8 @@ Keep the existing collector, Linux verifier, accepted M6.1 lock and
 unregister or remove GRAPHICS-LAB, REFERENCE or APP-LAB. All commands below are
 maintainer actions, **NOT RUN** in this preparation. No VM was created or booted.
 
+**Current follow-up:** Worker setup is now maintainer-reported complete; do not repeat creation/install. Use [M6.2-A.1 corrected collector identity-b rerun](image-worker-collector-rerun.md). Earlier observations/NOT RUN below describe the original preparation checkpoint.
+
 ## Inspected environment
 
 - VBoxManage7.2.22r175245, API7_2, Windows10_64 guest type. Native installed binary

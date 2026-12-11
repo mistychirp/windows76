@@ -83,8 +83,10 @@ def verify(root,collector_pin):
     if len(commands)!=5:blockers.append('fixed command capture incomplete')
     for c in commands:
         tool_name={'native':'nativeDism','adk':'adkDism','oscdimg':'oscdimg'}[c['id'].split('-')[0]]
-        expected_args=['/?'] if tool_name=='oscdimg' else ['/English','/?' if c['id'].endswith('-help') else '/Get-MountedWimInfo',
-            '/LogPath:commands\\'+c['id']+'.dism.log','/ScratchDir:scratch']
+        expected_args=['/?'] if tool_name=='oscdimg' else (
+            ['/English','/LogPath:commands\\'+c['id']+'.dism.log','/ScratchDir:scratch','/?']
+            if c['id'].endswith('-help') else ['/English','/Get-MountedWimInfo',
+                '/LogPath:commands\\'+c['id']+'.dism.log','/ScratchDir:scratch'])
         b.require(c.get('tool')==tool_name and c.get('executable')==env['tools'][tool_name]['path'] and
                   c.get('arguments')==expected_args and c.get('workingDirectory')=='.','non-allowlisted collector command')
         for stream in ('stdout','stderr'):

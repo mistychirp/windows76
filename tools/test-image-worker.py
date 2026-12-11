@@ -216,8 +216,10 @@ class ReceiptSafety(unittest.TestCase):
         commands=[]
         for id in self.verifier.COMMAND_IDS:
             name={'native':'nativeDism','adk':'adkDism','oscdimg':'oscdimg'}[id.split('-')[0]]
-            args=['/?'] if name=='oscdimg' else ['/English','/?' if id.endswith('-help') else '/Get-MountedWimInfo',
-                  '/LogPath:commands\\'+id+'.dism.log','/ScratchDir:scratch']
+            args=['/?'] if name=='oscdimg' else (
+                ['/English','/LogPath:commands\\'+id+'.dism.log','/ScratchDir:scratch','/?']
+                if id.endswith('-help') else ['/English','/Get-MountedWimInfo',
+                    '/LogPath:commands\\'+id+'.dism.log','/ScratchDir:scratch'])
             c={'id':id,'tool':name,'executable':env['tools'][name]['path'],'arguments':args,'workingDirectory':'.',
                'stdout':'commands/'+id+'.stdout.bin','stderr':'commands/'+id+'.stderr.bin','status':'PASS',
                'exitCode':0,'timedOut':False,'outputLimitExceeded':False,'captureIncomplete':False,'exitInterpretation':'ZERO_EXIT'}
@@ -253,7 +255,7 @@ class ReceiptSafety(unittest.TestCase):
         root,receipt=self.bundle();receipt['commands'][0]['arguments']=['/Add-Package']
         (root/'receipt.json').write_bytes(v.b.canonical(receipt))
         with self.assertRaises(ValueError):self.verifier.verify(root,self.collector_pin)
-        receipt['commands'][0]['arguments']=['/English','/?','/LogPath:commands\\native-help.dism.log','/ScratchDir:scratch']
+        receipt['commands'][0]['arguments']=['/English','/LogPath:commands\\native-help.dism.log','/ScratchDir:scratch','/?']
         env=json.loads((root/'environment.json').read_bytes());env['operatingSystem']['build']=26100
         (root/'environment.json').write_bytes(v.b.canonical(env));receipt['environment']['sha256']=v.b.sha((root/'environment.json').read_bytes());self.seal(root,receipt)
         with self.assertRaises(ValueError):self.verifier.verify(root,self.collector_pin)
@@ -265,6 +267,27 @@ class ReceiptSafety(unittest.TestCase):
         with self.assertRaises(ValueError):self.verifier.verify(root,self.collector_pin)
         receipt['fileInventoryComplete']=True;(root/'receipt.json').write_bytes(v.b.canonical(receipt));(root/'extra').write_bytes(b'extra')
         with self.assertRaises(ValueError):self.verifier.verify(root,self.collector_pin)
+
+    def test_dism_help_order_and_zero_exit_remain_strict(self):
+        root,receipt=self.bundle()
+        for index in (0,2):
+            command=receipt['commands'][index];correct=list(command['arguments'])
+            self.assertEqual(correct[-1],'/?')
+            command['arguments']=[correct[0],correct[-1],*correct[1:-1]]
+            self.seal(root,receipt)
+            with self.assertRaisesRegex(ValueError,'non-allowlisted collector command'):
+                self.verifier.verify(root,self.collector_pin)
+            command['arguments']=correct
+            command['exitCode']=87
+            self.seal(root,receipt)
+            with self.assertRaisesRegex(ValueError,'unexpected command PASS nonzero'):
+                self.verifier.verify(root,self.collector_pin)
+            command['status']='BLOCKED';receipt['status']='BLOCKED'
+            self.seal(root,receipt)
+            self.assertEqual(self.verifier.verify(root,self.collector_pin)['collector_observed_readiness'],'BLOCKED')
+            command.update(status='PASS',exitCode=0);receipt['status']='PASS'
+        self.seal(root,receipt)
+        self.assertEqual(self.verifier.verify(root,self.collector_pin)['collector_observed_readiness'],'PASS')
 
     def test_nonzero_help_needs_recognizable_output(self):
         root,receipt=self.bundle();cmd=receipt['commands'][-1];cmd.update(exitCode=2,exitInterpretation='NONZERO_HELP_OBSERVED')

@@ -1,15 +1,15 @@
 # Roadmap
 
-## Current checkpoint: M6.2-A servicing worker preparation
+## Current checkpoint: M6.2-A.1 collector help-order correction
 
-M6.1 accepted read-only inspect/plan remains unchanged. **M6.2-A owned worker preparation implemented:** dedicated Desktop Windows10 launcher, read-only identity collector, offline receipt export/verification and fixed first scratch-servicing contract/procedure. Host/synthetic checks PASS; native PowerShell parsing SKIPPED, actual worker/Windows/ADK/servicing NOT RUN. Local Windows10 media identified, ADK layout and actual installed tool/security identities still missing. [Setup/next commands](docs/image-worker-setup.md) · [Procedure](docs/image-worker-servicing.md) · [Evidence](reports/2026-12-11-m6-worker-preparation.md)
+Worker Windows10/ADK installation and old native parse/first collection are now **maintainer-reported**. Identity-a BLOCKED on DISM help87;/? moved last in both native/ADK help arrays and matching verifier/fixtures. **63 host/static tests PASS,1 optional local parser SKIPPED.** Corrected identity-b and scratch servicing NOT RUN. [Rerun/export/isolation commands](docs/image-worker-collector-rerun.md) · [Evidence](reports/2026-12-11-m6-collector-help-fix.md). Preserve old failure; no reinstall/recreation or validation weakening. Existing NIC isolation observed but clipboard/dragdrop/broad share restoration still required.
 
 **Desktop selection:** existing VirtualBox7.2.22, dedicated **Windows76-WORKER**,100GiB dynamic VDI on existing external VM storage; [exact minimal commands](docs/image-worker-virtualbox.md). No existing VM/host changes. Collector/validation/servicing infrastructure unchanged; QEMU workflow is not selected for this worker.
 
 ## Immediate sequence
 
 1. **M6.1 COMPLETE at read-only scope:** inspect/plan, pinned locks, strict validation, synthetic tests and actual repeat evidence; no execution subcommand.
-2. **M6.2-A preparation complete; maintainer actions next:** provision independent Windows10 AMD64 worker, obtain reviewed lawful ADK2004 tools/updates/security disposition, collect/export/independently review actual environment pins. No Windows11 fallback or automatic guest execution.
+2. **M6.2-A.1 next:** transfer corrected collector only, run fresh identity-b and export; independently verify actual receipts, restore/check isolation after temporary setup NAT/shares, review security/use and environment pins. Operational setup reported; do not reinstall or recreate.
 3. Separately authorize **M6.2-B** scratch native-DISM experiment: exact seven-package offline servicing/finalization; preserve pending/supersedence/failures, smallest independent-disk finalization test only if needed.
 4. Add machine seed/ACL/common entry and explicit current-user completion preserving updater contracts; reconstruct first private UDF installation ISO and verify full readback/source identity (not M6.2-A).
 5. Independent new-disk installation, detached-media boot, actual OS/app/enrollment/rollback controls; later reproducibility/appropriate Aero/physical gates.
