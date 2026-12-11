@@ -4,6 +4,50 @@ Last updated: 2026-12-11
 
 ## Current checkpoint
 
+**M6.2-B.1 corrected for fresh run-002; M6.2-A remains accepted.** Run-001 archive
+`a623c4d2e4d1e741c78053754011a640f627233dbb433c2fc5d926d1324bca7c`
+safely extracted and existing response validator PASS as genuine FAIL receipt.
+Native C# compilation and two DISM mount inventories succeeded/exit0; both raw
+outputs show no mounted images. Read-MountInventory's `$matches` collection was
+clobbered by automatic `$Matches` during empty-case -match, then .Groups failed
+under StrictMode. Preflight/failure diagnostic rows FAIL preserve native exit0;
+source-after hash PASS; **all source-copy/export/mount/Add-Package operations
+NOT RUN, no WIM mutation**. Native original PS5.1 parse PASS is maintainer-reported;
+helper/native inventory success corroborated by exported captures. Final/current
+Worker profiles identical, isolated poweroff/no shares; guest shutdown PASS.
+[Full native evidence/correction](reports/2026-12-11-m6-runner-correction.md).
+
+Narrow correction uses mountMatches/cabMatches, safe regex boolean tests,
+fail-closed malformed inventories and explicit array/count semantics. New owned
+PowerShell test loads only actual function ASTs,17 executable cases incl legacy
+collision/empty/single/multiple/malformed/type checks and automatic-variable audit.
+Host runtime unavailable: **102PASS/3SKIPPED** host/source/synthetic checks;
+**executable PowerShell regressions/corrected native parse/run-002 servicing NOT
+RUN**. No source assertion represented as native execution.
+
+Fresh private `build/m6/scratch-preparation-b/scratch-inputs.iso`, all19 files fully
+read back PASS; original ISO/seven MSUs/metadata unchanged; preparation-a disc
+independently rehashed unchanged. Disc3893364736bytes SHA256
+`3a3b3675c9b0a2728f2eeba47d387c0d55bcef098155482801659041ba5961a7`;
+manifest `580a8b8adadef304b14f09ec128d7ec0ccd939c5e40c08ab2521069738caca91`;
+runner `b662254b26d3bce8aa378c5d589d1ba677c17d386c2a61713634e8c383eb558c`.
+No agent VM start/settings/guest command or accepted lab VM access.
+
+**Next:** use [hash-pinned current handoff](docs/image-worker-scratch-run.md):
+maintainer native parser +17 executable data-only regressions must pass, then
+explicit scratch invocation **C:\W76Scratch\run-002 only**. Preserve run-001 and
+all original evidence/media. Export after servicing ends through sole fresh
+transient mapping: add --transient, verify live profiles/forbidden symlink policy
+and actual automount=false/create_symlinks=false host log, **no live modify**
+(the actual machine-write-lock attempt failed). Unknown restriction means export
+BLOCKED, not weaker policy. Normal shutdown/final no-share verification remains.
+No collector repeat/reinstall, application/driver/kernel work, installation ISO,
+automatic finalization or main merge. Full security remediation remains NOT
+ESTABLISHED under accepted bounded-use conditions. Current change set is owned
+runner/test/preparation/doc files only; raw inputs/media stay ignored/private.
+
+### Previous M6.2-B preparation checkpoint (historical; corrected above)
+
 **M6.2-A PASS for bounded offline legacy research; M6.2-B real-input preparation complete at host/static scope.**
 Recovery-d guest poweroff request/direct RUNNING→POWERING_OFF→OFF, full isolated
 before/after profiles and byte-identical current read-only Worker profile PASS.

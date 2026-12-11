@@ -1,5 +1,7 @@
 # M6.2-B real-input scratch-servicing preparation
 
+**Historical preparation-a checkpoint:** [actual run-001 failure and corrected media-b](2026-12-11-m6-runner-correction.md) now supersede readiness/NOT RUN observations below. Original media/evidence remain preserved.
+
 2026-12-11, topic `m6/image-builder`, starting `744e893`.
 Conditional preparation became authorized after [recovery-d technical acceptance
 and explicit bounded-use disposition](2026-12-11-m6-worker-final-acceptance.md).

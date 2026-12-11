@@ -1,9 +1,9 @@
 #!/usr/bin/env -S python3 -I
-"""M6.2-B SOURCE-CONTRACT and synthetic receipt checks; NEVER run the runner.
+"""Source/synthetic checks plus optional executable mount-parser regressions.
 
-These tests are T0 only: no PowerShell function execution, DISM, MSU extraction,
-WIM modification, Windows/VM execution, or runtime acceptance. The optional
-PowerShell test invokes Parser.ParseFile only and is skipped without a parser.
+Never execute the runner body, DISM, MSU extraction or WIM mutation. Source and
+synthetic receipt tests are T0 only. Optional PowerShell parsing/function tests
+are skipped without a runtime; host results are not native Windows 5.1 evidence.
 """
 from __future__ import annotations
 
@@ -141,7 +141,7 @@ class RunnerSourceContract(unittest.TestCase):
         self.assertIn('$pkg = $script:Request.packages[$i]', SOURCE)
         self.assertIn("@('-F:*.cab', $msu, $extract) -Expand", SOURCE)
         self.assertIn('$hash -ceq $pkg.cab_sha256', SOURCE)
-        self.assertIn('$matches.Count -eq 1', SOURCE)
+        self.assertIn('$cabMatches.Count -eq 1', SOURCE)
         self.assertIn("-notmatch '(?i)WSUSSCAN'", SOURCE)
         self.assertIn("('/PackageName:' + $pkg.primary_identity)", SOURCE)
 
@@ -223,6 +223,26 @@ class RunnerSourceContract(unittest.TestCase):
         self.assertNotIn("Add-Artifact 'candidate.wim'", SOURCE)
         self.assertNotIn('$script:Response.runtime_acceptance =', SOURCE)
         self.assertNotIn("$script:Response.outcome = 'FINALIZATION REQUIRED'", SOURCE)
+
+    def test_mount_parser_avoids_automatic_matches_and_fails_closed(self):
+        parser = region('function Read-MountInventory', 'function Read-PackageInventory')
+        self.assertIn('$mountMatches = [regex]::Matches', parser)
+        self.assertIn('[regex]::IsMatch', parser)
+        self.assertIn('return ,$paths', parser)
+        self.assertIn('$mountLabels.Count -eq $mountMatches.Count', parser)
+        self.assertIn('Conflicting mounted-image inventory', parser)
+        self.assertNotRegex(SOURCE, re.compile(r'\$matches\s*(?:\+?=)', re.I))
+
+    @unittest.skipUnless(shutil.which('powershell') or shutil.which('pwsh'),
+                         'PowerShell runtime unavailable; executable mount-parser regressions NOT RUN')
+    def test_executable_mount_inventory_regressions(self):
+        executable = shutil.which('powershell') or shutil.which('pwsh')
+        result = subprocess.run([executable, '-NoLogo', '-NoProfile', '-NonInteractive', '-File',
+                                 str(ROOT / 'tools/test-image-worker-mount-inventory.ps1'),
+                                 '-RunnerPath', str(SCRIPT)], cwd=ROOT, capture_output=True, timeout=60, check=False)
+        output = result.stdout.decode(errors='replace') + result.stderr.decode(errors='replace')
+        self.assertEqual(result.returncode, 0, output)
+        self.assertIn('PASS 17 executable mount-parser/audit cases', output)
 
     @unittest.skipUnless(shutil.which('powershell') or shutil.which('pwsh'),
                          'PowerShell parser unavailable; native Windows execution NOT RUN')

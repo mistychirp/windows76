@@ -1,13 +1,14 @@
 # Roadmap
 
-## Current checkpoint: M6.2-A accepted; M6.2-B preparation
+## Current checkpoint: M6.2-B.1 correction; run-002 ready for maintainer
 
-Recovery-d lifecycle/isolation PASS; explicit bounded offline legacy-research risk
-acceptance received. Identity-c remains verified environment; no unnecessary
-collector repeat/reinstall. Full OS/ADK security coverage NOT ESTABLISHED, not
-security clearance. Real source WIM/seven-package media and reviewed native runner
-prepared; all18 disc files read back PASS,101 tests PASS/2 optional parser SKIPPED;
-**guest servicing/runtime acceptance NOT RUN**. [Acceptance](reports/2026-12-11-m6-worker-final-acceptance.md) · [Scratch handoff](docs/image-worker-scratch-run.md).
+Run-001 native preflight inventory failed only in the owned PowerShell parser,
+before any WIM mutation. Matches collision fixed; raw zero mounts, normal shutdown
+and restored isolation verified. M6.2-A remains accepted, no collector repeat.
+Corrected media-b all19 files read back PASS,102 host tests PASS/3 runtime/parser
+checks SKIPPED;17 executable PowerShell cases await native execution before
+fresh run-002. Corrected guest servicing/finalization/runtime NOT RUN. No security
+clearance/full-remediation claim. [Actual evidence](reports/2026-12-11-m6-runner-correction.md) · [Minimal rerun/export handoff](docs/image-worker-scratch-run.md).
 
 **Desktop selection:** existing VirtualBox7.2.22, dedicated **Windows76-WORKER**,100GiB dynamic VDI on existing external VM storage; [exact minimal commands](docs/image-worker-virtualbox.md). No existing VM/host changes. Collector/validation infrastructure reused; the separate fixed servicing runner adds no M6.1 execution mode. QEMU workflow is not selected for this worker.
 
@@ -15,7 +16,7 @@ prepared; all18 disc files read back PASS,101 tests PASS/2 optional parser SKIPP
 
 1. **M6.1 COMPLETE at read-only scope:** inspect/plan, pinned locks, strict validation, synthetic tests and actual repeat evidence; no execution subcommand.
 2. **M6.2-A COMPLETE at bounded offline legacy-research scope:** recovery-d technical gates and explicit risk decision PASS. Preserve a/b/c failed evidence; no remediation/security-clearance claim.
-3. **M6.2-B preparation COMPLETE at host/static scope; actual run maintainer-controlled only:** exact seven-package offline servicing/finalization; preserve pending/supersedence/failures, smallest independent-disk finalization test only if needed.
+3. **M6.2-B.1 correction/media-b COMPLETE at host/static scope; run-002 maintainer-controlled only:** exact seven-package offline servicing/finalization; preserve pending/supersedence/failures, smallest independent-disk finalization test only if needed.
 4. Add machine seed/ACL/common entry and explicit current-user completion preserving updater contracts; reconstruct first private UDF installation ISO and verify full readback/source identity (not M6.2-A).
 5. Independent new-disk installation, detached-media boot, actual OS/app/enrollment/rollback controls; later reproducibility/appropriate Aero/physical gates.
 

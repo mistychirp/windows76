@@ -66,6 +66,8 @@ def prepare(lock_path, map_path, environment, output):
                  b.file_hash(ROOT / 'tools/run-image-worker.ps1'))
     copy_checked(ROOT / 'tools/collect-image-worker.ps1', media / 'collect-image-worker.ps1',
                  b.file_hash(ROOT / 'tools/collect-image-worker.ps1'))
+    copy_checked(ROOT / 'tools/test-image-worker-mount-inventory.ps1', media / 'test-image-worker-mount-inventory.ps1',
+                 b.file_hash(ROOT / 'tools/test-image-worker-mount-inventory.ps1'))
     files = [{'path': p.relative_to(media).as_posix(), **b.file_hash(p)}
              for p in sorted(media.rglob('*')) if p.is_file()]
     b.write_json(media / 'input-manifest.json', {'schema': 'w76-scratch-inputs/1', 'files': files})

@@ -605,12 +605,24 @@ function Assert-Worker {
     Assert-NoWorkerPending
 }
 function Read-MountInventory([string] $Text) {
-    $matches = [regex]::Matches($Text, '(?im)^\s*Mount Dir(?:ectory)?\s*:\s*(.+?)\s*$')
-    if ($matches.Count -eq 0) {
-        Require ($Text -match '(?im)^\s*No mounted images found\.\s*$') 'Unrecognized mounted-image inventory.'
+    # -match/-notmatch write the case-insensitive automatic $Matches variable.
+    # Keep MatchCollections separate; never let an empty result imply clean state.
+    $mountMatches = [regex]::Matches($Text, '(?im)^[ \t]*Mount Dir(?:ectory)?[ \t]*:[ \t]*([^\r\n]+?)[ \t]*\r?$')
+    $mountLabels = [regex]::Matches($Text, '(?im)^[ \t]*Mount Dir(?:ectory)?\b')
+    Require ($mountLabels.Count -eq $mountMatches.Count) 'Malformed mounted-image inventory.'
+    $emptyInventory = [regex]::IsMatch($Text, '(?im)^[ \t]*No mounted images found\.[ \t]*\r?$')
+    if ($mountMatches.Count -eq 0) {
+        Require $emptyInventory 'Unrecognized mounted-image inventory.'
+    } else {
+        Require (-not $emptyInventory) 'Conflicting mounted-image inventory.'
     }
-    $paths = @($matches | ForEach-Object { $_.Groups[1].Value.Trim() })
-    $script:Response.mounted_images_remaining = [int]$matches.Count
+    $paths = @($mountMatches | ForEach-Object { $_.Groups[1].Value.Trim() })
+    $seen = @{}
+    foreach ($path in $paths) {
+        Require ([regex]::IsMatch($path, '^[A-Za-z]:\\') -and -not $seen.ContainsKey($path)) 'Malformed/duplicate mount path.'
+        $seen[$path] = $true
+    }
+    $script:Response.mounted_images_remaining = [int]$mountMatches.Count
     return ,$paths
 }
 function Read-PackageInventory([string] $Text) {
@@ -871,22 +883,22 @@ try {
         $null = Invoke-Native ('cab-' + $kb) @('-F:*.cab', $msu, $extract) -Expand
         $files = @(Get-TreeFiles $extract)
         Require ($files.Count -gt 0 -and $files.Count -le 64) 'Unexpected expanded CAB count.'
-        $matches = @(); $selection = @()
+        $cabMatches = @(); $selection = @()
         foreach ($file in $files) {
             Assert-OwnedFile $file
             Require ([IO.Path]::GetExtension($file) -ieq '.cab') 'Unexpected expanded non-CAB member.'
             $hash = Get-Sha256 $file
             $selection += [pscustomobject]@{ original_name = [IO.Path]::GetFileName($file); sha256 = $hash; bytes = [long](Get-Item -LiteralPath $file).Length }
-            if ($hash -ceq $pkg.cab_sha256) { $matches += $file }
+            if ($hash -ceq $pkg.cab_sha256) { $cabMatches += $file }
         }
-        Require ($matches.Count -eq 1 -and [IO.Path]::GetFileName($matches[0]) -notmatch '(?i)WSUSSCAN') 'Missing/ambiguous servicing CAB selection.'
+        Require ($cabMatches.Count -eq 1 -and [IO.Path]::GetFileName($cabMatches[0]) -notmatch '(?i)WSUSSCAN') 'Missing/ambiguous servicing CAB selection.'
         $cab = Join-Path $cabRoot 'servicing.cab'
-        [IO.File]::Copy($matches[0], $cab, $false)
+        [IO.File]::Copy($cabMatches[0], $cab, $false)
         Assert-OwnedFile $cab
         Require ((Get-Sha256 $cab) -ceq $pkg.cab_sha256) 'Selected CAB copy mismatch.'
         $relative = 'logs/cab-' + $kb + '.selection.json'
         Write-NewJson $relative ([ordered]@{ msu_sha256 = $pkg.msu_sha256; accepted_cab_sha256 = $pkg.cab_sha256;
-            selected_original = [IO.Path]::GetFileName($matches[0]); members = $selection })
+            selected_original = [IO.Path]::GetFileName($cabMatches[0]); members = $selection })
         $script:Current.log_refs += (Add-Artifact $relative)
         $beforeResult = Invoke-Native ('before-' + $kb) @(('/Image:' + $script:Mount), '/Get-Packages', '/Format:List')
         $before = Read-PackageInventory $beforeResult.text
