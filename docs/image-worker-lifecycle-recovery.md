@@ -6,6 +6,8 @@ VBox.log shows GUI poweroff from a paused VM, not normal guest shutdown. Current
 NIC/clipboard/share isolation is good; this does not erase the shutdown failure.
 Keep identity-a, identity-b, archives and original VBox.log unchanged.
 
+**Identity-c follow-up:** collection now verifies, but its supplied log again shows paused GUI poweroff and clipboard/dragdrop remain bidirectional. Use [the smaller current correction/security decision](image-worker-recovery-c-review.md), not another automatic identity-c rerun. [Current evidence](../reports/2026-12-11-m6-worker-recovery-review.md). Earlier instructions below remain historical; preserve c output.
+
 ## Minimal maintainer recovery — one boot, no reinstall
 
 Agent executes none of these commands. Only Windows76-WORKER is involved.

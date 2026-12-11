@@ -1,15 +1,15 @@
 # Roadmap
 
-## Current checkpoint: M6.2-A identity verified, lifecycle acceptance BLOCKED
+## Current checkpoint: identity-c PASS; M6.2-A lifecycle/isolation/use gates BLOCKED
 
-Actual identity-a/b receipts reviewed: original failure preserved; corrected collection PASS, same verified environment SHA256 `5af01345503dd149bbc5e91eeb65178b495b7279461bb9c50ecf1ae909da472a`, Windows10 Pro19045.6456. Current isolation PASS, but supplied VBox.log proves paused GUI poweroff, not normal shutdown. **Do not declare Worker acceptance or M6.2-B ready.** [Evidence](reports/2026-12-11-m6-worker-acceptance.md) · [One-boot recovery](docs/image-worker-lifecycle-recovery.md).64 host/static tests PASS,1 optional local parser SKIPPED; no guest execution/source WIM operation by agent.
+Fresh identity-c verifies, environment unchanged from identity-b. New recovery log again records paused GUI poweroff; current clipboard/dragdrop bidirectional, NICs none/no shares. Security remediation/current OS+ADK coverage NOT ESTABLISHED; explicit bounded legacy-research risk decision pending. **Do not mark M6.2-A complete or prepare M6.2-B yet.**64 host/static tests PASS,1 optional parser SKIPPED; tooling unchanged. [Evidence/gate matrix](reports/2026-12-11-m6-worker-recovery-review.md) · [Smallest correction and decision](docs/image-worker-recovery-c-review.md).
 
 **Desktop selection:** existing VirtualBox7.2.22, dedicated **Windows76-WORKER**,100GiB dynamic VDI on existing external VM storage; [exact minimal commands](docs/image-worker-virtualbox.md). No existing VM/host changes. Collector/validation/servicing infrastructure unchanged; QEMU workflow is not selected for this worker.
 
 ## Immediate sequence
 
 1. **M6.1 COMPLETE at read-only scope:** inspect/plan, pinned locks, strict validation, synthetic tests and actual repeat evidence; no execution subcommand.
-2. **M6.2-A next:** one normal boot/recollection identity-c/shutdown after forced-poweroff evidence, fresh lifecycle/isolation review and explicit security/use disposition. Preserve identity-a/b. No reinstall/recreate or new design; real environment pin already known historically.
+2. **M6.2-A next:** disable Worker clipboard/dragdrop without re-enabling for text transfer; one true guest-initiated shutdown/raw log/profile, explicit isolated legacy-research security/use decision. No reinstall/recreate or automatic collector repetition. Preserve a/b/c and failed lifecycle evidence.
 3. Separately authorize **M6.2-B** scratch native-DISM experiment: exact seven-package offline servicing/finalization; preserve pending/supersedence/failures, smallest independent-disk finalization test only if needed.
 4. Add machine seed/ACL/common entry and explicit current-user completion preserving updater contracts; reconstruct first private UDF installation ISO and verify full readback/source identity (not M6.2-A).
 5. Independent new-disk installation, detached-media boot, actual OS/app/enrollment/rollback controls; later reproducibility/appropriate Aero/physical gates.
