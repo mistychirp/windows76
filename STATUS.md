@@ -1,8 +1,40 @@
 # Project status
 
-Last updated: 2026-12-11
+Last updated: 2026-12-12
 
 ## Current checkpoint
+
+**M6.2-B.2 focused correction; native verification and baseline pending BLOCKED.**
+Run-002 actual export4→1/mount/CAB extraction PASS; first Get-Packages failed
+0xC1510114/RPC0x800706BA, Needs Remount; **no Add-Package**. Both archives hash
+verified and failed response independently validates. Separate manual diagnostics
+show remount/query0, wimserv4484, mount Ok and15 original packages (10 Install
+Pending+5 Installed). Original before/after source WIM hashes unchanged.
+**Worker currently RUNNING/isolated with restored run-002 mount, maintainer
+observation; no agent VM/guest command or lifecycle change. Do not stop/restart,
+unmount/discard/commit, kill services or rerun full runner.** M6.2-A stays accepted.
+
+Per-command kill-on-job-close demonstrably kills successful descendants by Win32
+contract; native failure/recovery strongly corroborates WIM helper loss. Narrow
+fix releases only complete exit0 DISM helper jobs from kill-on-close after bounded
+capture; failure/timeout/overflow/incomplete/nonzero retains owned-job termination;
+no breakaway/global kills/remount workaround. Added Windows-only executable
+parent/child lifetime regression5 cases; **NOT RUN here** (no runtime). Focused
+runner suite **30PASS/3SKIPPED** source/synthetic checks, corrected native compile/
+execution NOT RUN. Baseline Pending guard **unchanged**, no whitelist/CBS edits.
+
+**Next:** preserve current mount/run-001/run-002/both ISOs/archives; maintainer
+may verify small corrected scripts with data-only lifetime test, then two
+read-only captured package queries on existing restored mount. No multi-GB media
+rebuilt. Pending sequence safety vs independent baseline boot/capture remains
+unestablished; smallest separately approved fresh-copy **KB3020369-only** experiment
+proposed, no seven-package continuation or finalization until actual evidence.
+[Exact10 identities, evidence, test limits and maintainer commands](reports/2026-12-12-m6-dism-lifetime-pending.md).
+Only runner/targeted tests/this status/focused report changed; raw evidence private.
+Pending approval: native correction verification and separate baseline-policy
+experiment. No main merge or automatic guest execution.
+
+### Previous B.1 checkpoint (historical; current blocker above)
 
 **M6.2-B.1 corrected for fresh run-002; M6.2-A remains accepted.** Run-001 archive
 `a623c4d2e4d1e741c78053754011a640f627233dbb433c2fc5d926d1324bca7c`

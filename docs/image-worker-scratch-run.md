@@ -1,5 +1,10 @@
 # M6.2-B: first real scratch WIM run — maintainer only
 
+**B.2 checkpoint: STOP before the earlier full-run instructions below.** Worker
+is currently running with restored run-002 mount; do not rerun/unmount/shut down.
+Use only the [focused lifetime/pending checkpoint and read-only verification](../reports/2026-12-12-m6-dism-lifetime-pending.md).
+No new ISO or package-integration run is approved by the correction.
+
 2026-12-11. [M6.2-A bounded acceptance](../reports/2026-12-11-m6-worker-final-acceptance.md).
 **Corrected run-002 preparation only; corrected guest execution, WIM servicing,
 finalization and runtime acceptance NOT RUN.** Run-001 executed preflight and

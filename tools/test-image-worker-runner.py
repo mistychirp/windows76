@@ -233,6 +233,29 @@ class RunnerSourceContract(unittest.TestCase):
         self.assertIn('Conflicting mounted-image inventory', parser)
         self.assertNotRegex(SOURCE, re.compile(r'\$matches\s*(?:\+?=)', re.I))
 
+    def test_successful_dism_descendants_survive_only_complete_zero_exit(self):
+        helper = region('$script:ProcessHelper =', "\n'@")
+        self.assertIn('bool preserveSuccessfulDescendants', helper)
+        self.assertIn('if (result.TimedOut || result.OutputLimitExceeded) { Close(ref job); }', helper)
+        self.assertIn('preserveSuccessfulDescendants && result.ExitCode == 0', helper)
+        self.assertIn('!result.TimedOut && !result.OutputLimitExceeded && !result.CaptureIncomplete', helper)
+        self.assertIn('limits.Basic.Flags = 0;', helper)
+        self.assertIn('result.SuccessfulDescendantsPreserved = true', helper)
+        self.assertIn('(-not [bool]$Expand)', SOURCE)
+        self.assertNotIn('BREAKAWAY_OK', helper)
+        self.assertNotIn('TerminateJobObject', SOURCE)
+
+    @unittest.skipUnless(sys.platform == 'win32' and (shutil.which('powershell') or shutil.which('pwsh')),
+                         'Windows PowerShell/job runtime unavailable; process-lifetime execution NOT RUN')
+    def test_executable_process_lifetime(self):
+        executable = shutil.which('powershell') or shutil.which('pwsh')
+        result = subprocess.run([executable, '-NoLogo', '-NoProfile', '-NonInteractive', '-File',
+                                 str(ROOT / 'tools/test-image-worker-process-lifetime.ps1'),
+                                 '-RunnerPath', str(SCRIPT)], cwd=ROOT, capture_output=True, timeout=180, check=False)
+        output = result.stdout.decode(errors='replace') + result.stderr.decode(errors='replace')
+        self.assertEqual(result.returncode, 0, output)
+        self.assertIn('PASS 5 executable process-lifetime cases', output)
+
     @unittest.skipUnless(shutil.which('powershell') or shutil.which('pwsh'),
                          'PowerShell runtime unavailable; executable mount-parser regressions NOT RUN')
     def test_executable_mount_inventory_regressions(self):

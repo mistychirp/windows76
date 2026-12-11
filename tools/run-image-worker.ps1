@@ -257,12 +257,13 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Win32.SafeHandles;
-namespace Windows76.ScratchWorkerV1 {
+namespace Windows76.ScratchWorkerV2 {
     public sealed class CaptureResult {
         public int? ExitCode;
         public bool TimedOut;
         public bool OutputLimitExceeded;
         public bool CaptureIncomplete;
+        public bool SuccessfulDescendantsPreserved;
     }
     public static class Capture {
         [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
@@ -390,7 +391,8 @@ namespace Windows76.ScratchWorkerV1 {
             } finally { Close(ref handle); }
         }
         public static CaptureResult Run(string executable, string arguments, string directory,
-            string stdout, string stderr, int timeoutMs, long streamLimit, long treeLimit) {
+            string stdout, string stderr, int timeoutMs, long streamLimit, long treeLimit,
+            bool preserveSuccessfulDescendants) {
             var result = new CaptureResult();
             IntPtr job = IntPtr.Zero, outRead = IntPtr.Zero, outWrite = IntPtr.Zero;
             IntPtr errRead = IntPtr.Zero, errWrite = IntPtr.Zero, input = IntPtr.Zero;
@@ -483,8 +485,10 @@ namespace Windows76.ScratchWorkerV1 {
                     }
                 }
                 if (wait == UInt32.MaxValue) { throw new InvalidOperationException("Process wait failed."); }
-                // Also closes descendants on normal parent exit, before final hashes.
-                Close(ref job);
+                // Abort only this invocation's owned job on timeout/output failure.
+                // On normal exit keep the job alive until capture is validated: DISM
+                // may have created a persistent wimserv needed by later operations.
+                if (result.TimedOut || result.OutputLimitExceeded) { Close(ref job); }
                 if (WaitForSingleObject(process.Process, 5000) != 0) { result.CaptureIncomplete = true; }
                 else {
                     uint exit;
@@ -494,6 +498,21 @@ namespace Windows76.ScratchWorkerV1 {
                 if (!Task.WaitAll(new Task[] {outTask, errTask}, 5000)) { result.CaptureIncomplete = true; }
                 result.OutputLimitExceeded |= outPump.LimitExceeded != 0 || errPump.LimitExceeded != 0 ||
                     TreeOverLimit(directory, treeLimit, Stopwatch.StartNew(), 5000);
+                if (preserveSuccessfulDescendants && result.ExitCode == 0 &&
+                    !result.TimedOut && !result.OutputLimitExceeded && !result.CaptureIncomplete) {
+                    // Only a complete zero-exit DISM invocation may hand persistent
+                    // helpers to Windows' mount lifetime. No breakaway flags, process
+                    // name kills, or automatic remount. Failure retains kill-on-close.
+                    limits.Basic.Flags = 0;
+                    memory = Marshal.AllocHGlobal(size);
+                    try {
+                        Marshal.StructureToPtr(limits, memory, false);
+                        if (!SetInformationJobObject(job, 9, memory, (uint)size)) {
+                            throw new InvalidOperationException("Cannot preserve successful DISM helper lifetime.");
+                        }
+                    } finally { Marshal.FreeHGlobal(memory); }
+                    result.SuccessfulDescendantsPreserved = true;
+                }
             } finally {
                 Close(ref job);
                 if (process.Process != IntPtr.Zero) {
@@ -523,7 +542,7 @@ namespace Windows76.ScratchWorkerV1 {
 function Assert-OwnedFile([string] $Path) {
     Assert-NoReparse $Path -PlainStorage
     Require ($Path.StartsWith($script:Workspace + '\', [StringComparison]::OrdinalIgnoreCase) -and
-        [Windows76.ScratchWorkerV1.Capture]::IsSingleLink($Path)) 'Owned file is linked or escaped workspace.'
+        [Windows76.ScratchWorkerV2.Capture]::IsSingleLink($Path)) 'Owned file is linked or escaped workspace.'
 }
 function Invoke-Native([string] $Id, [string[]] $Arguments, [switch] $Expand, [switch] $AllowFailure) {
     # Arguments are constructed in this script only. operations.json is never executed.
@@ -543,10 +562,10 @@ function Invoke-Native([string] $Id, [string[]] $Arguments, [switch] $Expand, [s
     }
     $stdout = 'logs/' + $Id + '.stdout.bin'
     $stderr = 'logs/' + $Id + '.stderr.bin'
-    $result = [Windows76.ScratchWorkerV1.Capture]::Run($executable,
+    $result = [Windows76.ScratchWorkerV2.Capture]::Run($executable,
         (($Arguments | ForEach-Object { Quote-Argument $_ }) -join ' '), $script:Evidence,
         (Join-Path $script:Evidence $stdout), (Join-Path $script:Evidence $stderr),
-        7200000, 16777216, 536870912)
+        7200000, 16777216, 536870912, (-not [bool]$Expand))
     # Capture raw native exit BEFORE other calls; never normalize 3010 to success.
     $script:Current.exit_code = $result.ExitCode
     $complete = ($null -ne $result.ExitCode -and -not $result.TimedOut -and
@@ -555,7 +574,8 @@ function Invoke-Native([string] $Id, [string[]] $Arguments, [switch] $Expand, [s
     if (-not $complete) { $script:Response.outcome = 'BLOCKED' }
     Note-Operation ([ordered]@{ executable = $executable; arguments = $Arguments; exit_code = $result.ExitCode;
         timed_out = $result.TimedOut; output_limit_exceeded = $result.OutputLimitExceeded;
-        capture_incomplete = $result.CaptureIncomplete; environment_sha256 = $script:EnvironmentPin })
+        capture_incomplete = $result.CaptureIncomplete; successful_descendants_preserved = $result.SuccessfulDescendantsPreserved;
+        environment_sha256 = $script:EnvironmentPin })
     foreach ($relative in @($stdout, $stderr, ('logs/' + $Id + '.dism.log'))) {
         if ([IO.File]::Exists((Join-Path $script:Evidence $relative))) {
             $script:Current.log_refs += (Add-Artifact $relative)
