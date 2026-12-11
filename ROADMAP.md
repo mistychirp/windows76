@@ -1,10 +1,10 @@
 # Roadmap
 
-## Current incremental checkpoint: DP1 / M5.2-B → M5.3
+## Current incremental checkpoint: DP1 / M5.2-B PASS → M5.3-A
 
 Preserve the existing bounded DP0 runtime control. Deliver the first functional component update **without reinstalling Windows**: native offline Update Engine v0.1 plus optional app-local w76dpi/editor adapter, inspect/adopt/install/opt-in/rollback/reinstall with receipts. Windows76 Update Center is core architecture: Engine now, native GUI and signed Repository later; Image Builder shares the component model for initial deployment. [Design](docs/update-engine.md) · [Runtime handoff](docs/developer-preview-1.md)
 
-Corrected incremental update, real-app bounded DPI correction and rollback/reinstall are PASS **maintainer-reported**; independent closure awaits the missing pinned archive, not a repeated guest run. M5.3 prepares one pinned Firefox128 ESR workload and source-review VxKex decision. Licensing/build provenance and separate privileged-servicing approval block any layer package/activation; the working engine/state/history remain unchanged. [Runtime assessment](reports/2026-12-11-m5-dp1-runtime.md) · [M5.3 readiness](research/compatibility/m53-vxkex-readiness.md)
+Corrected incremental update, real-app bounded DPI correction and rollback/reinstall have independently reviewed **scoped PASS**. M5.3-A prepares pinned Firefox128 read-only ISO and shortest unlayered DP1 workload. VxKex external evaluation/design proceed independently of unresolved publication/redistribution decisions. Reference CI artifact reviewed; actual backend child/servicing remain blocked on exact current-DP1 parent inputs, supported selective install excluding unrelated activation, and separate explicit approval. Working engine/state/history unchanged. [Closure](reports/2026-12-11-m5-dp1-runtime.md) · [Preparation](reports/2026-12-11-m5-m53-a-preparation.md)
 
 DP0 fresh-child repeat, snapshot rollback, Aero, editor byte verification and native-extension STAGING remain outstanding, not erased by DP1. VxKex licensing/build provenance and broader applications remain bounded DP1 follow-ups, not part of the first update implementation. No network frontend/infrastructure, physical deployment or kernel work in this slice.
 
