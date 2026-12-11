@@ -1,15 +1,16 @@
 # Roadmap
 
-## Current checkpoint: M6.1 Image Builder read-only CLI
+## Current checkpoint: M6.2-A servicing worker preparation
 
-M6.0 architecture/readiness is followed by implemented **read-only `inspect|plan`** for `dp1-ultimate-amd64-lab-v1`: strict pinned-input validation, canonical lock/readiness/ordered plan, private paths and source preservation. **19 synthetic tests and two actual inspect/two plan runs PASS**; canonical outputs match. **Execution BLOCKED**, worker unpinned; no image generated, servicing or VM execution. Source Ultimate4→future Ultimate1, original boot.wim/desktop, exact M2.9, immutable DP0+engine0.1.1; DPI inactive, backend/drivers excluded. [Usage](docs/image-builder-cli.md) · [Evidence](reports/2026-12-11-m6-image-builder-readonly.md) · [Design](docs/image-builder.md)
+M6.1 accepted read-only inspect/plan remains unchanged. **M6.2-A owned worker preparation implemented:** dedicated Desktop Windows10 launcher, read-only identity collector, offline receipt export/verification and fixed first scratch-servicing contract/procedure. Host/synthetic checks PASS; native PowerShell parsing SKIPPED, actual worker/Windows/ADK/servicing NOT RUN. Local Windows10 media identified, ADK layout and actual installed tool/security identities still missing. [Setup/next commands](docs/image-worker-setup.md) · [Procedure](docs/image-worker-servicing.md) · [Evidence](reports/2026-12-11-m6-worker-preparation.md)
 
 ## Immediate sequence
 
 1. **M6.1 COMPLETE at read-only scope:** inspect/plan, pinned locks, strict validation, synthetic tests and actual repeat evidence; no execution subcommand.
-2. Pin dedicated supported Windows10 AMD64/DISM10/oscdimg worker; prove exact seven-package offline servicing/finalization on fresh scratch, not captured lab disk.
-3. Add machine seed/ACL/common entry and explicit current-user completion preserving updater contracts; reconstruct first private UDF installation ISO and verify full readback/source identity.
-4. Independent new-disk installation, detached-media boot, actual OS/app/enrollment/rollback controls; later reproducibility/appropriate Aero/physical gates.
+2. **M6.2-A preparation complete; maintainer actions next:** provision independent Windows10 AMD64 worker, obtain reviewed lawful ADK2004 tools/updates/security disposition, collect/export/independently review actual environment pins. No Windows11 fallback or automatic guest execution.
+3. Separately authorize **M6.2-B** scratch native-DISM experiment: exact seven-package offline servicing/finalization; preserve pending/supersedence/failures, smallest independent-disk finalization test only if needed.
+4. Add machine seed/ACL/common entry and explicit current-user completion preserving updater contracts; reconstruct first private UDF installation ISO and verify full readback/source identity (not M6.2-A).
+5. Independent new-disk installation, detached-media boot, actual OS/app/enrollment/rollback controls; later reproducibility/appropriate Aero/physical gates.
 
 Missing worker/toolchain is a real build gate, not a reason to repeat M0–M5 or block read-only planning. M5.3 remains scoped feasibility success with launch-method deviation and failed uninstall; its child is excluded from builder inputs. [Acceptance/dependency backlog](docs/image-builder-acceptance.md) · [M5.3 closure](reports/2026-12-11-m5-m53-feasibility-closure.md)
 

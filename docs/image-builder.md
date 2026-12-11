@@ -6,6 +6,8 @@
 
 **M6.1 follow-up:** [read-only CLI implemented and verified](image-builder-cli.md); [repeat evidence](../reports/2026-12-11-m6-image-builder-readonly.md). Architecture below remains the future execution design, not build/servicing authorization.
 
+**M6.2-A follow-up:** [dedicated Windows10 worker preparation/setup](image-worker-setup.md) and [fixed scratch-servicing procedure](image-worker-servicing.md). Worker/native servicing remain NOT RUN; no seed integration or installation ISO in this slice.
+
 ## Decisions for the first installable preview
 
 - Reconstruct from lawful original **retail Ultimate SP1 AMD64 en-US** media, not any installed profile, QCOW2 capture, frozen DP1 disk or experimental backend child. Source install.wim index4 is Ultimate; deliberately export only that edition to generated index1 and record the mapping. No edition fallback. Keep original ei.cfg Ultimate/Retail/non-VL identity.

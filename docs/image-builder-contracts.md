@@ -53,6 +53,8 @@ The source ISO, each original WIM and boot asset, accepted DP0 manifest/all87 en
 
 ## 3. Worker request/response (fixed operations, no remote command executor)
 
+M6.2-A concretizes the first OS-only scratch subset in separate `w76-servicing-request/1` and `w76-servicing-response/1` namespaces: [fixed metadata implementation and validation](image-worker-servicing.md). The broader worker/build envelopes below remain future design; they are not implemented execution capabilities.
+
 `w76-image-worker-request/1-draft`: request ID, config+input-lock hashes, authorized stage range, expected source hashes/index mapping, target baseline/CAB inputs, seed refs/ownership delta, worker environment hash, **fresh workspace ID**, expected outputs. Stage IDs select reviewed implementation operations; no arbitrary command/script hooks in data. Transfer hashed inputs read-only; Windows worker needs admin rights only in its own fresh mount/scratch environment, never on Linux/accepted lab disks. Machine servicing execution is a separate future authorization.
 
 `w76-image-worker-response/1-draft`: request/lock/worker identity hashes, each operation's exact command/tool/version/exit/status/log hashes, before/after package/WIM/index inventories, output hashes, live-mount count (must0), allowed file/ACL/hardlink/reparse deltas, pending-state findings, source-after hashes, failure/rollback classification. Stages3–6 cannot be asserted PASS from a supplied filename alone. Linux audit verifies outputs independently before accepting a completed stage.
