@@ -1,5 +1,7 @@
 # Modern Hardware and Installation Compatibility
 
+**Current M6.0:** [Image Builder design](../../docs/image-builder.md), [actual input readiness](image-builder-readiness.md), [draft contracts](../../docs/image-builder-contracts.md), [clean-install acceptance/M6.1](../../docs/image-builder-acceptance.md). This track below is preserved research context; no image generation/servicing/physical work in preparation. First generic profile has no added drivers or external backend.
+
 The long-term objective is a reproducible Windows76 image builder that adapts a maintainer-supplied original Windows 7 installation image for explicitly tested hardware profiles. Work starts after the pristine, offline M0 baseline and native x64 and WOW64 smoke runs. The builder and experiments are future work. Keep the original media and M0 disk immutable, and use independent per-profile media copies and guest disks. Bootloader and kernel modifications require a separate reviewed experiment. [Project roadmap](../../ROADMAP.md) · [Laboratory workflow](../../docs/lab-workflow.md)
 
 ## Compatibility gates

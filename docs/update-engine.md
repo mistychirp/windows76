@@ -2,6 +2,10 @@
 
 M5.2-B.1 CBS correction, 2026-12-11. Experimental **offline, per-user, native AMD64** update candidate for accepted Win7 SP1/M2.9. No GUI/network/service/elevation, driver, registry writes, bootloader or trust-store changes. [Runtime handoff](developer-preview-1.md) · [M5.1 closure](../reports/2026-12-10-m5-dp0-runtime.md)
 
+## Image Builder boundary (M6.0)
+
+[Initial-image design](image-builder.md) references the exact accepted DP0 manifest, engine binary and optional inactive w76dpi package; it does not add identities or rewrite W76PKG1/W76STATE1. Standard-user enrollment runs actual native adoption after OS/kit verification; no prefilled state from a captured profile. Microsoft CBS, machine seed and drivers/backend are not per-user engine operations or pointer rollback. Image Builder and completion recipe are preparation/future work, not implemented engine capabilities.
+
 ## Project architecture
 
 - **Update Engine:** package verification, adoption, dependency/platform checks, immutable revisions, activation/version state, transaction/recovery and rollback. This iteration implements a bounded v0.1 command-line engine, not arbitrary third-party package installation.

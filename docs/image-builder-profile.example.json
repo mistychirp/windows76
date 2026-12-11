@@ -1,0 +1,69 @@
+{
+  "schema": "w76-image-profile/1-draft",
+  "profile": "dp1-ultimate-amd64-lab-v1",
+  "mode": "plan-only",
+  "source": {
+    "input": "win7-sp1-retail-amd64-en-us",
+    "edition": "Ultimate",
+    "architecture": "amd64",
+    "language": "en-US",
+    "source_install_index": 4,
+    "output_install_index": 1,
+    "boot_indexes": [
+      1,
+      2
+    ],
+    "boot_index": 2,
+    "preserve_boot_wim": true
+  },
+  "baseline": {
+    "id": "win7-sp1-amd64-m2.9",
+    "package_catalog": "research/installation/updated-baseline-inputs.json",
+    "package_catalog_sha256": "2ae25ff7bba41f1c61e1bb6ded0cf726e2ca2b1306ab656efd0aedb45c631557",
+    "ordered_packages": [
+      "KB3020369",
+      "KB3125574",
+      "KB2670838",
+      "KB4490628",
+      "KB4474419",
+      "KB4536952",
+      "KB4534310"
+    ],
+    "installed_primary_state": 112
+  },
+  "components": {
+    "dp0": {
+      "version": "0.0.0",
+      "manifest_sha256": "2751cedc1b811a79749b38d32d7358526e5c4006cfff5d38e71b762aa12982a4",
+      "provisioning": "explicit-standard-user-enrollment"
+    },
+    "update_engine": {
+      "version": "0.1.1",
+      "sha256": "feb58817ce43d2a709f5a2f6d961b8e7325a3e025f8b5aa1f50a5e605d0819d5"
+    },
+    "w76dpi": {
+      "version": "0.1.0",
+      "manifest_sha256": "a7079e5ad813015eceb9875db86e92b7de475cb288748372efb7136c0e3f94c7",
+      "seed_package": true,
+      "activate": false
+    }
+  },
+  "drivers": [],
+  "external_backends": [],
+  "hardware_profile": "m0-bios-i440fx-ide-offline",
+  "worker": {
+    "family": "windows10-amd64-dism10",
+    "host_build": null,
+    "dism_version": null,
+    "dism_sha256": null,
+    "oscdimg_version": null,
+    "oscdimg_sha256": null,
+    "environment_lock_sha256": null
+  },
+  "execution_authorized": false,
+  "reproducibility": {
+    "source_date_epoch": 1767225600,
+    "timestamp_policy": "preserve-source-fix-owned",
+    "comparison": "exact-or-documented-content-equivalence"
+  }
+}

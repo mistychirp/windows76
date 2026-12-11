@@ -1,5 +1,11 @@
 # Windows76 architecture and Developer Previews
 
+## M6.0 Image Builder / initial deployment
+
+Image Builder is now the central **planned** composition tool: Linux/Nix input locks/orchestration/audits with a separately supported pinned Windows worker for CBS and reliable UDF reconstruction. Source original UltimateSP1 AMD64/index4, exact M2.9, accepted DP0 apps and engine0.1.1; output sole Ultimate index1, preserved boot.wim/desktop, DPI package inactive. No implementation or image yet. [Architecture/stages](image-builder.md) · [Contracts](image-builder-contracts.md) · [Inputs](../research/installation/image-builder-readiness.md) · [Acceptance/M6.1](image-builder-acceptance.md)
+
+OS servicing, builder-owned machine seed, current-user enrollment and incremental user updates are distinct ownership contexts. Preserve W76PKG1/W76STATE1/legacy DP0 pin/rollback; never synthesize adopted state or extend engine into privileged scripting. A supported Windows setup hook running SYSTEM is not a user profile. Initial v1 uses explicit standard-user completion, no copied maintainer profile. External backend remains absent/separately governed; no experimental image capture. Generic BIOS installation acceptance and later T460p boot/storage/input/ESP/NVRAM/recovery gates remain separate.
+
 ## M5.3 feasibility closure and next direction
 
 The external-backend experiment is a **scoped feasibility success, not production servicing acceptance**. Firefox128's successful local-workload observations are corroborated by11 backend-loaded process lists, but require Explorer CPIW/direct-double-click, not the original failed target-only launch. Clean uninstall failed: installed files and machine artifacts persist. Accepted DP1/per-user Update Engine is not the experimental child and has no new privileged hook. [Evidence](../reports/2026-12-11-m5-m53-feasibility-closure.md) · [Durable interpretation](../research/compatibility/m53-backend-feasibility.md)
