@@ -2,6 +2,10 @@
 
 2026-12-11. **Preparation only; installation/activation/VM execution NOT RUN and not authorized.** Reference source `i486/VxKex` `c8cc15d1ca1c4bbe64b67395a56f383ddda59b5d`. [Preparation evidence and artifact pins](../reports/2026-12-11-m5-m53-a-preparation.md) · [Standard-user browser procedure](m53-browser-handoff.md).
 
+## M5.3-B update
+
+This M5.3-A note preserves the earlier strict unrelated-activation exclusion. The maintainer now requests preparation of an **explicitly expanded stock-install scope**, not execution approval: see [current ThinkPad/installer procedure](m53-first-vxkex-experiment.md) and [observed failure/preparation report](../reports/2026-12-11-m5-m53-b-preparation.md). Exact ThinkPad paths supplied, actual chain/freeze/child still NOT RUN. Initial Explorer/MSI effects must be explicitly approved only inside disposable child, then supported disable/reboot/verification before browser workload. Do not treat the old blocker as permission to bypass setup or the new proposal as approval to install.
+
 ## Four responsibilities
 
 1. **External backend:** upstream VxKex deployment and its loader/API providers, separately identified and evaluated. It is not Windows76-owned code or automatically licensed for redistribution.

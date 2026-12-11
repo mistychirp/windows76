@@ -1,10 +1,10 @@
 # Roadmap
 
-## Current incremental checkpoint: DP1 / M5.2-B PASS → M5.3-A
+## Current incremental checkpoint: DP1 / M5.2-B PASS → M5.3-B
 
 Preserve the existing bounded DP0 runtime control. Deliver the first functional component update **without reinstalling Windows**: native offline Update Engine v0.1 plus optional app-local w76dpi/editor adapter, inspect/adopt/install/opt-in/rollback/reinstall with receipts. Windows76 Update Center is core architecture: Engine now, native GUI and signed Repository later; Image Builder shares the component model for initial deployment. [Design](docs/update-engine.md) · [Runtime handoff](docs/developer-preview-1.md)
 
-Corrected incremental update, real-app bounded DPI correction and rollback/reinstall have independently reviewed **scoped PASS**. M5.3-A prepares pinned Firefox128 read-only ISO and shortest unlayered DP1 workload. VxKex external evaluation/design proceed independently of unresolved publication/redistribution decisions. Reference CI artifact reviewed; actual backend child/servicing remain blocked on exact current-DP1 parent inputs, supported selective install excluding unrelated activation, and separate explicit approval. Working engine/state/history unchanged. [Closure](reports/2026-12-11-m5-dp1-runtime.md) · [Preparation](reports/2026-12-11-m5-m53-a-preparation.md)
+Corrected incremental update and bounded DPI/rollback evidence are scoped PASS. Firefox128 unlayered-DP1 startup now observed FAIL, workload not reached; stock M2.9 remains NOT RUN. M5.3-B prepares ThinkPad exact-chain freeze/disposable child, unchanged browser ISO and separate backend ISO, source-supported target activation/deactivation controls and proposed expanded stock-installer servicing scope. Final explicit approval precedes installation; temporary Explorer/MSI defaults must be disabled/rebooted/verified before browser workload. No actual VM/servicing by agent or engine redesign. [Evidence](reports/2026-12-11-m5-m53-b-preparation.md) · [Procedure/gate](docs/m53-first-vxkex-experiment.md)
 
 DP0 fresh-child repeat, snapshot rollback, Aero, editor byte verification and native-extension STAGING remain outstanding, not erased by DP1. VxKex licensing/build provenance and broader applications remain bounded DP1 follow-ups, not part of the first update implementation. No network frontend/infrastructure, physical deployment or kernel work in this slice.
 
