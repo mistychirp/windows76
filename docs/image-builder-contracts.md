@@ -1,6 +1,6 @@
 # Image Builder draft contracts (M6.0)
 
-**Proposed schemas, not a production parser/package format.** [Example profile](image-builder-profile.example.json) · [Architecture/stages](image-builder.md). Schema names are draft and must not be accepted by Update Engine as W76PKG1. No executable hooks or user credentials in any manifest. M6.1 implements the read-only validation/plan contract first.
+**M6.0 design schemas remain draft; M6.1 now implements their fixed read-only profile/lock subset.** [Example profile](image-builder-profile.example.json) · [Architecture/stages](image-builder.md). Schema names are draft and must not be accepted by Update Engine as W76PKG1. No executable hooks or user credentials in any manifest. See [implemented CLI/precise output shapes](image-builder-cli.md): lock inputs are keyed by ID, directory hashes identify canonical file inventories, and private paths/run-specific receipts are separate. Worker/build contracts below remain proposals, not executable operations.
 
 ## 1. Selected configuration: `w76-image-profile/1-draft`
 

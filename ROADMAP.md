@@ -1,12 +1,12 @@
 # Roadmap
 
-## Current checkpoint: M6.0 Image Builder architecture/readiness
+## Current checkpoint: M6.1 Image Builder read-only CLI
 
-Move from accepted per-user DP1 components to a locally generated installable preview using lawful original media. M6.0 documents a bounded hybrid pipeline, actual local inputs, draft declarative contracts and shortest clean-install acceptance; **no production implementation/image/servicing/VM execution**. Source Ultimate4→generated Ultimate1, original boot.wim/desktop, exact M2.9, immutable DP0+engine0.1.1; DPI optional/inactive, backend/drivers excluded. [Design](docs/image-builder.md) · [Readiness](research/installation/image-builder-readiness.md)
+M6.0 architecture/readiness is followed by implemented **read-only `inspect|plan`** for `dp1-ultimate-amd64-lab-v1`: strict pinned-input validation, canonical lock/readiness/ordered plan, private paths and source preservation. **19 synthetic tests and two actual inspect/two plan runs PASS**; canonical outputs match. **Execution BLOCKED**, worker unpinned; no image generated, servicing or VM execution. Source Ultimate4→future Ultimate1, original boot.wim/desktop, exact M2.9, immutable DP0+engine0.1.1; DPI inactive, backend/drivers excluded. [Usage](docs/image-builder-cli.md) · [Evidence](reports/2026-12-11-m6-image-builder-readonly.md) · [Design](docs/image-builder.md)
 
 ## Immediate sequence
 
-1. **M6.1:** read-only inspect/plan + input-lock/profile validation and synthetic tests; no build/servicing subcommand.
+1. **M6.1 COMPLETE at read-only scope:** inspect/plan, pinned locks, strict validation, synthetic tests and actual repeat evidence; no execution subcommand.
 2. Pin dedicated supported Windows10 AMD64/DISM10/oscdimg worker; prove exact seven-package offline servicing/finalization on fresh scratch, not captured lab disk.
 3. Add machine seed/ACL/common entry and explicit current-user completion preserving updater contracts; reconstruct first private UDF installation ISO and verify full readback/source identity.
 4. Independent new-disk installation, detached-media boot, actual OS/app/enrollment/rollback controls; later reproducibility/appropriate Aero/physical gates.

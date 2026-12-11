@@ -36,7 +36,7 @@ Record PASS/FAIL/BLOCKED/NOT RUN separately for static, build, VM and hardware. 
 
 Public release/license clearance, signed Update Repository/GUI, generic component resolver, extra editions, modern boot profiles and VxKex continuation are **not prerequisites to implementing M6.1**, but none gains permission or acceptance from private image construction.
 
-## Exact next implementation task — M6.1
+## M6.1 acceptance contract — implemented read-only slice
 
 Implement **one owned read-only CLI**, provisionally `tools/image-builder.py inspect|plan`, and focused synthetic tests. No build/apply/mount/serve/guest/servicing execution subcommand in that slice.
 
@@ -44,7 +44,7 @@ Inputs: draft profile, private logical-ID→local-path map, immutable shared pac
 
 Tests: valid fixed profile; wrong ISO/edition/index/machine/language; duplicate JSON/IDs/paths; traversal/symlink/case collision; tampered/missing DP0/payload/engine/MSU pin; catalog drift; unexpected KB/driver/backend activation; pre-existing output; unknown command/hook; worker absent correctly BLOCKED for execution while plan succeeds; all writes confined to fresh metadata output, source hashes unchanged. Verify proposed source4/output1 mapping without exporting any image.
 
-M6.1 acceptance: locked plan agrees with M6.0 inspected assets, reproducible canonical metadata on identical inputs, useful missing-input/worker diagnostics/nonzero invalid-input behavior, no source-image mutation or speculative servicing. Then request the supported worker inputs/authorization for task2–3. **Do not implement M6.1 in this M6.0 preparation commit.**
+M6.1 acceptance: locked plan agrees with M6.0 inspected assets, reproducible canonical metadata on identical inputs, useful missing-input/worker diagnostics/nonzero invalid-input behavior, no source-image mutation or speculative servicing. Then request the supported worker inputs/authorization for task2–3. M6.0 preparation did not implement this slice. **M6.1 now meets the read-only scope:** [usage](image-builder-cli.md), [19-test/four-run evidence](../reports/2026-12-11-m6-image-builder-readonly.md). All generated-image acceptance above remains NOT RUN.
 
 ## ThinkPad path, not sole architecture
 

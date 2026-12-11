@@ -1,0 +1,329 @@
+{
+  "profile": {
+    "schema": "w76-image-profile/1-draft",
+    "profile": "dp1-ultimate-amd64-lab-v1",
+    "mode": "plan-only",
+    "source": {
+      "input": "win7-sp1-retail-amd64-en-us",
+      "edition": "Ultimate",
+      "architecture": "amd64",
+      "language": "en-US",
+      "source_install_index": 4,
+      "output_install_index": 1,
+      "boot_indexes": [
+        1,
+        2
+      ],
+      "boot_index": 2,
+      "preserve_boot_wim": true
+    },
+    "baseline": {
+      "id": "win7-sp1-amd64-m2.9",
+      "package_catalog": "research/installation/updated-baseline-inputs.json",
+      "package_catalog_sha256": "2ae25ff7bba41f1c61e1bb6ded0cf726e2ca2b1306ab656efd0aedb45c631557",
+      "ordered_packages": [
+        "KB3020369",
+        "KB3125574",
+        "KB2670838",
+        "KB4490628",
+        "KB4474419",
+        "KB4536952",
+        "KB4534310"
+      ],
+      "installed_primary_state": 112
+    },
+    "components": {
+      "dp0": {
+        "version": "0.0.0",
+        "manifest_sha256": "2751cedc1b811a79749b38d32d7358526e5c4006cfff5d38e71b762aa12982a4",
+        "provisioning": "explicit-standard-user-enrollment"
+      },
+      "update_engine": {
+        "version": "0.1.1",
+        "sha256": "feb58817ce43d2a709f5a2f6d961b8e7325a3e025f8b5aa1f50a5e605d0819d5"
+      },
+      "w76dpi": {
+        "version": "0.1.0",
+        "manifest_sha256": "a7079e5ad813015eceb9875db86e92b7de475cb288748372efb7136c0e3f94c7",
+        "seed_package": true,
+        "activate": false
+      }
+    },
+    "drivers": [],
+    "external_backends": [],
+    "hardware_profile": "m0-bios-i440fx-ide-offline",
+    "worker": {
+      "family": "windows10-amd64-dism10",
+      "host_build": null,
+      "dism_version": null,
+      "dism_sha256": null,
+      "oscdimg_version": null,
+      "oscdimg_sha256": null,
+      "environment_lock_sha256": null
+    },
+    "execution_authorized": false,
+    "reproducibility": {
+      "source_date_epoch": 1767225600,
+      "timestamp_policy": "preserve-source-fix-owned",
+      "comparison": "exact-or-documented-content-equivalence"
+    }
+  },
+  "source_iso": {
+    "bytes": 3320903680,
+    "sha256": "36f4fa2416d0982697ab106e3a72d2e120dbcdb6cc54fd3906d06120d0653808"
+  },
+  "wims": {
+    "boot": {
+      "bytes": 168645371,
+      "sha256": "4a658b18881575b36bdc5876ff61693c9fff19ffc386860cb5a32918c9d5881c",
+      "header_size": 208,
+      "image_count": 2,
+      "boot_index": 2,
+      "xml_offset": 168641635,
+      "xml_length": 3736,
+      "images": [
+        {
+          "index": "1",
+          "name": "Microsoft Windows PE (x64)",
+          "description": "Microsoft Windows PE (x64)",
+          "arch": "9",
+          "edition": "WindowsPE",
+          "installation_type": "WindowsPE",
+          "version": {
+            "MAJOR": "6",
+            "MINOR": "1",
+            "BUILD": "7601",
+            "SPBUILD": "17514",
+            "SPLEVEL": "1"
+          },
+          "languages": [
+            "en-US"
+          ]
+        },
+        {
+          "index": "2",
+          "name": "Microsoft Windows Setup (x64)",
+          "description": "Microsoft Windows Setup (x64)",
+          "arch": "9",
+          "edition": "WindowsPE",
+          "installation_type": "WindowsPE",
+          "version": {
+            "MAJOR": "6",
+            "MINOR": "1",
+            "BUILD": "7601",
+            "SPBUILD": "17514",
+            "SPLEVEL": "1"
+          },
+          "languages": [
+            "en-US"
+          ]
+        }
+      ]
+    },
+    "install": {
+      "bytes": 2954401643,
+      "sha256": "6439b89b59bf07dda1c3a345fc76a97f207fabf698a5946271eb676de053d62f",
+      "header_size": 208,
+      "image_count": 4,
+      "boot_index": 0,
+      "xml_offset": 2954387497,
+      "xml_length": 8494,
+      "images": [
+        {
+          "index": "1",
+          "name": "Windows 7 HOMEBASIC",
+          "description": "Windows 7 HOMEBASIC",
+          "arch": "9",
+          "edition": "HomeBasic",
+          "installation_type": "Client",
+          "version": {
+            "MAJOR": "6",
+            "MINOR": "1",
+            "BUILD": "7601",
+            "SPBUILD": "17514",
+            "SPLEVEL": "1"
+          },
+          "languages": [
+            "en-US"
+          ]
+        },
+        {
+          "index": "2",
+          "name": "Windows 7 HOMEPREMIUM",
+          "description": "Windows 7 HOMEPREMIUM",
+          "arch": "9",
+          "edition": "HomePremium",
+          "installation_type": "Client",
+          "version": {
+            "MAJOR": "6",
+            "MINOR": "1",
+            "BUILD": "7601",
+            "SPBUILD": "17514",
+            "SPLEVEL": "1"
+          },
+          "languages": [
+            "en-US"
+          ]
+        },
+        {
+          "index": "3",
+          "name": "Windows 7 PROFESSIONAL",
+          "description": "Windows 7 PROFESSIONAL",
+          "arch": "9",
+          "edition": "Professional",
+          "installation_type": "Client",
+          "version": {
+            "MAJOR": "6",
+            "MINOR": "1",
+            "BUILD": "7601",
+            "SPBUILD": "17514",
+            "SPLEVEL": "1"
+          },
+          "languages": [
+            "en-US"
+          ]
+        },
+        {
+          "index": "4",
+          "name": "Windows 7 ULTIMATE",
+          "description": "Windows 7 ULTIMATE",
+          "arch": "9",
+          "edition": "Ultimate",
+          "installation_type": "Client",
+          "version": {
+            "MAJOR": "6",
+            "MINOR": "1",
+            "BUILD": "7601",
+            "SPBUILD": "17514",
+            "SPLEVEL": "1"
+          },
+          "languages": [
+            "en-US"
+          ]
+        }
+      ]
+    }
+  },
+  "boot_assets": {
+    "boot/etfsboot.com": {
+      "bytes": 4096,
+      "sha256": "f425e135aac26b55e2bac655e62e2ce0b16255226c583d9ab43b2e93e8a6d932"
+    },
+    "efi/microsoft/boot/efisys.bin": {
+      "bytes": 1474560,
+      "sha256": "6283b20f30a9e7269e49bd4041999ae17b8d093b204cf06068beebd804936be4"
+    },
+    "sources/ei.cfg": {
+      "bytes": 51,
+      "sha256": "fa0c4dfd9e07e65e63499eba40fb759d870d96af059b20bd28e8d35bf589bf13",
+      "content": "[EditionID]\r\nUltimate\r\n[Channel]\r\nRetail\r\n[VL]\r\n0\r\n"
+    }
+  },
+  "volume": "GSP1RMCULXFRER_EN_DVD",
+  "dp0_count": 87,
+  "assets": {
+    "engine": {
+      "bytes": 1283584,
+      "sha256": "feb58817ce43d2a709f5a2f6d961b8e7325a3e025f8b5aa1f50a5e605d0819d5"
+    },
+    "auth-json": {
+      "bytes": 12072021,
+      "sha256": "bd372c3fdb507ff39956546be1276c9616c9e89fbd6b60baaf23343b4821a481"
+    },
+    "auth-log": {
+      "bytes": 514156,
+      "sha256": "7c56d812e7f50712c4eface3ecdc25ca29768b463f85835447f71dad96ecac36"
+    },
+    "auth-top": {
+      "bytes": 68072,
+      "sha256": "da31165d6c485fb5da029745e0aac40e8a1eca92c6f81636edc38d0b019ff67a"
+    },
+    "msu-kb3020369": {
+      "bytes": 9575735,
+      "sha256": "e9fbb6b43c6fb9c1dcc8864bb7a35f29e4002830f3acbb93e0e717ae653fe76a"
+    },
+    "msu-kb3125574": {
+      "bytes": 500046015,
+      "sha256": "7bb1796827448df30356b57ac5731bccbc1336789dc884630e8d356df2e1685b"
+    },
+    "msu-kb2670838": {
+      "bytes": 11840839,
+      "sha256": "9fe71e7dcd2280ce323880b075ade6e56c49b68fc702a9b4c0a635f0f1fb9db8"
+    },
+    "msu-kb4490628": {
+      "bytes": 9543846,
+      "sha256": "8075f6d889bcb27be6f52ed47081675e5bb8a5390f2f5bfe4ec27a2bb70cbf5e"
+    },
+    "msu-kb4474419": {
+      "bytes": 55853327,
+      "sha256": "99312df792b376f02e25607d2eb3355725c47d124d8da253193195515fe90213"
+    },
+    "msu-kb4536952": {
+      "bytes": 9583079,
+      "sha256": "ce902e3ca99d912e6ceb2f20f6051094b9ebe555440959a52ffd201607ed8084"
+    },
+    "msu-kb4534310": {
+      "bytes": 329224110,
+      "sha256": "6f6b4712fc2c58d4accdb5125574944121e85914630c6e0a043a3d34123c13b1"
+    },
+    "catalog": {
+      "bytes": 2870,
+      "sha256": "2ae25ff7bba41f1c61e1bb6ded0cf726e2ca2b1306ab656efd0aedb45c631557"
+    }
+  },
+  "repo_pins": {
+    "flake.lock": "3bfd7c529160b63f514910e4f84e260dc71b2abad94b94fd94f4731688131d8b",
+    "src/update-engine/baseline.h": "74996fc23cc70830985058382f1ca58de31629863617307c7e82a5012dfef466",
+    "reports/2026-12-08-m0-offline-baseline.md": "484a57c88f5831b4553a6d2e53aad3c8e36f6d3b1e9fe3c849a074a54a308f3f",
+    "reports/2026-12-09-m2-updated-baseline.md": "c9c04c3ddb22103d397f5d2ce9c3c8ce7b5efff38f1cb679032eaca338f10481",
+    "reports/2026-12-09-updated-baseline-authenticity-review.md": "d818536002e352ff4fbe90c3746c78c63725231e2ebd20672626b64b0aa5fddb",
+    "reports/2026-12-10-m5-dp0-runtime.md": "283d89afba4d2369f7b2cf0d1d7e07840b79129187f4880407d7fa4b2f54d287",
+    "reports/2026-12-11-m5-dp1-runtime.md": "04824e59aecaff82e969727a27df3c2e9f06647ef2371626820a09b4118d8d84",
+    "reports/2026-12-10-m3-w76dpi-cross-layout-runtime.md": "a8bf33b47cb6d95df1e1f7e01cb65290d920fa2fe2278893ef6ea86edef28ab5",
+    "reports/2026-12-11-m6-image-builder-readiness.md": "e69af3885aed3b6fb87478ad7bdfa1552954e3cd8fe8d0faff5516277e3d41ce"
+  },
+  "tool_pins": {
+    "python3": "037ce5c074b5a35070f2b8ab0174d933c8e23b9642ee2804c7ed3d972238d7bc",
+    "7z": "03f526dce4311136ccf2e365410d1b82a7841460f37db838f44bb648dcb8e587",
+    "xorriso": "9848f87a622918c83cbc15f09dcf3318cd9ae6154a8975adcca2281f27d9a4c2",
+    "qemu-img": "977a192f64a6b0bbb2c24f8b85a30024efd43a125dc936361425507ea2fdd69b",
+    "git": "61a52ed04ed6f1bd2b7e774b289f62b1b3e10056769103b1c5a14541f0a43a93"
+  },
+  "servicing": [
+    {
+      "kb": "KB3020369",
+      "primary_identity": "Package_for_KB3020369~31bf3856ad364e35~amd64~~6.1.1.1",
+      "cab_sha256": "8055aee7505334933304c52a7e59dfb475c2745aaed1a8dc2cf55b6428cad4ae"
+    },
+    {
+      "kb": "KB3125574",
+      "primary_identity": "Package_for_KB3125574~31bf3856ad364e35~amd64~~6.1.4.4",
+      "cab_sha256": "613d93b612a9920f4bf447505bc6952fb83540eb3b74a195bfb827b043d482a1"
+    },
+    {
+      "kb": "KB2670838",
+      "primary_identity": "Microsoft-Windows-PlatformUpdate-Win7-SRV08R2-Package-TopLevel~31bf3856ad364e35~amd64~~7.1.7601.16492",
+      "cab_sha256": "470b9ab769a46bbd1acc5e352156e2173a57cbbff03ff6f950d0989d9a150fbc"
+    },
+    {
+      "kb": "KB4490628",
+      "primary_identity": "Package_for_KB4490628~31bf3856ad364e35~amd64~~6.1.1.2",
+      "cab_sha256": "448866dcd989242459cba6a047eb4b28f24aea341c009b763fa8615941c83bcc"
+    },
+    {
+      "kb": "KB4474419",
+      "primary_identity": "Package_for_KB4474419~31bf3856ad364e35~amd64~~6.1.3.2",
+      "cab_sha256": "806c8e31d55fa5861b772a42bec7a1880513b5239b516f9914422e3fd512e78f"
+    },
+    {
+      "kb": "KB4536952",
+      "primary_identity": "Package_for_KB4536952~31bf3856ad364e35~amd64~~6.1.1.3",
+      "cab_sha256": "efbba4e47fbca9f356959ddbfd457e9782b993754d9cc3169037b70a5c08194c"
+    },
+    {
+      "kb": "KB4534310",
+      "primary_identity": "Package_for_RollupFix~31bf3856ad364e35~amd64~~7601.24544.1.9",
+      "cab_sha256": "082bed52d9b0fea902e8bcaef0896a4f7214255e7d8a2334f191e0f60ff05670"
+    }
+  ]
+}
