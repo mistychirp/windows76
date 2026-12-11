@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Windows76 M5.3 offline browser workload</title>
+<style>
+body { font: 18px sans-serif; margin: 2em; max-width: 55em; }
+button, input, textarea { font: inherit; margin: .4em 0; }
+textarea { width: 95%; height: 8em; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #777; padding: .3em; text-align: left; }
+</style>
+</head>
+<body>
+<h1>Offline browser workload / M5.3</h1>
+<p>No external resources, service worker, network requests or profile preferences.
+This page exercises ordinary DOM, JavaScript, Unicode editing, sorting and browser Find.
+It is not a security, GPU or modern-web compatibility benchmark.</p>
+<p id="result">NOT RUN: press Run workload.</p>
+<button id="run" type="button">Run workload</button>
+<p><label>Filter rows (type delta): <input id="filter" type="text"></label></p>
+<table><thead><tr><th>Key</th><th>Value</th></tr></thead><tbody id="rows"></tbody></table>
+<p><label for="notes">Unicode editing: append a new line containing M53-SAVED</label></p>
+<textarea id="notes">Windows76 — café — Ελληνικά — 日本語
+Find marker: M53-FIND-128
+</textarea>
+<p id="edit">Edit result: NOT RUN</p>
+<p>Acceptance: run result PASS with sum=500500 and sorted=alpha,bravo,charlie,delta;
+filter delta leaves one row; editing shows PASS; Ctrl+F finds M53-FIND-128.
+Use the browser's normal Save Page As (complete HTML) to a reviewed scratch folder,
+close/reopen the saved page and rerun. Do not assume textarea edits persist in saved HTML.
+Record edit/save/reopen and actual saved bytes separately.</p>
+<pre id="environment"></pre>
+<script>
+(function () {
+    'use strict';
+    var data = [{key: 'delta', value: 4}, {key: 'alpha', value: 1},
+                {key: 'charlie', value: 3}, {key: 'bravo', value: 2}];
+    function render() {
+        var root = document.getElementById('rows');
+        while (root.firstChild) root.removeChild(root.firstChild);
+        var query = document.getElementById('filter').value.toLowerCase();
+        data.forEach(function (entry) {
+            if (entry.key.indexOf(query) === -1) return;
+            var row = document.createElement('tr');
+            [entry.key, String(entry.value)].forEach(function (value) {
+                var cell = document.createElement('td');
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+            root.appendChild(row);
+        });
+    }
+    document.getElementById('run').addEventListener('click', function () {
+        data.sort(function (a, b) { return a.key < b.key ? -1 : a.key > b.key ? 1 : 0; });
+        var sum = 0;
+        for (var i = 1; i <= 1000; ++i) sum += i;
+        var sorted = data.map(function (entry) { return entry.key; }).join(',');
+        var ok = sum === 500500 && sorted === 'alpha,bravo,charlie,delta';
+        document.getElementById('result').textContent = (ok ? 'PASS' : 'FAIL') +
+            ': sum=' + sum + ' sorted=' + sorted;
+        render();
+    });
+    document.getElementById('filter').addEventListener('input', render);
+    document.getElementById('notes').addEventListener('input', function () {
+        document.getElementById('edit').textContent = this.value.indexOf('M53-SAVED') !== -1 ?
+            'Edit result: PASS' : 'Edit result: marker absent';
+    });
+    document.getElementById('environment').textContent = 'Reported user agent (not OS proof): ' +
+        navigator.userAgent + '\nReported devicePixelRatio: ' + window.devicePixelRatio;
+    render();
+}());
+</script>
+</body>
+</html>
