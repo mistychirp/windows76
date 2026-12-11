@@ -4,6 +4,8 @@
 
 M6.1 accepted read-only inspect/plan remains unchanged. **M6.2-A owned worker preparation implemented:** dedicated Desktop Windows10 launcher, read-only identity collector, offline receipt export/verification and fixed first scratch-servicing contract/procedure. Host/synthetic checks PASS; native PowerShell parsing SKIPPED, actual worker/Windows/ADK/servicing NOT RUN. Local Windows10 media identified, ADK layout and actual installed tool/security identities still missing. [Setup/next commands](docs/image-worker-setup.md) · [Procedure](docs/image-worker-servicing.md) · [Evidence](reports/2026-12-11-m6-worker-preparation.md)
 
+**Desktop selection:** existing VirtualBox7.2.22, dedicated **Windows76-WORKER**,100GiB dynamic VDI on existing external VM storage; [exact minimal commands](docs/image-worker-virtualbox.md). No existing VM/host changes. Collector/validation/servicing infrastructure unchanged; QEMU workflow is not selected for this worker.
+
 ## Immediate sequence
 
 1. **M6.1 COMPLETE at read-only scope:** inspect/plan, pinned locks, strict validation, synthetic tests and actual repeat evidence; no execution subcommand.

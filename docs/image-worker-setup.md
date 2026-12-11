@@ -6,6 +6,8 @@ servicing was performed by the agent.** Commands below are for the maintainer,
 not evidence that they have run. [Inventory/evidence](../reports/2026-12-11-m6-worker-preparation.md) ·
 [Next servicing procedure](image-worker-servicing.md)
 
+**Desktop workflow update:** use the [installed VirtualBox workflow for `Windows76-WORKER`](image-worker-virtualbox.md), not the QEMU create/launch/verify/FAT transport commands below. The existing collector, ADK/security instructions, Linux verification and servicing contract remain valid. The QEMU-specific material is retained as prior preparation, not a second worker to create.
+
 ## Selected environment and concrete inputs
 
 - Windows10 **AMD64 client**, preferably Pro22H2, native Windows10 DISM.
