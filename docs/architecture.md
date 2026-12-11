@@ -1,5 +1,11 @@
 # Windows76 architecture and Developer Previews
 
+## M5.3 feasibility closure and next direction
+
+The external-backend experiment is a **scoped feasibility success, not production servicing acceptance**. Firefox128's successful local-workload observations are corroborated by11 backend-loaded process lists, but require Explorer CPIW/direct-double-click, not the original failed target-only launch. Clean uninstall failed: installed files and machine artifacts persist. Accepted DP1/per-user Update Engine is not the experimental child and has no new privileged hook. [Evidence](../reports/2026-12-11-m5-m53-feasibility-closure.md) · [Durable interpretation](../research/compatibility/m53-backend-feasibility.md)
+
+Recommend **Image Builder preparation only** using accepted DP1/owned inputs, lawful provenance/ownership and independent deployment/rollback requirements. External backend is optional/off by default and separately governed; failed-uninstall child state must never become a golden image. No Image Builder implementation, Windows media construction or new system servicing in this closure. Public source/binary redistribution, security/driver/physical and experimental main merges retain their existing gates.
+
 ## Developer Preview 1 / Windows76 Update Center
 
 M5.2-A starts from reviewed DP0 `3b58895`. DP0 is retained as the installed integration control; new features arrive through **incremental component updates without reinstalling Windows**. Windows76 Update Center is now a core project component, separated into native Update Engine (verification/adoption/version/transaction/recovery), future native graphical Update Center frontend, future signed Update Repository, and future Image Builder using the same component model for initial deployment. No GUI/network infrastructure is implemented in v0.1.

@@ -2,6 +2,10 @@
 
 **Preparation is authorized; VM execution and installer execution by the agent are prohibited. Machine servicing is NOT approved yet.** The expanded stock-installer effects below need a separate explicit maintainer approval applying only to the new disposable child. Never install into accepted DP1. Reuse browser ISO unchanged. [Preparation/failure evidence](../reports/2026-12-11-m5-m53-b-preparation.md).
 
+## Closure notice — historical procedure, do not repeat
+
+M5.3 is now [closed at scoped feasibility](../reports/2026-12-11-m5-m53-feasibility-closure.md). Initial target-only arm failed; later success required Explorer CPIW/direct-double-click; clean uninstall was not achieved. Retain frozen parent and experimental child, no new VM or uninstall retry. The preparation/approval steps below preserve history and are **not fresh execution instructions**. Next recommendation is Image Builder preparation only, external backend optional/separately governed; no implementation yet.
+
 ## 1. ThinkPad: protect actual DP1 and create fresh child
 
 Expected chain, top to bottom under `/home/misty/windows76/lab/local`:

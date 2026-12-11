@@ -1,10 +1,12 @@
 # Roadmap
 
-## Current incremental checkpoint: DP1 / M5.2-B PASS → M5.3-B
+## Current checkpoint: M5.3 scoped feasibility closed
 
-Preserve the existing bounded DP0 runtime control. Deliver the first functional component update **without reinstalling Windows**: native offline Update Engine v0.1 plus optional app-local w76dpi/editor adapter, inspect/adopt/install/opt-in/rollback/reinstall with receipts. Windows76 Update Center is core architecture: Engine now, native GUI and signed Repository later; Image Builder shares the component model for initial deployment. [Design](docs/update-engine.md) · [Runtime handoff](docs/developer-preview-1.md)
+Accepted DP1 incremental update/DPI evidence remains the foundation. External-backend feasibility succeeded at bounded scope: useful Firefox128 workload maintainer-observed with11 backend-loaded process captures, **Explorer CPIW/direct-double-click deviation**, initial narrow arm FAIL, and clean uninstall FAIL/not achieved. The original full checklist is not PASS. Preserve experimental child/frozen parent and all servicing limitations; no further runtime action in closure. [Sanitized evidence](reports/2026-12-11-m5-m53-feasibility-closure.md)
 
-Corrected incremental update and bounded DPI/rollback evidence are scoped PASS. Firefox128 unlayered-DP1 startup now observed FAIL, workload not reached; stock M2.9 remains NOT RUN. M5.3-B prepares ThinkPad exact-chain freeze/disposable child, unchanged browser ISO and separate backend ISO, source-supported target activation/deactivation controls and proposed expanded stock-installer servicing scope. Final explicit approval precedes installation; temporary Explorer/MSI defaults must be disabled/rebooted/verified before browser workload. No actual VM/servicing by agent or engine redesign. [Evidence](reports/2026-12-11-m5-m53-b-preparation.md) · [Procedure/gate](docs/m53-first-vxkex-experiment.md)
+## Recommended next milestone: Image Builder preparation
+
+Prepare lawful/pinned input and component-ownership requirements, original shell/Aero preservation, independent clean deployment and rollback criteria using accepted M2.9/DP0/DP1 evidence. Keep external backend **optional, off by default, separately governed**; do not derive an image from failed-uninstall experimental state or add arbitrary privileged hooks to Update Engine. **No Image Builder implementation started.** [Architecture/constraints](research/compatibility/m53-backend-feasibility.md)
 
 DP0 fresh-child repeat, snapshot rollback, Aero, editor byte verification and native-extension STAGING remain outstanding, not erased by DP1. VxKex licensing/build provenance and broader applications remain bounded DP1 follow-ups, not part of the first update implementation. No network frontend/infrastructure, physical deployment or kernel work in this slice.
 

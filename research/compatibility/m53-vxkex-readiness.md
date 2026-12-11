@@ -2,6 +2,10 @@
 
 2026-12-11, branch `m5/developer-preview-1`, starting checkpoint `50565a32b4e5a3315cb54ce871f697196d187e9e`. Read the existing [M1 inventory](README.md), [test plan](test-plan.md) and [M3 application inventory](dpi-app-inventory.md) first. This is a bounded readiness decision, not another fork survey or a claim of a working second component. [Execution/readiness report](../../reports/2026-12-11-m5-compatibility-readiness.md).
 
+## M5.3 closure
+
+This readiness note is historical. [M5.3 scoped feasibility is closed](m53-backend-feasibility.md): actual backend loading and maintainer-observed useful workload, but Explorer CPIW/direct-double-click deviation, narrow-arm failure and incomplete uninstall. No repeated experiments or new servicing. See [sanitized evidence](../../reports/2026-12-11-m5-m53-feasibility-closure.md); next recommendation Image Builder preparation only, with backend optional and separately governed.
+
 ## M5.3-A strategic update
 
 Maintainer decision: VxKex remains a primary backend candidate; permitted artifact evaluation and owned integration design proceed separately from inherited-code modification, public-source publication, binary redistribution and bundling decisions. No repeated broad licensing survey required. The reference release artifact is now reviewed and browser media prepared; DP1 archive independently closed PASS. See [M5.3-A evidence](../../reports/2026-12-11-m5-m53-a-preparation.md) and [servicing scope/blocker](../../docs/m53-backend-evaluation.md). Historical NO-GO below refers to packaging/integration, not a ban on permitted evaluation. Stock installer has a concrete unrelated-activation conflict; no machine execution approved.
