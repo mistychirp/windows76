@@ -310,6 +310,29 @@ class ReceiptSafety(unittest.TestCase):
         with self.assertRaises(ValueError):self.transfer.unpack(bad,self.root/'bad-export')
         self.assertFalse((self.root/'escape').exists())
 
+    def test_windows_zip_separators_keep_traversal_and_alias_guards(self):
+        import zipfile
+        required=['receipt.json','environment.json','source-script.sha256']
+        archive=self.root/'windows.zip'
+        with zipfile.ZipFile(archive,'w') as z:
+            for name in required:z.writestr(name,'synthetic')
+            z.writestr('scratch\\','')
+            z.writestr('commands\\raw.bin','observed')
+        out=self.root/'windows-export';self.transfer.unpack(archive,out)
+        self.assertEqual((out/'commands/raw.bin').read_text(),'observed')
+        self.assertFalse((out/'commands\\raw.bin').exists())
+        for i,bad in enumerate(['..\\escape','C:\\escape','\\\\server\\share']):
+            path=self.root/f'bad-windows-{i}.zip'
+            with zipfile.ZipFile(path,'w') as z:
+                for name in required:z.writestr(name,'synthetic')
+                z.writestr(bad,'bad')
+            with self.assertRaises(ValueError):self.transfer.unpack(path,self.root/f'bad-out-{i}')
+        path=self.root/'alias-windows.zip'
+        with zipfile.ZipFile(path,'w') as z:
+            for name in required:z.writestr(name,'synthetic')
+            z.writestr('commands\\raw.bin','one');z.writestr('commands/raw.bin','two')
+        with self.assertRaises(ValueError):self.transfer.unpack(path,self.root/'alias-out')
+
     def test_qmp_short_endpoint_and_optional_receipt_disk(self):
         argv=v.qemu_argv({n:Path('/trusted/'+n) for n in v.PINS},self.root,self.root/'long-run',[],False,Path('/tmp/private/qmp.sock'))
         self.assertIn('unix:/tmp/private/qmp.sock,server=on,wait=off',argv)

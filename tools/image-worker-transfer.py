@@ -39,16 +39,20 @@ def unpack(archive,output):
         entries=z.infolist();b.require(0<len(entries)<=512,'ZIP entry limit')
         total=0;seen=set();files=[]
         for entry in entries:
-            name=entry.filename.rstrip('/') if entry.is_dir() else entry.filename
+            # .NET Framework ZIP exports use backslash separators on Windows.
+            # Normalize separators only; still reject traversal, aliases and special names.
+            normalized=entry.filename.replace('\\','/')
+            directory=normalized.endswith('/')
+            name=normalized.rstrip('/') if directory else normalized
             b.relative(name);key=name.casefold()
             b.require(key not in seen and not entry.flag_bits&1 and (entry.external_attr>>16)&0o170000 not in (0o120000,0o060000,0o020000),'ZIP alias/link/encryption')
             seen.add(key);total+=entry.file_size
             b.require(total<=32*1024**2 and entry.file_size<=8*1024**2,'ZIP expanded bound')
-            if not entry.is_dir():files.append(entry)
-        b.require({'receipt.json','environment.json','source-script.sha256'}<={e.filename for e in files},'ZIP must contain collector files directly, not enclosing folder')
+            if not directory:files.append((entry,name))
+        b.require({'receipt.json','environment.json','source-script.sha256'}<={name for _,name in files},'ZIP must contain collector files directly, not enclosing folder')
         output.mkdir(mode=0o700)
-        for entry in files:
-            p=output/entry.filename;p.parent.mkdir(parents=True,exist_ok=True)
+        for entry,name in files:
+            p=output/name;p.parent.mkdir(parents=True,exist_ok=True)
             with z.open(entry) as src,p.open('xb') as dst:
                 remaining=entry.file_size
                 while remaining:

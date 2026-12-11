@@ -6,6 +6,8 @@ fixtures change. All owned LogPath/ScratchDir, zero-exit, signature/dependency,
 process/timeout/output checks remain strict. No reinstall, VM recreation or WIM
 servicing. [Results/evidence](../reports/2026-12-11-m6-collector-help-fix.md).
 
+**Follow-up:** both archives are now independently byte/contract reviewed; identity-b passes, but VBox lifecycle evidence fails normal shutdown. Do not overwrite/rerun identity-b: use [one-boot lifecycle recovery and identity-c](image-worker-lifecycle-recovery.md). [Acceptance decision](../reports/2026-12-11-m6-worker-acceptance.md).
+
 ## Evidence to preserve
 
 Keep `C:\W76\Worker\identity-a` **unchanged**, including failed help output,
