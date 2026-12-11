@@ -4,6 +4,27 @@ Last updated: 2026-12-12
 
 ## Current checkpoint
 
+**M6.2-B.3: automated runner BLOCKED; direct first-KB experiment proposed only.**
+Maintainer reports V2 regression first success case failed, fixture capture exit0
+but CaptureIncomplete=True and SuccessfulDescendantsPreserved=False, empty streams
+and child PID file present. No DISM query executed through V2. Inherited pipes
+are a hypothesis, not proven root cause. No wrapper changes/test reruns here.
+
+Next: **separate approval** for [direct native KB3020369-only procedure](docs/image-worker-kb3020369-only.md),
+not custom Capture. Leave restored run-002 mount untouched; export original pinned
+source4 to a new independent run-003 WIM, verify exact CAB, retain complete baseline
+inventory, attempt Add-Package exactly once, capture immediate native exits/full
+DISM logs/post inventory/exact primary. No commit/other KB/reboot or CBS edits;
+ten original Pending states retained, no blanket whitelist or changed runner
+guard. Stop on unexpected state/errors, preserve both mounts for separate review.
+No agent guest/VM command, ISO rebuild, wrapper redesign, historical test campaign
+or new native success claim. Run-001/run-002/media/archives preserved. Approval
+and actual servicing evidence still pending. [V2 failure record](reports/2026-12-12-m6-direct-servicing-checkpoint.md).
+This focused checkpoint changes only status, failure record and execution handoff;
+commit only, no main merge.
+
+### Previous B.2 checkpoint (historical; V2 regression now failed above)
+
 **M6.2-B.2 focused correction; native verification and baseline pending BLOCKED.**
 Run-002 actual export4→1/mount/CAB extraction PASS; first Get-Packages failed
 0xC1510114/RPC0x800706BA, Needs Remount; **no Add-Package**. Both archives hash
