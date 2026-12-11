@@ -4,6 +4,34 @@ Last updated: 2026-12-12
 
 ## Current checkpoint
 
+**M6.2-B.4: direct KB3020369 staging PASS; rollup probe proposed, NOT RUN.**
+Actual SCRATCH-C.ZIP41508bytes/SHA256
+`e2997ff5129ab88347536ef29f7f1fe02f42a7500be6f04572427cb3a50c8de7`
+safely extracted/reviewed: nine exit0 operations; exact KB3020369 Applicable Yes,
+**Install Pending**. Full inventory15→16, pending10→11, sole delta new exact SSU
+primary. Both mounts Ok. Original WIM/CAB unchanged corroborated by transcript,
+not new agent binary audit. No completed Installed112/runtime claim.
+[Concise evidence/prerequisite review](reports/2026-12-12-m6-direct-rollup-probe.md).
+
+**Next: separate explicit approval** for [one ready-to-paste direct KB3125574 block](docs/image-worker-kb3125574-only.md)
+on existing run-003 mount. Checks both mounts/complete approved16-package baseline,
+pinned MSU/CAB, one Add-Package, immediate exits/native logs, both exact primary
+states and post delta. No next KB/retry/commit/unmount/reboot. Pending SSU does
+not establish installed prerequisite; this tests CBS acceptance, not production
+support. If pending rejection, propose fresh independent reproduction of SSU
+staging + supported new-disk boot/finalization/capture under separate approval;
+do not mutate/commit run-002 or run-003 as an automatic fallback.
+
+**Policy revision effective B.4:** maintainer permits bidirectional text clipboard
+and narrow dedicated transfer directories; clipboard file transfers/drag-drop and
+network remain disabled. Integrity/log preservation/no broad host access retained;
+no transfer share during servicing. Historical acceptance evidence unchanged.
+Automated Capture runner remains BLOCKED; no fixes/tests/media/guest execution
+here. M6.2-A unchanged; run-002 untouched/run-003 mounted per maintainer. Only
+focused handoff/report/status changed; commit/push authorized, no main merge.
+
+### Previous B.3 checkpoint (historical; next probe above)
+
 **M6.2-B.3: automated runner BLOCKED; direct first-KB experiment proposed only.**
 Maintainer reports V2 regression first success case failed, fixture capture exit0
 but CaptureIncomplete=True and SuccessfulDescendantsPreserved=False, empty streams
