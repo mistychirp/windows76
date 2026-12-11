@@ -1,16 +1,21 @@
 # Roadmap
 
-## Current checkpoint: identity-c PASS; M6.2-A lifecycle/isolation/use gates BLOCKED
+## Current checkpoint: M6.2-A accepted; M6.2-B preparation
 
-Fresh identity-c verifies, environment unchanged from identity-b. New recovery log again records paused GUI poweroff; current clipboard/dragdrop bidirectional, NICs none/no shares. Security remediation/current OS+ADK coverage NOT ESTABLISHED; explicit bounded legacy-research risk decision pending. **Do not mark M6.2-A complete or prepare M6.2-B yet.**64 host/static tests PASS,1 optional parser SKIPPED; tooling unchanged. [Evidence/gate matrix](reports/2026-12-11-m6-worker-recovery-review.md) · [Smallest correction and decision](docs/image-worker-recovery-c-review.md).
+Recovery-d lifecycle/isolation PASS; explicit bounded offline legacy-research risk
+acceptance received. Identity-c remains verified environment; no unnecessary
+collector repeat/reinstall. Full OS/ADK security coverage NOT ESTABLISHED, not
+security clearance. Real source WIM/seven-package media and reviewed native runner
+prepared; all18 disc files read back PASS,101 tests PASS/2 optional parser SKIPPED;
+**guest servicing/runtime acceptance NOT RUN**. [Acceptance](reports/2026-12-11-m6-worker-final-acceptance.md) · [Scratch handoff](docs/image-worker-scratch-run.md).
 
-**Desktop selection:** existing VirtualBox7.2.22, dedicated **Windows76-WORKER**,100GiB dynamic VDI on existing external VM storage; [exact minimal commands](docs/image-worker-virtualbox.md). No existing VM/host changes. Collector/validation/servicing infrastructure unchanged; QEMU workflow is not selected for this worker.
+**Desktop selection:** existing VirtualBox7.2.22, dedicated **Windows76-WORKER**,100GiB dynamic VDI on existing external VM storage; [exact minimal commands](docs/image-worker-virtualbox.md). No existing VM/host changes. Collector/validation infrastructure reused; the separate fixed servicing runner adds no M6.1 execution mode. QEMU workflow is not selected for this worker.
 
 ## Immediate sequence
 
 1. **M6.1 COMPLETE at read-only scope:** inspect/plan, pinned locks, strict validation, synthetic tests and actual repeat evidence; no execution subcommand.
-2. **M6.2-A next:** disable Worker clipboard/dragdrop without re-enabling for text transfer; one true guest-initiated shutdown/raw log/profile, explicit isolated legacy-research security/use decision. No reinstall/recreate or automatic collector repetition. Preserve a/b/c and failed lifecycle evidence.
-3. Separately authorize **M6.2-B** scratch native-DISM experiment: exact seven-package offline servicing/finalization; preserve pending/supersedence/failures, smallest independent-disk finalization test only if needed.
+2. **M6.2-A COMPLETE at bounded offline legacy-research scope:** recovery-d technical gates and explicit risk decision PASS. Preserve a/b/c failed evidence; no remediation/security-clearance claim.
+3. **M6.2-B preparation COMPLETE at host/static scope; actual run maintainer-controlled only:** exact seven-package offline servicing/finalization; preserve pending/supersedence/failures, smallest independent-disk finalization test only if needed.
 4. Add machine seed/ACL/common entry and explicit current-user completion preserving updater contracts; reconstruct first private UDF installation ISO and verify full readback/source identity (not M6.2-A).
 5. Independent new-disk installation, detached-media boot, actual OS/app/enrollment/rollback controls; later reproducibility/appropriate Aero/physical gates.
 

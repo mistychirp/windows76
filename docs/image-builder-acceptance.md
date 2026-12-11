@@ -2,6 +2,15 @@
 
 M6.0 preparation,2026-12-11. **All generated-image acceptance below NOT RUN.** [Architecture](image-builder.md) · [Readiness](../research/installation/image-builder-readiness.md). No new VM, installation, source extraction tree, mounted WIM, servicing or deployment in this checkpoint.
 
+## M6.2 worker checkpoint
+
+[M6.2-A recovery-d](../reports/2026-12-11-m6-worker-final-acceptance.md) passes
+identity/lifecycle/isolation and explicit bounded offline legacy-use disposition;
+full security remediation remains NOT ESTABLISHED. M6.2-B real-input media and
+fixed native runner preparation is authorized; [maintainer-only scratch run](image-worker-scratch-run.md).
+Servicing, firstboot finalization, generated installation ISO and all clean-install
+acceptance remain NOT RUN. M6.1 stays read-only; no execution command added.
+
 ## Minimal independent clean-install acceptance
 
 Use first **generic BIOS/IDE/offline** profile, existing pinned QEMU/SeaBIOS device set, fresh exclusive disposable disk/run directory, normal Setup/local OOBE. Do not use frozen M0/DP1/experimental child as target, source or backing for the installation disk. No physical disk identifiers/partition commands baked into profile; future unattended disk automation limited to an explicitly new disposable test disk and separate approval. Preserve original media/input pins and output ISO/manifest/worker receipts.

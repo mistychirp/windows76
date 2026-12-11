@@ -4,11 +4,44 @@ Last updated: 2026-12-11
 
 ## Current checkpoint
 
+**M6.2-A PASS for bounded offline legacy research; M6.2-B real-input preparation complete at host/static scope.**
+Recovery-d guest poweroff request/direct RUNNING→POWERING_OFF→OFF, full isolated
+before/after profiles and byte-identical current read-only Worker profile PASS.
+Explicit maintainer risk/use decision received2026-12-11; all bounded-use
+conditions retained. Full OS/ADK security remediation/current coverage NOT
+ESTABLISHED, not security clearance. Identity-c environment unchanged/reused;
+no unnecessary collector rerun or VM change. [Final evidence](reports/2026-12-11-m6-worker-final-acceptance.md).
+
+Actual source WIM extracted/hash-verified privately; seven original MSUs and
+retained authenticity receipts match accepted M6.1 lock. Fixed native runner and
+nonbootable transfer disc prepared; all18 files fully read back PASS. Disc
+3893358592bytes/SHA256 `7eebeb52d10ae81a9d8959b4ee3f3d0cce902ba6be3c68f1ef2e1c5eb5e7236c`;
+manifest `0e6dba9e03ae4b4e4fa09925d49913894e5165f2ce70b378bee5ed8649677e37`.
+Original ISO before/after unchanged; untouched actual NOT RUN response template
+validates. **101PASS/2SKIPPED** host/source-contract/synthetic tests; native
+PowerShell parse/C# compile/guest servicing/finalization/runtime/hardware NOT RUN.
+[Preparation evidence](reports/2026-12-11-m6-scratch-preparation.md) ·
+[Exact hash-pinned maintainer run/export/shutdown handoff](docs/image-worker-scratch-run.md).
+No guest/accepted VM/host modification, application integration or installation
+ISO reconstruction. Native expand.exe has no historical collector pin; current
+Microsoft signature/observed identity checks are explicit, not invented pinning.
+
+**Next action:** maintainer review, native parse-only check, then explicit bounded
+scratch run if approved; export only evidence after runner terminates and restore
+isolation/normal shutdown. Any pending/3010/superseded primary stops mutation,
+preserves mount and requires review; no automatic finalization/cleanup. No main
+merge authorized. All raw/source/media inputs remain ignored/private; only owned
+source/docs/tests committed. Primary topic checkout must be clean after commit;
+separate agent worktree retains duplicate uncommitted runner/test copies, no
+maintainer work discarded.
+
+### Previous identity-c decision (historical; superseded by d above)
+
 **Identity-c receipt PASS; M6.2-A recovery acceptance still BLOCKED.** Fresh ZIP `0c9688a70788dad372ae1be8b4bbbd2fba3e78e67296f210d2db9c141cedd2ea` verifies exact corrected collector and all five commands; environment byte-identical to identity-b SHA256 `5af01345503dd149bbc5e91eeb65178b495b7279461bb9c50ecf1ae909da472a`, Win10Pro19045.6456, actual NTFS83487494144bytes free, both mount inventories empty. **New recovery VBox.log again proves paused GUI close-action poweroff**, and supplied/current Worker profiles still have clipboard/dragdrop bidirectional (all8NICs none/no shares/USB+VRDE off). Normal shutdown FAIL; full isolation FAIL. No agent VM changes/execution. [Fresh evidence and gate matrix](reports/2026-12-11-m6-worker-recovery-review.md)
 
 **Security/use gate NOT ESTABLISHED/pending decision:** official release information identifies OS build as2025-10-14 final regular-support update; ESU/current coverage not proven. Current ADK patch notices do not establish remediation for installed native3636/ADK5856. Signatures/hashes are not security clearance. Maintainer must explicitly choose bounded isolated legacy-research risk acceptance or keep blocked; proposed exact conditions and **smallest technical correction** in [recovery-c handoff](docs/image-worker-recovery-c-review.md). Disable clipboard/dragdrop without pasting through them; one normal guest shutdown with fresh log/profile, no reinstall/recreation. **M6.2-B preparation NOT RUN** behind unresolved mandatory gates; no source WIM extracted, transfer media/runner created or guest servicing.64 host/static tests PASS,1 optional parser SKIPPED; source tooling unchanged.
 
-### Previous identity-b decision (historical; c review above is current)
+### Previous identity-b decision (historical; d acceptance above is current)
 
 **M6.2-A receipt review: identity-b PASS, overall Worker acceptance BLOCKED.** Both exported archives hashed/safely unpacked; identity-a verified with original3b9cd60 contract and remains BLOCKED/help87; corrected identity-b/current verifier PASS at collector scope. Actual OS Windows10 Pro AMD64 **19045.6456**, native DISM runtime19041.3636, ADK5856, oscdimg2.56,46 valid-signature dependency observations, empty mount inventories and83431149568 free NTFS bytes. Both environment files identical; verified SHA256 `5af01345503dd149bbc5e91eeb65178b495b7279461bb9c50ecf1ae909da472a`. Not a security-clearance or post-poweroff clean-state grant. [Evidence](reports/2026-12-11-m6-worker-acceptance.md)
 

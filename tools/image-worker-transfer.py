@@ -1,5 +1,5 @@
 #!/usr/bin/env -S python3 -I
-"""Maintainer-only owned FAT16 receipt disk; offline export, no host filesystem mount."""
+"""Owned receipt-disk export and bounded collector/servicing ZIP extraction; no host mount."""
 import argparse
 import fcntl
 import importlib.util
@@ -32,11 +32,16 @@ def executable(name):
     return named
 
 
-def unpack(archive,output):
-    b.regular(archive);b.require(archive.stat().st_size<=32*1024**2,'ZIP size limit')
+def unpack(archive,output,servicing=False):
+    # Servicing logs are larger; collector export keeps its original strict bounds.
+    total_limit=(512 if servicing else 32)*1024**2
+    file_limit=(128 if servicing else 8)*1024**2
+    entry_limit=2048 if servicing else 512
+    b.safe_path(output)
+    b.regular(archive);b.require(archive.stat().st_size<=total_limit,'ZIP size limit')
     b.require(not output.exists(),'fresh extraction directory required')
     with zipfile.ZipFile(archive) as z:
-        entries=z.infolist();b.require(0<len(entries)<=512,'ZIP entry limit')
+        entries=z.infolist();b.require(0<len(entries)<=entry_limit,'ZIP entry limit')
         total=0;seen=set();files=[]
         for entry in entries:
             # .NET Framework ZIP exports use backslash separators on Windows.
@@ -47,9 +52,10 @@ def unpack(archive,output):
             b.relative(name);key=name.casefold()
             b.require(key not in seen and not entry.flag_bits&1 and (entry.external_attr>>16)&0o170000 not in (0o120000,0o060000,0o020000),'ZIP alias/link/encryption')
             seen.add(key);total+=entry.file_size
-            b.require(total<=32*1024**2 and entry.file_size<=8*1024**2,'ZIP expanded bound')
+            b.require(total<=total_limit and entry.file_size<=file_limit,'ZIP expanded bound')
             if not directory:files.append((entry,name))
-        b.require({'receipt.json','environment.json','source-script.sha256'}<={name for _,name in files},'ZIP must contain collector files directly, not enclosing folder')
+        required={'response.json'} if servicing else {'receipt.json','environment.json','source-script.sha256'}
+        b.require(required<={name for _,name in files},'ZIP must contain receipt files directly, not enclosing folder')
         output.mkdir(mode=0o700)
         for entry,name in files:
             p=output/name;p.parent.mkdir(parents=True,exist_ok=True)
@@ -62,13 +68,22 @@ def unpack(archive,output):
 
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=['create','export'])
+    parser.add_argument('action',choices=['create','export','unpack-servicing'])
+    parser.add_argument('--archive')
     parser.add_argument('--root',default=str(REPO/'build/m6/windows10-worker-01'))
     parser.add_argument('--confirm-create-receipt-disk',action='store_true')
     parser.add_argument('--verified-run');parser.add_argument('--output')
     args=parser.parse_args(argv)
     try:
-        b.require(sys.flags.isolated,'isolated Python required');root=v.root_path(args.root);v.maintenance();v.owned(root)
+        b.require(sys.flags.isolated,'isolated Python required')
+        if args.action=='unpack-servicing':
+            b.require(args.archive and args.output,'archive and fresh output required')
+            archive=b.argument_path(args.archive);output=b.argument_path(args.output)
+            identity=b.file_hash(archive)
+            unpack(archive,output,servicing=True)
+            b.require(b.file_hash(archive)==identity,'archive changed during extraction')
+            print('PASS bounded servicing receipt extraction; run independent response validation next');return 0
+        root=v.root_path(args.root);v.maintenance();v.owned(root)
         with (root.parent/'.windows10-worker.lock').open('a') as lock:
             fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
             disk=root/'receipts-fat16.img'

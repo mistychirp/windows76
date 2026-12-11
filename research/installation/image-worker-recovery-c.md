@@ -1,5 +1,7 @@
 # Identity-c: repeatable identity, unresolved lifecycle and use gates
 
+**Historical checkpoint — superseded by [recovery-d acceptance](../../reports/2026-12-11-m6-worker-final-acceptance.md). Prior failures remain preserved; M6.2-A now accepted for bounded offline research only.**
+
 2026-12-11. [Evidence](../../reports/2026-12-11-m6-worker-recovery-review.md) ·
 [Smallest next actions](../../docs/image-worker-recovery-c-review.md)
 

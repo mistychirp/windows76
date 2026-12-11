@@ -1,5 +1,7 @@
 # Worker acceptance: lifecycle recovery before M6.2-B
 
+**Historical checkpoint — superseded by [recovery-d acceptance](../reports/2026-12-11-m6-worker-final-acceptance.md). Prior failures remain preserved; M6.2-A now accepted for bounded offline research only.**
+
 2026-12-11. [Verified identity / failed lifecycle evidence](../reports/2026-12-11-m6-worker-acceptance.md).
 **Do not service a WIM yet.** Identity-b passes its collector contract, but supplied
 VBox.log shows GUI poweroff from a paused VM, not normal guest shutdown. Current

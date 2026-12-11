@@ -1,5 +1,7 @@
 # Identity-c review — unresolved gates before servicing
 
+**Historical checkpoint — superseded by [recovery-d acceptance](../reports/2026-12-11-m6-worker-final-acceptance.md). Prior failures remain preserved; M6.2-A now accepted for bounded offline research only.**
+
 2026-12-11. [Exact receipt/lifecycle/security review](../reports/2026-12-11-m6-worker-recovery-review.md).
 **M6.2-A BLOCKED; do not prepare or run M6.2-B yet.** Identity-c itself passes;
 normal shutdown and full isolation do not. Preserve identity-a/b/c and both

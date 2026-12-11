@@ -1,5 +1,7 @@
 # M6.2-A identity-c recovery review
 
+**Historical checkpoint — superseded by [recovery-d acceptance](2026-12-11-m6-worker-final-acceptance.md). Prior failures remain preserved.**
+
 2026-12-11. Topic `m6/image-builder`, starting
 `2ac7e94c99f76e4ea03ef735fd45f8a87970c444`. **Overall acceptance BLOCKED**.
 [Smallest next actions and explicit security/use decision](../docs/image-worker-recovery-c-review.md).

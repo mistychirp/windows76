@@ -5,6 +5,17 @@ execution mode of M6.1 or the preparation tools. No WIM is modified in this
 milestone. [Worker setup/identity/export](image-worker-setup.md) ·
 [Accepted M6.1 evidence](../reports/2026-12-11-m6-image-builder-readonly.md)
 
+## M6.2-B preparation follow-up
+
+M6.2-A now [accepted for bounded offline legacy research](../reports/2026-12-11-m6-worker-final-acceptance.md).
+The separate [scratch execution handoff](image-worker-scratch-run.md) prepares
+real pinned data media and an owned fixed-operation native runner; no automatic
+guest execution and no M6.1 execution API. Below preserves the original fixed
+request/state contract. Original preparation-specific "no executor" / "not staged"
+statements describe M6.2-A, not the later separately prepared runner/media.
+Servicing and runtime acceptance still NOT RUN. Pending/3010 stops mutation;
+committing pending state requires separate review, not an automatic runner path.
+
 ## Fixed metadata contract
 
 `tools/image-worker-request.py` implements **prepare** and **validate-response**
