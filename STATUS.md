@@ -4,6 +4,36 @@ Last updated: 2026-12-12
 
 ## Current checkpoint
 
+**M6.2-B.5: KB3125574 staging PASS; remaining sequence stops at SHA-2 boundary.**
+ROLLUP-PROBE.ZIP1120472bytes/SHA256
+`46f03bbd7b767694bea85bf9f0f6ec2e334bb5bc3400013f1c81219994700553`
+bounded extraction/raw logs verified: nine exit0, both exact SSU/rollup primaries
+Applicable Yes/Install Pending;16→17 packages,11→12 pending, sole delta new rollup.
+Both mounts Ok. Transcript input MSU/CAB hashes match; no new source binary audit.
+DISM Add session14:20:56–15:10:17 guest local =**49m21s**, log close49m22s;
+not completed installation/Installed112/runtime acceptance.
+[Evidence/prerequisite/storage report](reports/2026-12-12-m6-remaining-sequence.md).
+
+**Next: explicit approval** for [one copy-paste remaining-five block](docs/image-worker-remaining-five.md),
+existing run-003 only. All five exact inputs/order retained; at most KB2670838,
+KB4490628, KB4474419 attempted once each under scoped experimental state guards.
+**Hard stop before KB4536952/KB4534310:** Microsoft SHA-2 article explicitly
+requires restart after SHA-2/SSU before later updates; no offline exception
+established. Earlier applicability/nonzero/3010/unexpected delta also stops.
+Final inventories only; no commit/unmount/reboot/next image modification. Requires
+separate supported finalization plan before2020 packages, not Worker restart.
+Native block NOT RUN/NOT PARSED here; no automatic guest execution.
+
+External ST1000LM035 USB HDD/iostat latency+queue-depth samples are maintainer
+observations, possible bottleneck not proven cause. Prefer separate NTFS scratch
+VDI backed by NVMe for future builds only; no active migration or benchmark rerun.
+Run-002 untouched/run-003 mounted per evidence; no VM query/change, ISO/WIM export,
+wrapper work or historical tests. Text clipboard policy remains B.4; other
+isolation/integrity guards retained. Only focused status/report/handoff changes;
+commit/push authorized, no main merge.
+
+### Previous B.4 checkpoint (historical; next bounded sequence above)
+
 **M6.2-B.4: direct KB3020369 staging PASS; rollup probe proposed, NOT RUN.**
 Actual SCRATCH-C.ZIP41508bytes/SHA256
 `e2997ff5129ab88347536ef29f7f1fe02f42a7500be6f04572427cb3a50c8de7`
